@@ -3003,7 +3003,10 @@ body.workspace a.workspace-brand{color:var(--ink)!important}
 .pl-lx-bm{text-decoration:none!important;color:#fff!important;cursor:grab}
 .pl-lx-how{flex-basis:100%;font-size:13px;color:var(--ink-2);border-top:1px solid var(--border);padding-top:10px}
 .pl-lx-how ol{margin:0 0 10px;padding-left:20px;display:flex;flex-direction:column;gap:5px}
-.pl-lx-row{display:flex;gap:6px;margin-top:6px}.pl-lx-row .fld{flex:1;padding:8px 12px}
+.pl-lx-row{display:flex;gap:6px;margin-top:6px}
+.pl-lx-h{margin:4px 0;color:var(--ink)}
+.pl-lx-how kbd{font:700 11px var(--sans);padding:1px 6px;border-radius:5px;background:var(--surface-2);color:var(--ink)}
+.pl-lx-code{width:100%;height:70px;margin-top:6px;font:11px var(--code)}.pl-lx-row .fld{flex:1;padding:8px 12px}
 
 /* ══ PAST PAPERS ══ */
 #s-papers .pp-top{display:flex;gap:12px;align-items:flex-start;margin-bottom:16px}
@@ -15085,33 +15088,59 @@ function lectioBookmarklet(dest){
       var lessons=[].concat.apply([],r.slice(0,4)), tasks=r[4], to=new Date(mon);to.setDate(to.getDate()+27);
       if(!lessons.length){box.textContent="Couldn’t read your timetable. Open Skema in Lectio and tap the bookmark there.";setTimeout(function(){box.remove();},6000);return;}
       var data=btoa(unescape(encodeURIComponent(JSON.stringify({v:1,from:ymd(mon),to:ymd(to),lessons:lessons,tasks:tasks}))));
-      try{var cp=navigator.clipboard&&navigator.clipboard.writeText(data);if(cp&&cp.catch)cp.catch(function(){});}catch(e){}
-      box.textContent="Sent "+lessons.length+" lessons to Compass ✓";setTimeout(function(){box.remove();},4000);
-      window.open(DEST+"#lectio="+encodeURIComponent(data),"_blank");
+      var open=tasks.filter(function(x){return!x.done;}).length, msg=lessons.length+" lessons and "+open+" open hand-in"+(open===1?"":"s");
+      var done=function(){box.innerHTML="";var t=document.createElement("div");
+        t.textContent=DEST?"Sent "+msg+" to Compass ✓":"Copied "+msg+" ✓ Now switch to the Compass app and press “Paste from Lectio”.";
+        box.appendChild(t);setTimeout(function(){box.remove();},DEST?4000:9000);};
+      var ask=function(){box.innerHTML="";var t=document.createElement("div");t.textContent="Read "+msg+". Click to copy them for Compass:";
+        var b=document.createElement("button");b.textContent="Copy for Compass";
+        b.style.cssText="display:block;margin-top:10px;padding:8px 14px;border:0;border-radius:999px;background:#e0312b;color:#fff;font:700 14px system-ui;cursor:pointer";
+        b.onclick=function(){navigator.clipboard.writeText(data).then(done,function(){t.textContent="Couldn’t copy. Select the text below and press Ctrl+C:";
+          var ta=document.createElement("textarea");ta.value=data;ta.style.cssText="width:100%;height:60px;margin-top:8px";b.replaceWith(ta);ta.select();});};
+        box.appendChild(t);box.appendChild(b);};
+      var cp=null;try{cp=navigator.clipboard&&navigator.clipboard.writeText(data);}catch(e){}
+      if(cp&&cp.then)cp.then(done,ask);else ask();
+      if(DEST)window.open(DEST+"#lectio="+encodeURIComponent(data),"_blank");
     });
   };
   return "javascript:"+encodeURIComponent("("+fn.toString()+")("+JSON.stringify(dest)+")");
 }
-function compassURL(){return /^https?:$/.test(location.protocol)?location.origin+location.pathname:"https://navidnj2007-lgtm.github.io/compass/";}
-function renderLectio(){var el=$("#pl-lectio");if(!el)return;var L=B.get().lectio,ago="";
+function lxDesk(){return!!(window.__TAURI__||window.__TAURI_INTERNALS__)||!/^https?:$/.test(location.protocol)||/(^|\.)tauri\.localhost$/i.test(location.hostname);}
+/* On the web the bookmark opens Compass with the data; from the desktop app it only copies, and he pastes here. */
+function lxDest(){return lxDesk()?"":location.origin+location.pathname;}
+function lxCopy(text,okMsg){var bad=function(){var ta=$("#pl-lx-code");if(ta){ta.hidden=false;ta.value=text;ta.focus();ta.select();}toast("Copy didn’t work. The text is selected below: press Ctrl+C.",true);};
+  try{navigator.clipboard.writeText(text).then(function(){toast(okMsg);},bad);}catch(x){bad();}}
+function lxPaste(){var go=function(v){v=String(v||"").trim().replace(/^.*#lectio=/,"");try{v=decodeURIComponent(v);}catch(e){}
+    if(!v){toast("Nothing copied yet. Tap the bookmark on Lectio first.",true);return;}if(lectioImport(v))renderLectio();};
+  try{navigator.clipboard.readText().then(go,function(){var h=$("#pl-lx-how");if(h)h.hidden=false;var i=$("#pl-lx-paste");if(i)i.focus();toast("Paste it into the box below (Ctrl+V), then press Import.",true);});}
+  catch(x){var i2=$("#pl-lx-paste");if(i2)i2.focus();}}
+function renderLectio(){var el=$("#pl-lectio");if(!el)return;var L=B.get().lectio,ago="",desk=lxDesk(),open=$("#pl-lx-how")&&!$("#pl-lx-how").hidden;
   if(L&&L.at){var h=Math.round((Date.now()-new Date(L.at))/36e5);ago=h<1?"just now":h<24?h+" h ago":Math.round(h/24)+" days ago";}
+  var bm=desk?'<button class="pl-btn pl-pill" id="pl-lx-copy" type="button">Copy bookmark</button>'
+    :'<a class="pl-btn pl-pill pl-lx-bm" href="'+esc(lectioBookmarklet(lxDest()))+'" title="Drag me to your bookmarks bar" draggable="true">Send to Compass</a>';
   el.innerHTML='<div class="pl-lx-main"><b>Lectio</b><span>'+(L?'Updated '+esc(ago)+' · '+L.lessons.length+' lessons from '+esc(L.from)+' to '+esc(L.to)+' · '+(L.tasks||[]).filter(function(x){return!x.done;}).length+' open hand-ins':'Not connected yet. Your lessons here are the built-in list.')+'</span></div>'
-    +'<div class="pl-lx-act"><a class="pl-btn pl-primary pl-pill pl-lx-bm" href="'+esc(lectioBookmarklet(compassURL()))+'" title="Drag me to your bookmarks bar" onclick="event.preventDefault();">Send to Compass</a>'
+    +'<div class="pl-lx-act"><button class="pl-btn pl-primary pl-pill" id="pl-lx-pastebtn" type="button">Paste from Lectio</button>'+bm
     +'<button class="pl-btn pl-pill" id="pl-lx-help" type="button">How to set it up</button>'
     +(L?'<button class="pl-btn pl-pill pl-danger" id="pl-lx-clear" type="button">Disconnect</button>':'')+'</div>'
-    +'<div class="pl-lx-how" id="pl-lx-how" hidden><ol>'
-    +'<li><b>On a computer:</b> drag the red <b>Send to Compass</b> button to your bookmarks bar. <b>On iPhone:</b> tap “Copy bookmark”, bookmark any page in Safari, then edit that bookmark and paste over its address.</li>'
-    +'<li>Open Lectio, log in with MitID, and open <b>Skema</b>.</li>'
-    +'<li>Tap the <b>Send to Compass</b> bookmark. It reads this week, the next three and your hand-ins, then opens Compass with them. Do it again whenever Lectio changes.</li>'
-    +'<li>If Compass doesn’t open by itself, the data is already copied: paste it below.</li></ol>'
-    +'<div class="pl-lx-row"><button class="pl-btn pl-pill" id="pl-lx-copy" type="button">Copy bookmark</button></div>'
-    +'<div class="pl-lx-row"><input class="fld sm" id="pl-lx-paste" placeholder="Paste the Lectio data here"><button class="pl-btn pl-pill" id="pl-lx-go" type="button">Import</button></div></div>';}
+    +'<div class="pl-lx-how" id="pl-lx-how"'+(open?'':' hidden')+'><p class="pl-lx-h"><b>Once:</b> add the bookmark to Chrome.</p><ol>'
+    +(desk?'<li>Press <b>Copy bookmark</b> above.</li>'
+         +'<li>In Chrome, press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>O</kbd> (Bookmark manager), click <b>⋮</b> at the top right, then <b>Add new bookmark</b>.</li>'
+         +'<li>Name it <b>Send to Compass</b>, click in <b>URL</b>, press <kbd>Ctrl</kbd>+<kbd>V</kbd>, and <b>Save</b>. Press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd> if you don’t see the bookmarks bar.</li>'
+       :'<li>Drag the <b>Send to Compass</b> button to your bookmarks bar. (On iPhone: bookmark any page in Safari, then edit it and paste the copied bookmark over its address.)</li>')
+    +'</ol><p class="pl-lx-h"><b>Every time</b> you want to update:</p><ol>'
+    +'<li>In Chrome, open Lectio, log in with MitID and go to <b>Skema</b>.</li>'
+    +'<li>Click the <b>Send to Compass</b> bookmark. A box says how many lessons it read and copies them.</li>'
+    +(desk?'<li>Come back here and press <b>Paste from Lectio</b>.</li>':'<li>Compass opens with them. If it doesn’t, press <b>Paste from Lectio</b> here.</li>')+'</ol>'
+    +'<textarea class="fld pl-lx-code" id="pl-lx-code" hidden readonly></textarea>'
+    +'<div class="pl-lx-row"><input class="fld sm" id="pl-lx-paste" placeholder="Or paste the Lectio data here by hand"><button class="pl-btn pl-pill" id="pl-lx-go" type="button">Import</button></div></div>';}
 document.addEventListener("click",function(e){var t=e.target;if(!t.closest)return;
+  if(t.closest(".pl-lx-bm")){e.preventDefault();lxCopy(lectioBookmarklet(lxDest()),"Bookmark copied. Drag the button to your bookmarks bar, or paste it as a new bookmark’s URL.");return;}
   if(t.closest("#pl-lx-help")){var h=$("#pl-lx-how");h.hidden=!h.hidden;return;}
-  if(t.closest("#pl-lx-copy")){var bad=function(){toast("Couldn’t copy. Long-press the red button instead.",true);};try{navigator.clipboard.writeText(lectioBookmarklet(compassURL())).then(function(){toast("Bookmark copied");},bad);}catch(x){bad();}return;}
-  if(t.closest("#pl-lx-go")){var v=$("#pl-lx-paste").value;if(v&&lectioImport(v.replace(/^.*#lectio=/,"").replace(/%3D/gi,"=")))renderLectio();return;}
+  if(t.closest("#pl-lx-copy")){lxCopy(lectioBookmarklet(lxDest()),"Bookmark copied. Now add it in Chrome (steps below).");var h2=$("#pl-lx-how");if(h2)h2.hidden=false;return;}
+  if(t.closest("#pl-lx-pastebtn")){lxPaste();return;}
+  if(t.closest("#pl-lx-go")){var v=$("#pl-lx-paste").value;if(v){v=v.trim().replace(/^.*#lectio=/,"");try{v=decodeURIComponent(v);}catch(x){}if(lectioImport(v))renderLectio();}return;}
   if(t.closest("#pl-lx-clear")){if(confirm("Disconnect Lectio? Your lessons go back to the built-in list. Your own edits are kept.")){delete B.get().lectio;commit("Lectio disconnected");}return;}
-});
+},true);
 var LSTAT={planned:"Planned",attended:"Attended",missed:"Missed",cancelled:"Cancelled",changed:"Changed / moved"};
 function lessonStore(){var p=P();if(!p.lessonEdits||typeof p.lessonEdits!=="object")p.lessonEdits={};if(!Array.isArray(p.extraLessons))p.extraLessons=[];return p;}
 function effLessons(){var p=lessonStore(),out=[],L=lectio();
