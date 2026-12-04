@@ -3314,7 +3314,7 @@ html:root:not(#z) body.workspace .ck-top{grid-template-columns:minmax(220px,.75f
 html:root:not(#z) body.workspace .ck-time{font-size:52px!important;color:var(--ink)!important}
 html:root:not(#z) body.workspace .ck-kpis{gap:12px!important}
 html:root:not(#z) body.workspace .ck-kpi{position:relative;overflow:hidden;padding:16px 18px 18px!important;border-left:1px solid var(--border)!important}
-html:root:not(#z) body.workspace .ck-kpi .ck-lbl{text-transform:none!important;letter-spacing:0!important;font-size:13px!important;font-weight:500!important;color:var(--ink-2)!important}
+html:root:not(#z) body.workspace .ck-kpi .ck-lbl{display:block;padding-right:30px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:none!important;letter-spacing:0!important;font-size:13px!important;font-weight:500!important;color:var(--ink-2)!important}
 html:root:not(#z) body.workspace .ck-kpi:before{content:"";position:absolute;top:14px;right:14px;width:24px;height:24px;border-radius:7px;
   background:color-mix(in srgb,var(--tone,var(--accent)) 22%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tone,var(--accent)) 45%,transparent)}
 html:root:not(#z) body.workspace .ck-kpi:after{display:block!important;content:""!important;position:absolute;top:0!important;right:0!important;left:auto!important;bottom:auto!important;width:46%!important;height:100%!important;background-color:transparent!important;
@@ -3348,15 +3348,25 @@ html:root:not(#z) body.workspace .ck-seg button[aria-pressed=true]{background:va
 
 /* the right-hand panel on Today */
 html:root:not(#z) body.workspace #s-today.on{position:relative}
-@media(min-width:1280px){ html:root:not(#z) body.workspace #s-today.on{padding-right:316px} #todayAside{position:absolute;top:8px;right:0;width:296px} }
-@media(max-width:1279px){ #todayAside{display:none} }
+@media(min-width:1500px){ html:root:not(#z) body.workspace #s-today.on{padding-right:316px} #todayAside{position:absolute;top:8px;right:0;width:296px} }
+@media(max-width:1499px){ #todayAside{display:none!important} }
 #todayAside{display:flex;flex-direction:column;gap:12px}
 .ta-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden}
 .ta-prof{padding:0 16px 16px;position:relative}
-.ta-banner{height:78px;margin:0 -16px;background:linear-gradient(120deg,#f5c2e7 0%,#c4b5fd 35%,#93c5fd 65%,#fbcfe8 100%);opacity:.92}
-.ta-avatar{width:62px;height:62px;border-radius:50%;margin:-32px 0 10px;display:grid;place-items:center;font:700 24px var(--sans);color:#fff;
-  background:linear-gradient(135deg,#f472b6,#4f6bff);box-shadow:0 0 0 4px var(--surface)}
-.ta-name{display:flex;align-items:center;gap:6px;font-size:18px;font-weight:600;color:var(--ink)}
+.ta-banner{position:relative;height:78px;margin:0 -16px;background:linear-gradient(120deg,#f5c2e7 0%,#c4b5fd 35%,#93c5fd 65%,#fbcfe8 100%)}
+.ta-edit{position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:8px;border:0;display:grid;place-items:center;cursor:pointer;
+  background:rgba(255,255,255,.75);color:#3a3a46}
+.ta-edit:hover{background:#fff}.ta-edit svg{width:15px;height:15px}
+.ta-avatar{position:relative;z-index:1;width:64px;height:64px;border-radius:50%;margin:-32px 0 10px;display:grid;place-items:center;font:700 22px/1 var(--sans);color:#fff;
+  background:linear-gradient(135deg,#f472b6,#6d5bff);box-shadow:0 0 0 4px var(--surface)}
+.ta-name{display:flex;align-items:center;gap:7px;font-size:18px;font-weight:600;color:var(--ink);min-width:0}
+.ta-nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ta-line{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.ta-tick{flex:none}
+.ta-form{display:flex;flex-direction:column;gap:10px}
+.ta-form label{display:flex;flex-direction:column;gap:5px;font-size:11.5px;font-weight:600;color:var(--muted)}
+.ta-form .fld{padding:8px 10px;font-size:14px;color:var(--ink)}
+.ta-form-a{display:flex;gap:8px}
 .ta-tick{width:18px;height:18px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center}.ta-tick svg{width:13px;height:13px;stroke-width:2.6}
 .ta-handle{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:3px;font-size:12.5px;color:var(--muted)}
 .ta-pill{font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:rgba(63,185,80,.14);color:var(--ok-text)}
@@ -3410,6 +3420,10 @@ html:root:not(#z) body.workspace .pl-cstats>div{border:1px solid var(--border)!i
 
 html:root:not(#z) body.workspace .workspace-header{flex-wrap:nowrap!important}
 .hsearch{min-width:140px}
+html:root:not(#z) body.workspace .workspace-location span:first-child:empty~strong:before{content:"Compass  /  ";white-space:pre;color:var(--muted);font-weight:500}
+.side-exam-h b{white-space:normal;line-height:1.3}
+.side-exam-h em{display:none}
+html:root:not(#z) body.workspace .ck-now{min-height:0!important}
 html:root:not(#z) body.workspace .hbtns{flex:none!important;flex-wrap:nowrap!important}
 html:root:not(#z) body.workspace .ck-greet{text-align:left!important}
 @media(max-width:1250px) and (min-width:1001px){ .hsearch span{display:none} .hsearch{flex:0 0 auto;margin:0 0 0 auto} }
@@ -4488,7 +4502,7 @@ function buildTabs(){
         return '<button id="tab-'+k+'" class="tab" role="tab" data-p="'+k+'" aria-selected="false" tabindex="-1"><span class="nav-icon" aria-hidden="true">'+PICON[k]+'</span><span class="tab-n">'+esc(pageName(k))+'</span><span class="badge" data-bg="'+k+'" style="display:none"></span></button>';
       }).join('')+'</div>';
     }).join('')
-    + '<div class="side-foot"><div class="side-exam"><div class="side-exam-h"><span class="side-exam-i">'+SVGA+'<path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><circle cx="12" cy="12" r="5"/></svg></span><b>IB exams in '+left+' days</b><em>DP2</em></div>'
+    + '<div class="side-foot"><div class="side-exam"><div class="side-exam-h"><span class="side-exam-i">'+SVGA+'<path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><circle cx="12" cy="12" r="5"/></svg></span><b>Exams in '+left+' days</b><em>DP2</em></div>'
     + '<div class="side-exam-bar"><i style="width:'+done+'%"></i></div><div class="side-exam-f"><span>Diploma progress</span><b>'+done+'%</b></div></div></div>'
     + '</div>';
   $('#tabs').addEventListener('click',function(e){
@@ -15884,7 +15898,7 @@ function head(){
   return '<div class="ck-clock">'
     + '<div class="ck-date"><span>'+esc(n.toLocaleDateString("en-GB",{weekday:"long"}))+'</span> '+esc(n.toLocaleDateString("en-GB",{day:"numeric",month:"long"}))+' <i>·</i> Uge '+isoWeek(n)+'</div>'
     + '<div class="ck-time" id="ckTime">'+pad(n.getHours())+':'+pad(n.getMinutes())+'</div>'
-    + '<div class="ck-greet">'+greet+', Navid. <span>'+esc(line)+'.</span></div>'
+    + '<div class="ck-greet">'+greet+', '+esc(((B.get().profile||{}).name||"Navid").split(" ")[0])+'. <span>'+esc(line)+'.</span></div>'
     + '</div>';
 }
 
@@ -16713,9 +16727,16 @@ function isoWeek(d){ var t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getD
   return Math.ceil(((t-Date.UTC(t.getUTCFullYear(),0,1))/864e5+1)/7); }
 var SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">';
 var NAMES={ma:"Maths",ke:"Chemistry",fy:"Physics",da:"Danish",eo:"Economics",fa:"Persian",th:"TOK",gen:"General"};
-var hidden=false;
+var hidden=false, editing=false;
+function prof(){ var p=B.get().profile||{}; return {name:String(p.name||"Navid").trim()||"Navid", line:String(p.line==null?"IB DP2 · Nørre Gymnasium 3i":p.line).trim()}; }
+function initials(n){ var w=n.split(/\s+/).filter(Boolean); return ((w[0]||"N")[0]+(w.length>1?w[w.length-1][0]:"")).toUpperCase(); }
+/* the name also lives in the rail avatar and on Progress */
+function paintName(){ var P=prof(), r=document.querySelector(".rail-me"); if(r){ r.textContent=initials(P.name); r.title=P.name; }
+  var h=document.querySelector("#s-prog .pl-cover h1"); if(h) h.innerHTML=esc(P.name.split(" ")[0])+"'s <i>IB</i> Plan"; }
 function render(){
+  paintName();
   if(!ROOT.classList.contains("on")) return;
+  var ae=document.activeElement; if(editing && ae && ae.closest && ae.closest("[data-ta-form]")) return;
   var el=document.getElementById("todayAside");
   if(!el){ el=document.createElement("aside"); el.id="todayAside"; el.setAttribute("aria-label","Your overview"); ROOT.appendChild(el); }
   var P=window.CompassPlanner, now=new Date(), today=ymd(now), hm=pad(now.getHours())+":"+pad(now.getMinutes());
@@ -16733,22 +16754,28 @@ function render(){
     up.push({t:d.t,when:dd.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"})+" · "+pad(dd.getHours())+":"+pad(dd.getMinutes()),s:d.s||"gen",k:"d"}); });
   var nextDl=dl[0], nextDays=nextDl?Math.ceil((new Date(nextDl.d)-now)/864e5):null;
   var icon=function(k){ return k==="d"?SVG+'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>':k==="l"?SVG+'<path d="M3 8.5 12 4.5l9 4-9 4-9-4z"/><path d="M7 10.6V16c0 1.2 2.2 2.2 5 2.2s5-1 5-2.2v-5.4"/></svg>':SVG+'<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>'; };
+  var PR=prof();
   el.innerHTML=
-    '<div class="ta-card ta-prof"><div class="ta-banner"></div><div class="ta-avatar">N</div>'
-    + '<div class="ta-name">Navid <span class="ta-tick" title="That’s you">'+SVG+'<path d="m8 12.5 2.6 2.6L16 9.5"/></svg></span></div>'
-    + '<div class="ta-handle">IB DP2 · Nørre Gymnasium 3i <span class="ta-pill">Uge '+wk+'</span></div>'
+    '<div class="ta-card ta-prof"><div class="ta-banner"><button class="ta-edit" data-ta="edit" title="Edit your name" aria-label="Edit your name">'+SVG+'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg></button></div>'
+    + '<div class="ta-avatar">'+esc(initials(PR.name))+'</div>'
+    + (editing
+      ? '<form class="ta-form" data-ta-form="1"><label>Name<input class="fld" name="name" maxlength="40" value="'+esc(PR.name)+'"></label>'
+        + '<label>Line under it<input class="fld" name="line" maxlength="60" value="'+esc(PR.line)+'"></label>'
+        + '<div class="ta-form-a"><button class="ta-primary" type="submit">Save</button><button class="ta-btn" type="button" data-ta="cancel">Cancel</button></div></form>'
+      : '<div class="ta-name"><span class="ta-nm">'+esc(PR.name)+'</span><span class="ta-tick" aria-hidden="true">'+SVG+'<path d="m8 12.5 2.6 2.6L16 9.5"/></svg></span></div>'
+        + '<div class="ta-handle">'+(PR.line?'<span class="ta-line">'+esc(PR.line)+'</span>':'')+'<span class="ta-pill">Uge '+wk+'</span></div>')
     + '<div class="ta-acts"><button class="ta-btn" data-ta="focus">'+SVG+'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/></svg>Focus</button>'
     + '<button class="ta-btn" data-ta="add">'+SVG+'<path d="M12 5v14M5 12h14"/></svg>Block</button>'
     + '<button class="ta-btn" data-ta="ask">'+SVG+'<path d="M4.5 6.5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H10l-4 3.5v-3.5a2 2 0 0 1-1.5-2z"/></svg>Ask</button></div></div>'
     + '<div class="ta-tiles"><div class="ta-tile"><span>Exams begin</span><b>23 Apr 2027</b></div><div class="ta-tile"><span>Days left</span><b>'+left+'</b></div></div>'
     + '<div class="ta-card ta-prog"><div class="ta-prog-h"><span>Week '+wk+' progress</span><b>'+pct+'%</b></div>'
-    + '<div class="ta-bar"><i style="width:'+Math.max(2,pct)+'%"></i><em style="left:calc('+Math.max(2,pct)+'% - 6px)"></em></div>'
-    + '<div class="ta-prog-f">'+done+' of '+week.length+' blocks done</div></div>'
+    + '<div class="ta-bar">'+(week.length?'<i style="width:'+Math.max(3,pct)+'%"></i><em style="left:calc('+Math.max(3,pct)+'% - 7px)"></em>':'')+'</div>'
+    + '<div class="ta-prog-f">'+(week.length?done+' of '+week.length+' blocks done':'No study blocks planned this week yet')+'</div></div>'
     + '<div class="ta-up"><h3>Upcoming</h3>'+(up.length?up.map(function(x){
         return '<div class="ta-it" style="--c:var(--'+esc(x.s||"gen")+')"><span class="ta-ic">'+icon(x.k)+'</span><span class="ta-it-t"><b>'+esc(x.t)+'</b><small>'+esc(x.when)+'</small></span></div>'; }).join('')
       :'<p class="ta-empty">Nothing left today.</p>')+'</div>'
     + (hidden?'':'<div class="ta-card ta-sum"><span class="ta-sum-i">'+SVG+'<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/></svg></span>'
-    + '<h3>Your week, summarized</h3><p>'+done+' block'+(done===1?'':'s')+' done, '+(week.length-done)+' to go this week.'
+    + '<h3>Your week, summarized</h3><p>'+(week.length?done+' block'+(done===1?'':'s')+' done, '+(week.length-done)+' to go this week.':'Nothing planned for this week yet.')
     + (nextDl?' Next deadline: '+esc(nextDl.t)+(nextDays!=null?', in '+nextDays+' day'+(nextDays===1?'':'s'):'')+'.':'')+'</p>'
     + '<div class="ta-sum-a"><button class="ta-primary" data-ta="ask">'+SVG+'<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/></svg>Plan with the assistant</button><button class="ta-btn" data-ta="later">Later</button></div></div>');
 }
@@ -16756,7 +16783,13 @@ ROOT.addEventListener("click",function(e){ var b=e.target.closest("[data-ta]"); 
   if(a==="focus"&&window.CompassSetTab) CompassSetTab("focus");
   else if(a==="ask"&&window.CompassSetTab) CompassSetTab("ask");
   else if(a==="add"){ if(window.CompassSetTab) CompassSetTab("plan"); setTimeout(function(){ if(window.CompassPlanner&&CompassPlanner.add) CompassPlanner.add(); },120); }
-  else if(a==="later"){ hidden=true; render(); } });
+  else if(a==="later"){ hidden=true; render(); }
+  else if(a==="edit"){ editing=true; render(); var i=document.querySelector('#todayAside [name="name"]'); if(i){ i.focus(); i.select(); } }
+  else if(a==="cancel"){ editing=false; render(); } });
+ROOT.addEventListener("submit",function(e){ var f=e.target.closest("[data-ta-form]"); if(!f) return; e.preventDefault();
+  var st=B.get(); st.profile={name:String(f.elements.name.value||"").trim().slice(0,40)||"Navid", line:String(f.elements.line.value||"").trim().slice(0,60)};
+  editing=false; B.touch(); B.render(); render(); });
+ROOT.addEventListener("keydown",function(e){ if(e.key==="Escape" && editing && e.target.closest("[data-ta-form]")){ editing=false; render(); } });
 new MutationObserver(function(){ render(); }).observe(ROOT,{attributes:true,attributeFilter:["class"]});
 var _r=B.render; B.render=function(){ var r=_r.apply(this,arguments); try{ render(); }catch(e){} return r; };
 setInterval(render,60000); setTimeout(render,800); render();
