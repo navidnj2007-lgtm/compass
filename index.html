@@ -3186,6 +3186,35 @@ body.workspace a.workspace-brand{color:var(--ink)!important}
 #s-today #todayTimer>.card{margin:0!important}
 </style>
 <style id="compass-desk-css">
+/* ══ quick add, plan my week, predicted total ══ */
+.qa-add{display:flex!important;align-items:center;gap:10px;text-align:left}
+.qa-add>span:nth-child(2){flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.qa-add b{font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qa-add em{font-style:normal;font-size:12px;color:var(--muted)}
+.qa-dot{width:10px;height:10px;border-radius:50%;flex:none}
+.pl-plan{display:inline-flex;align-items:center;gap:6px}#s-plan .pl-plan svg{width:14px!important;height:14px!important;display:inline-block!important;flex:none}
+#modalBody .pw-lede{color:var(--muted);font-size:13.5px;margin:6px 0 14px}
+.pw-list{display:flex;flex-direction:column;gap:12px;max-height:50vh;overflow:auto;padding-right:4px}
+.pw-day b{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.04em}
+.pw-it{--c:var(--accent);display:grid;grid-template-columns:10px 92px minmax(0,1fr);gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--border);border-radius:9px;margin-bottom:4px;background:var(--surface-2)}
+.pw-it i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.pw-it span{font-size:12.5px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.pw-it em{font-style:normal;font-size:13px;font-weight:500;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pw-a{display:flex;gap:8px;margin-top:16px}
+#s-papers .pr-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:14px}
+#s-papers .pr-sub{margin:2px 0 0;font-size:13px;color:var(--muted)}
+#s-papers .pr-total{display:flex;align-items:baseline;gap:4px}
+#s-papers .pr-total b{font-size:40px;font-weight:600;letter-spacing:-.03em;color:var(--ink);line-height:1}
+#s-papers .pr-total span{font-size:15px;color:var(--muted)}
+#s-papers .pr-total.bad b{color:var(--crit)}
+#s-papers .pr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}
+#s-papers .pr-row{--c:var(--muted);display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2)}
+#s-papers .pr-n{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:var(--ink);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#s-papers .pr-n i{width:9px;height:9px;border-radius:50%;background:var(--c);flex:none}
+#s-papers .pr-src{grid-row:2;font-size:11.5px;color:var(--muted)}
+#s-papers .pr-sel{grid-row:1/3;grid-column:2;width:auto;min-width:110px;padding:6px 8px;font-size:13px}
+#s-papers .pr-note{margin:12px 0 0;font-size:12.5px;color:var(--muted)}
+
 /* ═══ Compass v6 · Workspace ═════════════════════════════════════════════
    A calm, dense workspace: near-black (or white) surfaces, 1px borders, Inter,
    outlined buttons, blue for the one thing to press, and one colour per
@@ -16677,12 +16706,38 @@ function recentHTML(){
       + '<span class="pp-it-m">'+esc(p.date||"")+(p.mins?' · '+p.mins+' min':'')+(p.note?' · '+esc(p.note):'')+'</span>'
       + '<b class="'+tone(pc)+'">'+(pc==null?'–':pc+'%')+'</b></button>'; }).join('')+'</div>';
 }
+/* Predicted grades: each subject's ≈ grade from papers, or his own estimate,
+   plus TOK and EE through the IB core matrix, out of 45. */
+var CORE={A:{A:3,B:3,C:2,D:2},B:{A:3,B:2,C:2,D:1},C:{A:2,B:2,C:1,D:0},D:{A:2,B:1,C:0,D:0}};
+function pred(){ var st=S(); if(!st.predict||typeof st.predict!=="object") st.predict={manual:{},tok:"",ee:""}; if(!st.predict.manual) st.predict.manual={}; return st.predict; }
+function predictHTML(){
+  var P=pred(), sum=0, known=0, rows=subs().map(function(su){
+    var auto=gradeOf(stats(su.id).avg), man=P.manual[su.id], g=man?+man:auto; if(g){ sum+=g; known++; }
+    return '<div class="pr-row" style="--c:var('+esc(su.c||"--d1")+')"><span class="pr-n"><i></i>'+esc(su.name)+'</span>'
+      + '<span class="pr-src">'+(man?'your estimate':auto?'from papers':'no papers yet')+'</span>'
+      + '<select class="fld pr-sel" data-pr-sub="'+esc(su.id)+'" aria-label="Grade for '+esc(su.name)+'"><option value="">'+(auto?'≈ '+auto+' (papers)':'—')+'</option>'
+      + [7,6,5,4,3,2,1].map(function(n){ return '<option value="'+n+'"'+(String(man)===String(n)?' selected':'')+'>'+n+'</option>'; }).join('')+'</select></div>';
+  }).join('');
+  var core=null, fail=false; if(P.tok&&P.ee){ if(P.tok==="E"||P.ee==="E") fail=true; else core=CORE[P.tok][P.ee]; }
+  var total=sum+(core||0), letters=["","A","B","C","D","E"];
+  var sel=function(k){ return '<select class="fld pr-sel" data-pr-core="'+k+'">'+letters.map(function(l){ return '<option value="'+l+'"'+(P[k]===l?' selected':'')+'>'+(l||'—')+'</option>'; }).join('')+'</select>'; };
+  var note=fail?'An E in TOK or the EE means no diploma, whatever the total.':known<subs().length?'Pick an estimate for subjects without papers to complete the total.':total<24?'The diploma needs at least 24 points.':'';
+  return '<div class="card pr-card"><div class="pr-head"><div><h2>Predicted IB total</h2><p class="pr-sub">From your past papers, or your own estimate where you pick one.</p></div>'
+    + '<div class="pr-total'+(fail?' bad':'')+'"><b>'+(fail?'—':total)+'</b><span>/ 45</span></div></div>'
+    + '<div class="pr-grid">'+rows
+    + '<div class="pr-row pr-core"><span class="pr-n">TOK</span><span class="pr-src">grade A–E</span>'+sel("tok")+'</div>'
+    + '<div class="pr-row pr-core"><span class="pr-n">Extended Essay</span><span class="pr-src">'+(core!=null?'+'+core+' core point'+(core===1?'':'s'):'grade A–E')+'</span>'+sel("ee")+'</div></div>'
+    + (note?'<p class="pr-note">'+note+'</p>':'')+'</div>';
+}
+ROOT.addEventListener("change",function(e){ var t=e.target;
+  if(t.dataset.prSub){ var P=pred(); if(t.value) P.manual[t.dataset.prSub]=t.value; else delete P.manual[t.dataset.prSub]; B.touch(); render(); }
+  else if(t.dataset.prCore){ pred()[t.dataset.prCore]=t.value; B.touch(); render(); } });
 function render(){
   if(!ROOT.classList.contains("on")) return;
   if(form && ROOT.contains(document.activeElement) && document.activeElement.closest("#ppForm")) return;
   if(!sel || !subOf(sel)){ var f=subs()[0]; sel=f?f.id:null; }
   ROOT.innerHTML='<div class="pp-top">'+cardsHTML()+'<button class="primary pp-log" data-pp-log="1">+ Log a paper</button></div>'
-    + formHTML() + gridHTML() + recentHTML()
+    + formHTML() + predictHTML() + gridHTML() + recentHTML()
     + '<p class="pp-note">The ≈ grade is a rough guide from typical IB boundaries (7 ≈ 72%, 6 ≈ 60%, 5 ≈ 48%, 4 ≈ 37%), using your last five papers. Real boundaries change from paper to paper.</p>';
 }
 function openForm(o){ form=o; render(); var el=document.getElementById("ppForm"); if(el){ el.scrollIntoView({block:"nearest",behavior:"smooth"}); var sc=el.querySelector('[data-f="score"]'); if(sc) sc.focus(); } }
@@ -16793,6 +16848,151 @@ ROOT.addEventListener("keydown",function(e){ if(e.key==="Escape" && editing && e
 new MutationObserver(function(){ render(); }).observe(ROOT,{attributes:true,attributeFilter:["class"]});
 var _r=B.render; B.render=function(){ var r=_r.apply(this,arguments); try{ render(); }catch(e){} return r; };
 setInterval(render,60000); setTimeout(render,800); render();
+})();
+}, {once:true});
+</script>
+<script id="compass-more">
+document.addEventListener("DOMContentLoaded", function(){
+/* ═══════════════ QUICK ADD + PLAN MY WEEK ═══════════════
+   Both only add ordinary planner blocks (S.plan.blocks), so everything that
+   already works on a block (editing, focus, ticking off, sync) works here. */
+(function(){
+"use strict";
+var B=window.CompassBridge; if(!B) return;
+function $(q,r){ return (r||document).querySelector(q); }
+function esc(x){ return String(x==null?"":x).replace(/[&<>"']/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function pad(n){ return ("0"+n).slice(-2); }
+function ymd(d){ return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
+function mins(t){ var a=String(t).split(":"); return +a[0]*60+(+a[1]||0); }
+function hm(m){ m=Math.max(0,Math.min(23*60+59,Math.round(m))); return pad(Math.floor(m/60))+":"+pad(m%60); }
+var NAMES={ma:"Maths",ke:"Chemistry",fy:"Physics",da:"Danish",eo:"Economics",fa:"Persian",th:"TOK",gen:"General"};
+var SUBRX=[["ma",/\b(ma|math|maths|mathematics|matematik)\b/i],["ke",/\b(ke|chem|chemistry|kemi)\b/i],["fy",/\b(fy|phys|physics|fysik)\b/i],
+  ["da",/\b(da|danish|dansk)\b/i],["eo",/\b(eo|econ|economics|økonomi)\b/i],["fa",/\b(fa|persian|farsi)\b/i],["th",/\b(tok)\b/i]];
+function plan(){ var st=B.get(); if(!st.plan||!Array.isArray(st.plan.blocks)) st.plan={v:1,blocks:[]}; return st.plan; }
+function uid(){ return "u"+Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
+function toast(msg){ var t=$("#pl-toast"); if(t){ t.textContent=msg; t.classList.remove("bad"); t.hidden=false; clearTimeout(toast.t); toast.t=setTimeout(function(){ t.hidden=true; },3200); } }
+function save(){ B.touch(); B.render(); }
+
+/* ── quick add ──
+   "chem IA draft thu 16-18", "danish oral tomorrow 17:30 45m", "maths 14.7 fri". */
+var DAYS=["sun","mon","tue","wed","thu","fri","sat"];
+function parse(q){
+  var txt=" "+q+" ", now=new Date(), d=new Date(now), sub="gen", s=null, e=null, len=50, m;
+  SUBRX.some(function(r){ if(r[1].test(txt)){ sub=r[0]; txt=txt.replace(r[1]," "); return true; } return false; });
+  if((m=txt.match(/\b(today|i dag)\b/i))){ txt=txt.replace(m[0]," "); }
+  else if((m=txt.match(/\b(tomorrow|tmrw|i morgen)\b/i))){ d.setDate(d.getDate()+1); txt=txt.replace(m[0]," "); }
+  else if((m=txt.match(/\b(sun|mon|tue|wed|thu|fri|sat)[a-z]*\b/i))){ var want=DAYS.indexOf(m[1].toLowerCase()), diff=(want-d.getDay()+7)%7; d.setDate(d.getDate()+diff); txt=txt.replace(m[0]," "); }
+  else if((m=txt.match(/\b(\d{1,2})[\/.](\d{1,2})\b/))){ d=new Date(now.getFullYear(),+m[2]-1,+m[1]); if(d<new Date(ymd(now))) d.setFullYear(d.getFullYear()+1); txt=txt.replace(m[0]," "); }
+  if((m=txt.match(/\b(\d{1,3})\s*(m|min|mins|minutes|h|hr|hours?)\b/i))){ len=/^h/i.test(m[2])?Math.round(+m[1]*60):+m[1]; txt=txt.replace(m[0]," "); }
+  if((m=txt.match(/\b(\d{1,2})(?::|\.)?(\d{2})?\s*[-–]\s*(\d{1,2})(?::|\.)?(\d{2})?\b/))){ s=(+m[1])*60+(+(m[2]||0)); e=(+m[3])*60+(+(m[4]||0)); txt=txt.replace(m[0]," "); }
+  else if((m=txt.match(/\b(?:at\s+|kl\.?\s*)?(\d{1,2})[:.](\d{2})\b/i))||(m=txt.match(/\b(?:at|kl\.?)\s*(\d{1,2})\b/i))){ s=(+m[1])*60+(+(m[2]||0)); txt=txt.replace(m[0]," "); }
+  if(s!=null && s<7*60) s+=12*60; if(e!=null && e<=s) e+=12*60;
+  if(s==null){ var free=firstFree(ymd(d),len); s=free; }
+  if(e==null) e=s+len;
+  var title=txt.replace(/\s+/g," ").trim(); if(!title) title=(sub!=="gen"?NAMES[sub]+" study":"Study block");
+  title=title.charAt(0).toUpperCase()+title.slice(1);
+  if(sub!=="gen" && title.toLowerCase().indexOf(NAMES[sub].toLowerCase())<0 && !/ study$/.test(title)) title=NAMES[sub]+": "+title;
+  var k=/\b(ia|ee|essay|hand[- ]?in|report|draft|submit)\b/i.test(title)?"proj":/\b(homework|hw|lektier)\b/i.test(title)?"hw":"study";
+  return {d:ymd(d),s:hm(s),e:hm(Math.min(e,23*60+15)),sub:sub,k:k,t:title.slice(0,80)};
+}
+function busy(date){ var CP=window.CompassPlanner, out=[];
+  (CP&&CP.lessons?CP.lessons(date):[]).forEach(function(l){ if(l.status!=="cancelled") out.push([mins(l.s),mins(l.e)]); });
+  (CP&&CP.blocks?CP.blocks():[]).forEach(function(b){ if(b.d===date) out.push([mins(b.s),mins(b.e)]); });
+  return out.sort(function(a,b){ return a[0]-b[0]; }); }
+function firstFree(date,len){ var b=busy(date), now=new Date(), t=Math.max(16*60, date===ymd(now)?Math.ceil((now.getHours()*60+now.getMinutes()+10)/15)*15:0);
+  for(var guard=0;guard<40;guard++){ var hit=b.filter(function(x){ return t<x[1]+10 && t+len>x[0]-10; })[0]; if(!hit) return t; t=hit[1]+10; } return t; }
+function dayLabel(d){ return new Date(d+"T12:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"}); }
+var dlg=document.querySelector("dialog.workspace-dialog");
+if(dlg){
+  var inp=dlg.querySelector("input"), res=dlg.querySelector(".palette-results");
+  inp.placeholder="Go to a page, or add a block: “chem IA draft thu 16-18”";
+  inp.addEventListener("input",function(){
+    var q=inp.value.trim(); if(q.length<3) return;
+    var x=parse(q), b=document.createElement("button");
+    b.className="palette-result qa-add"; b.dataset.qadd="1";
+    b.innerHTML='<span class="qa-dot" style="background:var(--'+x.sub+')"></span><span><b>Add “'+esc(x.t)+'”</b><em>'+esc(dayLabel(x.d))+' · '+x.s+'–'+x.e+' · '+esc(NAMES[x.sub])+'</em></span><small>Enter ↵</small>';
+    var empty=res.querySelector(".palette-empty"); if(empty) empty.remove();
+    res.insertBefore(b,res.firstChild);
+  });
+  inp.addEventListener("keydown",function(e){ if(e.key==="Enter"){ var b=res.querySelector("[data-qadd]"); if(b){ e.preventDefault(); e.stopPropagation(); b.click(); } } });
+  /* capture phase: the finder's own click handler would treat this as "go to a page" */
+  dlg.addEventListener("click",function(e){ var b=e.target.closest("[data-qadd]"); if(!b||!dlg.open) return; e.stopPropagation();
+    var x=parse(inp.value.trim()); x.id=uid(); x.done=false; x.info=""; x.src="Quick add";
+    plan().blocks.push(x); save(); dlg.close();
+    if(window.CompassSetTab) CompassSetTab("plan");
+    setTimeout(function(){ toast("Added “"+x.t+"” on "+dayLabel(x.d)+", "+x.s+"–"+x.e); },200);
+  },true);
+}
+
+/* ── plan my week ──
+   Fills the free time in the week shown on Week with 50-minute blocks. Which
+   subject goes where depends on deadlines in the next three weeks (their own
+   blocks, titled after the hand-in), then on past-paper scores (weakest
+   first), then on how little each subject already has this week. */
+function weights(mon){
+  var CP=window.CompassPlanner, st=B.get(), W={ma:1,ke:1,fy:1,da:1,eo:1,fa:1}, now=new Date(), dl={};
+  (CP&&CP.deadlines?CP.deadlines():[]).forEach(function(d){ var s=d.s||"gen"; if(!(s in W)||!d.d) return; var days=(new Date(d.d)-now)/864e5;
+    if(days>0&&days<=21){ W[s]+=days<=7?3:1.5; if(!dl[s]||new Date(d.d)<new Date(dl[s].d)) dl[s]=d; } });
+  var subs=st.subjects||[], pp=st.papers||[];
+  subs.forEach(function(su){ var k=null; SUBRX.some(function(r){ if(r[1].test(" "+su.name+" ")){ k=r[0]; return true; } return false; }); if(!k||!(k in W)) return;
+    var L=pp.filter(function(x){ return x.sub===su.id && x.max>0; }).slice(-5); if(!L.length) return;
+    var avg=L.reduce(function(a,x){ return a+x.score/x.max; },0)/L.length; W[k]+=Math.max(0,(0.7-avg)*4); });
+  var sun=new Date(mon+"T12:00"); sun.setDate(sun.getDate()+6);
+  (CP&&CP.blocks?CP.blocks():[]).forEach(function(b){ if(b.d>=mon&&b.d<=ymd(sun)&&(b.sub in W)) W[b.sub]=Math.max(0.3,W[b.sub]-0.4*(mins(b.e)-mins(b.s))/50); });
+  return {W:W,dl:dl};
+}
+function propose(mon){
+  var now=new Date(), today=ymd(now), out=[], ws=weights(mon), W=ws.W, used={};
+  for(var i=0;i<7;i++){
+    var d=new Date(mon+"T12:00"); d.setDate(d.getDate()+i); var date=ymd(d); if(date<today) continue;
+    var wkend=d.getDay()===0||d.getDay()===6, max=wkend?4:3, from=wkend?10*60:16*60, to=wkend?17*60:21*60+30;
+    var b=busy(date), last=b.filter(function(x){ return x[1]<=19*60; }).reduce(function(a,x){ return Math.max(a,x[1]); },0);
+    var t=Math.max(from,last?last+30:from); if(date===today) t=Math.max(t,Math.ceil((now.getHours()*60+now.getMinutes()+20)/15)*15);
+    var n=0, prev=null;
+    while(n<max && t+50<=to){
+      var hit=b.filter(function(x){ return t<x[1]+10 && t+50>x[0]-10; })[0];
+      if(hit){ t=hit[1]+10; continue; }
+      var pick=Object.keys(W).filter(function(k){ return k!==prev; }).sort(function(a,c){ return (W[c]/(1+(used[c]||0)))-(W[a]/(1+(used[a]||0))); })[0];
+      used[pick]=(used[pick]||0)+1; prev=pick;
+      var D=ws.dl[pick], title=D&&used[pick]<=2?D.t.replace(/^[^:]*:\s*/,""):NAMES[pick]+": revision";
+      var blk={id:uid(),d:date,s:hm(t),e:hm(t+50),sub:pick,k:D&&used[pick]<=2?"proj":"study",t:title.slice(0,80),
+        info:D&&used[pick]<=2?"Planned towards “"+D.t+"”, due "+dayLabel(String(D.d).slice(0,10))+".":"Pick the topic you feel least sure about. Past-paper questions first, notes second.",
+        src:"Plan my week",done:false};
+      out.push(blk); b.push([t,t+50]); b.sort(function(a,c){ return a[0]-c[0]; }); n++; t+=60;
+    }
+  }
+  return out;
+}
+var LAST=null;
+function openPlan(){
+  var tab=$('#pl-tabs [aria-pressed="true"]'), mon=tab?tab.dataset.plw:null;
+  if(!mon){ var d=new Date(); d.setDate(d.getDate()-((d.getDay()+6)%7)); mon=ymd(d); }
+  var list=propose(mon), m=$("#modal"), body=$("#modalBody");
+  var by={}; list.forEach(function(x){ (by[x.d]=by[x.d]||[]).push(x); });
+  body.innerHTML='<h2>Plan my week</h2>'
+    + (list.length?'<p class="pw-lede">'+list.length+' study block'+(list.length===1?'':'s')+' in your free time, around lessons and what you already planned. Subjects with close deadlines and weaker past papers get more time.</p>'
+      + '<div class="pw-list">'+Object.keys(by).map(function(d){ return '<div class="pw-day"><b>'+esc(dayLabel(d))+'</b>'+by[d].map(function(x){
+          return '<div class="pw-it" style="--c:var(--'+x.sub+')"><i></i><span>'+x.s+'–'+x.e+'</span><em>'+esc(x.t)+'</em></div>'; }).join('')+'</div>'; }).join('')+'</div>'
+      : '<p class="pw-lede">There’s no free time left to plan in this week.</p>')
+    + '<div class="pw-a">'+(list.length?'<button class="primary" id="pwGo">Add '+list.length+' block'+(list.length===1?'':'s')+'</button>':'')+'<button class="ghost" id="pwNo">Cancel</button></div>';
+  m.classList.add("on");
+  $("#pwNo").onclick=function(){ m.classList.remove("on"); };
+  var go=$("#pwGo"); if(go) go.onclick=function(){ plan().blocks.push.apply(plan().blocks,list); LAST=list.map(function(x){ return x.id; });
+    m.classList.remove("on"); save(); toast("Added "+list.length+" blocks. Press Undo plan to take them back."); paintBtn(); };
+}
+function paintBtn(){
+  var add=$("#pl-add"); if(!add) return;
+  if(!$("#pl-plan")){ var b=document.createElement("button"); b.id="pl-plan"; b.type="button"; b.className="pl-btn pl-pill pl-plan";
+    b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/></svg>Plan my week';
+    b.onclick=openPlan; add.parentNode.insertBefore(b,add); }
+  var u=$("#pl-undo");
+  if(LAST&&LAST.length&&!u){ u=document.createElement("button"); u.id="pl-undo"; u.type="button"; u.className="pl-btn pl-pill"; u.textContent="Undo plan";
+    u.onclick=function(){ var ids={}; LAST.forEach(function(i){ ids[i]=1; }); var p=plan(); p.blocks=p.blocks.filter(function(x){ return !ids[x.id]; }); LAST=null; u.remove(); save(); toast("Plan removed"); };
+    add.parentNode.insertBefore(u,add); }
+}
+paintBtn();
+var _r=B.render; B.render=function(){ var r=_r.apply(this,arguments); try{ paintBtn(); }catch(e){} return r; };
+window.CompassQuick={parse:parse,propose:propose};
 })();
 }, {once:true});
 </script>
