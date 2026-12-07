@@ -1,7 +1,7 @@
 [package]
 name = "compass-widgets"
-version = "0.1.0"
-description = "Compass on the Windows desktop: now & next, today, deadlines, nutrition, to-dos and habits."
+version = "0.2.0"
+description = "Compass on the Windows desktop: now & next, today, this week, the road to the exams, study time, past papers, revision, to-dos and habits."
 authors = ["Navid NJ"]
 edition = "2021"
 
@@ -24,6 +24,7 @@ windows-sys = { version = "0.59", features = [
   "Win32_Security",
   "Win32_Security_Cryptography",
   "Win32_System_Registry",
+  "Win32_UI_Input_KeyboardAndMouse",
   "Win32_UI_WindowsAndMessaging",
 ] }
 

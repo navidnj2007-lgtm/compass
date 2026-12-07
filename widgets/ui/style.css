@@ -1,15 +1,17 @@
-/* Compass v6 "workspace" tokens, so the widgets look like the app. */
+/* Widget tokens: near-black cards, big numerals, and bright solid accents
+   (blue, orange, green, yellow, violet), so the desktop reads like one set. */
 :root{
   color-scheme:dark;
-  --plane:#0d0d0f;--surface:#141417;--surface-2:#1b1b1f;--surface-3:#26262b;
-  --border:#232328;--line:#2f2f35;
-  --ink:#ececef;--ink-2:#b4b4bc;--muted:#85858f;--faint:#55555e;
+  --plane:#0b0b0d;--surface:#141416;--surface-2:#1c1c1f;--surface-3:#26262a;--surface-4:#303035;
+  --border:rgba(255,255,255,.065);--line:rgba(255,255,255,.1);
+  --ink:#f4f4f6;--ink-2:#c8c8cf;--muted:#8b8b95;--faint:#5a5a63;
   --accent:#b8344b;--hi:#e8687e;--accent-soft:rgba(184,52,75,.16);
-  --good:#3fb950;--ok-text:#56d364;--warn:#e3b341;--serious:#f0883e;--crit:#f0544f;
-  --blue:#4f6bff;--teal:#39c5cf;
-  --ma:#4f6bff;--ke:#3fb950;--fy:#f0883e;--da:#e3b341;--eo:#a371f7;--fa:#f778ba;--th:#39c5cf;--gen:#6e6e78;
-  --sans:"Inter","Segoe UI Variable Text","Segoe UI",ui-sans-serif,system-ui,sans-serif;
-  --display:"Inter","Segoe UI Variable Display","Segoe UI",ui-sans-serif,system-ui,sans-serif;
+  --blue:#2f74ff;--orange:#ff5126;--green:#35c978;--yellow:#ffcf33;--violet:#9686ff;--pink:#ff6fb1;--teal:#2cc6d6;
+  --good:#35c978;--ok-text:#5be495;--warn:#ffcf33;--serious:#ff8a3d;--crit:#ff5126;
+  /* subjects */
+  --ma:#3d7dff;--ke:#35c978;--fy:#ff6a3d;--da:#ffcb2e;--eo:#9686ff;--fa:#ff6fb1;--th:#2cc6d6;--gen:#7a7a85;
+  --sans:"Segoe UI Variable Text","Segoe UI",ui-sans-serif,system-ui,sans-serif;
+  --display:"Segoe UI Variable Display","Segoe UI",ui-sans-serif,system-ui,sans-serif;
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0;font-family:var(--sans);color:var(--ink);font-size:13px;line-height:1.35;

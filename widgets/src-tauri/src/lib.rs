@@ -1,6 +1,8 @@
 //! Compass Widgets: small read-only windows that live on the Windows desktop and
-//! show what Compass knows: what's on now, today's plan, hand-ins, nutrition,
-//! to-dos and habits.
+//! show what Compass knows: what's on now, today, this week, the road to the
+//! exams, study time, past papers, revision, to-dos and habits, hand-ins and
+//! nutrition. Every widget is a whole number of cells on one grid, so they line
+//! up like a dashboard, and a dragged widget snaps back onto the grid.
 //!
 //! Data comes from the same Cloudflare worker Compass syncs through, with the
 //! `sync.get` action only. The widgets never write, so they can't clash with or
@@ -13,33 +15,57 @@ mod sync;
 
 use serde::Serialize;
 use serde_json::Value;
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
 use std::sync::mpsc::{channel, Receiver, RecvTimeoutError, Sender};
 use std::sync::{Arc, Mutex};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 use tauri::menu::{CheckMenuItem, IsMenuItem, Menu, MenuEvent, MenuItem, PredefinedMenuItem};
 use tauri::tray::TrayIconBuilder;
 use tauri::{
-    AppHandle, Emitter, LogicalSize, Manager, PhysicalPosition, PhysicalSize, RunEvent, WebviewUrl,
+    AppHandle, Emitter, Manager, PhysicalPosition, PhysicalSize, RunEvent, WebviewUrl,
     WebviewWindow, WebviewWindowBuilder, WindowEvent, Wry,
 };
 
 pub struct Widget {
     pub id: &'static str,
     pub title: &'static str,
-    /// Window size in logical px. The height is a maximum: each widget shrinks
-    /// the window to fit what it draws.
-    pub w: f64,
-    pub h: f64,
+    /// Size in grid cells.
+    pub cols: i32,
+    pub rows: i32,
+    /// Its place in the default layout: cells between it and the right-hand
+    /// edge, and its row. Used when that spot is on the screen and free.
+    pub home: (i32, i32),
 }
 
-pub const WIDGETS: [Widget; 5] = [
-    Widget { id: "now", title: "Now & next", w: 356.0, h: 300.0 },
-    Widget { id: "today", title: "Today's plan", w: 356.0, h: 560.0 },
-    Widget { id: "deadlines", title: "Hand-ins & countdowns", w: 356.0, h: 380.0 },
-    Widget { id: "fuel", title: "Nutrition", w: 356.0, h: 230.0 },
-    Widget { id: "habits", title: "To-dos & habits", w: 356.0, h: 460.0 },
+/// One grid cell in logical px: a 150 px card plus the 12 px gutter, which is
+/// the 6 px of transparent window around every card.
+pub const CELL: f64 = 162.0;
+
+/// The default layout, eight cells wide against the right-hand edge:
+///
+/// ```text
+///   [ this week  ][papers][ now ]
+///   [            ][      ][today]
+///   [ road       ][to-dos][     ]
+///   [ study time ][habits][     ]
+///   [hand-][fuel ][      ][revi-]
+///   [ins  ]              [sion ]
+/// ```
+///
+/// A widget whose spot is off a smaller screen, or taken by one placed by hand,
+/// takes the right-most free spot instead (top first), in this order.
+pub const WIDGETS: [Widget; 10] = [
+    Widget { id: "now", title: "Now & next", cols: 2, rows: 1, home: (0, 0) },
+    Widget { id: "today", title: "Today", cols: 2, rows: 3, home: (0, 1) },
+    Widget { id: "revise", title: "Revision", cols: 2, rows: 2, home: (0, 4) },
+    Widget { id: "papers", title: "Past papers", cols: 2, rows: 2, home: (2, 0) },
+    Widget { id: "habits", title: "To-dos & habits", cols: 2, rows: 3, home: (2, 2) },
+    Widget { id: "week", title: "This week", cols: 4, rows: 2, home: (4, 0) },
+    Widget { id: "road", title: "Road to the exams", cols: 4, rows: 1, home: (4, 2) },
+    Widget { id: "focus", title: "Study time", cols: 4, rows: 1, home: (4, 3) },
+    Widget { id: "deadlines", title: "Hand-ins & countdowns", cols: 2, rows: 2, home: (6, 4) },
+    Widget { id: "fuel", title: "Nutrition", cols: 2, rows: 1, home: (4, 4) },
 ];
 
 const COMPASS_URL: &str = "https://navidnj2007-lgtm.github.io/compass/";
@@ -77,8 +103,11 @@ struct Shared {
     snap: Mutex<Snapshot>,
     kick: Mutex<Sender<()>>,
     cfg_dirty: Mutex<bool>,
-    /// Widgets the user has placed by hand. The rest are stacked automatically.
+    /// Widgets the user has placed by hand. The rest are laid out automatically.
     placed: Mutex<HashSet<String>>,
+    /// Widgets being dragged, with when they last moved; they snap to the grid
+    /// once the mouse button is up.
+    moving: Mutex<HashMap<String, Instant>>,
 }
 
 struct Tray {
@@ -116,16 +145,12 @@ fn drag(app: AppHandle, window: WebviewWindow) -> Result<(), String> {
     window.start_dragging().map_err(|e| e.to_string())
 }
 
+/// Called once a widget has drawn: the page loading can make Windows re-apply
+/// the window's own styles, so pin it to the desktop again. Sizes are fixed by
+/// the grid now, so the height is ignored.
 #[tauri::command]
-fn fit(app: AppHandle, window: WebviewWindow, height: f64) -> Result<(), String> {
-    let Some(w) = id_of(window.label()).and_then(widget) else { return Ok(()) };
-    let h = height.clamp(96.0, w.h).round();
-    let sf = window.scale_factor().unwrap_or(1.0);
-    let now = window.inner_size().map(|s| s.height as f64 / sf).unwrap_or(0.0);
-    if (now - h).abs() >= 1.0 {
-        window.set_size(LogicalSize::new(w.w, h)).map_err(|e| e.to_string())?;
-        restack(&app);
-    }
+fn fit(window: WebviewWindow, height: f64) -> Result<(), String> {
+    let _ = height;
     if let Ok(hw) = window.hwnd() {
         desk::pin_to_desktop(hw.0 as _);
     }
@@ -332,7 +357,7 @@ fn open_widget(app: &AppHandle, w: &'static Widget) -> tauri::Result<()> {
     }
     let win = WebviewWindowBuilder::new(app, &label, WebviewUrl::App("widget.html".into()))
         .title(format!("Compass · {}", w.title))
-        .inner_size(w.w, w.h)
+        .inner_size(w.cols as f64 * CELL, w.rows as f64 * CELL)
         .decorations(false)
         .transparent(true)
         .shadow(false)
@@ -345,6 +370,8 @@ fn open_widget(app: &AppHandle, w: &'static Widget) -> tauri::Result<()> {
         .visible(false)
         .build()?;
 
+    // Whole physical pixels per cell, so neighbours meet exactly at any scaling.
+    let _ = win.set_size(size_of(w, grid(app).pitch));
     let st = shared(app);
     let saved = st.cfg.lock().unwrap().pos.get(w.id).copied();
     if let Some(p) = saved {
@@ -366,51 +393,183 @@ fn open_widget(app: &AppHandle, w: &'static Widget) -> tauri::Result<()> {
             }
             st.cfg.lock().unwrap().pos.insert(id.to_string(), config::Pos { x: p.x, y: p.y });
             *st.cfg_dirty.lock().unwrap() = true;
+            st.moving.lock().unwrap().insert(id.to_string(), Instant::now());
         }
-        WindowEvent::ScaleFactorChanged { .. } => restack(&app2),
+        WindowEvent::ScaleFactorChanged { .. } => {
+            let pitch = grid(&app2).pitch;
+            for w in WIDGETS.iter() {
+                if let Some(win) = app2.get_webview_window(&label_of(w.id)) {
+                    let _ = win.set_size(size_of(w, pitch));
+                }
+            }
+            restack(&app2);
+        }
         _ => {}
     });
     Ok(())
 }
 
-/// Stack every widget the user hasn't placed by hand down the right-hand edge of
-/// the main screen, starting a new column to the left when one fills up.
-fn restack(app: &AppHandle) {
-    let st = shared(app);
-    let placed = st.placed.lock().unwrap().clone();
-    let (left, top, right, bottom) = desk::work_area().unwrap_or((0, 0, 1920, 1040));
+/// The desktop grid on the main screen, in physical pixels: as many whole cells
+/// as fit the work area, hugging its right-hand edge.
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct Grid {
+    x0: i32,
+    y0: i32,
+    pitch: i32,
+    cols: i32,
+    rows: i32,
+}
+
+fn grid(app: &AppHandle) -> Grid {
+    let area = desk::work_area().unwrap_or((0, 0, 1920, 1040));
     let sf = app
         .primary_monitor()
         .ok()
         .flatten()
         .map(|m| m.scale_factor())
         .unwrap_or(1.0);
-    let margin = (6.0 * sf) as i32;
-    let mut x_right = right - margin;
-    let mut y = top + margin;
-    let mut col_w = 0;
-    let mut first = true;
-    for w in WIDGETS.iter() {
-        if placed.contains(w.id) {
-            continue;
+    grid_for(area, sf)
+}
+
+fn grid_for((left, top, right, bottom): (i32, i32, i32, i32), sf: f64) -> Grid {
+    let pitch = ((CELL * sf).round() as i32).max(40);
+    let (w, h) = ((right - left).max(pitch), (bottom - top).max(pitch));
+    let rows = (h / pitch).max(1);
+    let spare = h - rows * pitch;
+    let margin = (spare / 2).clamp(0, (8.0 * sf) as i32);
+    let cols = ((w - margin) / pitch).max(1);
+    Grid { x0: right - margin - cols * pitch, y0: top + spare / 2, pitch, cols, rows }
+}
+
+fn size_of(w: &Widget, pitch: i32) -> PhysicalSize<u32> {
+    PhysicalSize::new((w.cols * pitch) as u32, (w.rows * pitch) as u32)
+}
+
+fn fits(occ: &[Vec<bool>], g: &Grid, c: i32, r: i32, cols: i32, rows: i32) -> bool {
+    c >= 0
+        && r >= 0
+        && c + cols <= g.cols
+        && r + rows <= g.rows
+        && (r..r + rows).all(|rr| (c..c + cols).all(|cc| !occ[rr as usize][cc as usize]))
+}
+
+/// The right-most free spot for a widget (top first), or None when it doesn't fit.
+fn find_spot(occ: &[Vec<bool>], g: &Grid, cols: i32, rows: i32) -> Option<(i32, i32)> {
+    let mut c = g.cols - cols;
+    while c >= 0 {
+        for r in 0..=(g.rows - rows) {
+            if fits(occ, g, c, r, cols, rows) {
+                return Some((c, r));
+            }
         }
-        let Some(win) = app.get_webview_window(&label_of(w.id)) else { continue };
-        if !win.is_visible().unwrap_or(false) {
-            continue;
+        c -= 1;
+    }
+    None
+}
+
+/// Where each widget goes: its home spot when that is free, otherwise the
+/// right-most free spot, otherwise the top-right corner (overlapping).
+fn plan(g: &Grid, occ: &mut [Vec<bool>], ws: &[&'static Widget]) -> Vec<(&'static str, i32, i32)> {
+    let mut out = Vec::new();
+    let mut rest = Vec::new();
+    for w in ws {
+        let (c, r) = (g.cols - w.home.0 - w.cols, w.home.1);
+        if fits(occ, g, c, r, w.cols, w.rows) {
+            occupy(occ, g, c, r, w.cols, w.rows);
+            out.push((w.id, c, r));
+        } else {
+            rest.push(*w);
         }
-        let size = win
-            .outer_size()
-            .unwrap_or(PhysicalSize::new((w.w * sf) as u32, (w.h * sf) as u32));
-        let (ww, hh) = (size.width as i32, size.height as i32);
-        if !first && y + hh > bottom - margin {
-            x_right -= col_w;
-            y = top + margin;
+    }
+    for w in rest {
+        let (c, r) = find_spot(occ, g, w.cols.min(g.cols), w.rows.min(g.rows))
+            .unwrap_or(((g.cols - w.cols).max(0), 0));
+        occupy(occ, g, c, r, w.cols, w.rows);
+        out.push((w.id, c, r));
+    }
+    out
+}
+
+fn occupy(occ: &mut [Vec<bool>], g: &Grid, c: i32, r: i32, cols: i32, rows: i32) {
+    for rr in r.max(0)..(r + rows).min(g.rows) {
+        for cc in c.max(0)..(c + cols).min(g.cols) {
+            occ[rr as usize][cc as usize] = true;
         }
-        let x = (x_right - ww).max(left);
+    }
+}
+
+/// Lay every widget the user hasn't placed by hand onto the grid, around the
+/// ones they have.
+fn restack(app: &AppHandle) {
+    let st = shared(app);
+    let placed = st.placed.lock().unwrap().clone();
+    let g = grid(app);
+    let mut occ = vec![vec![false; g.cols as usize]; g.rows as usize];
+    let visible = |w: &Widget| {
+        app.get_webview_window(&label_of(w.id))
+            .filter(|win| win.is_visible().unwrap_or(false))
+    };
+    for w in WIDGETS.iter().filter(|w| placed.contains(w.id)) {
+        let Some(win) = visible(w) else { continue };
+        if let Ok(p) = win.outer_position() {
+            let c = ((p.x - g.x0) as f64 / g.pitch as f64).round() as i32;
+            let r = ((p.y - g.y0) as f64 / g.pitch as f64).round() as i32;
+            occupy(&mut occ, &g, c, r, w.cols, w.rows);
+        }
+    }
+    let todo: Vec<&'static Widget> = WIDGETS
+        .iter()
+        .filter(|w| !placed.contains(w.id) && visible(w).is_some())
+        .collect();
+    for (id, c, r) in plan(&g, &mut occ, &todo) {
+        if let Some(win) = app.get_webview_window(&label_of(id)) {
+            let _ = win.set_position(PhysicalPosition::new(g.x0 + c * g.pitch, g.y0 + r * g.pitch));
+        }
+    }
+}
+
+/// Put a dropped widget on the nearest grid cell (only on the main screen's grid).
+fn snap(app: &AppHandle, w: &Widget) {
+    let Some(win) = app.get_webview_window(&label_of(w.id)) else { return };
+    let Ok(p) = win.outer_position() else { return };
+    let g = grid(app);
+    let (fx, fy) = ((p.x - g.x0) as f64 / g.pitch as f64, (p.y - g.y0) as f64 / g.pitch as f64);
+    if fx < -1.0 || fy < -1.0 || fx > g.cols as f64 || fy > g.rows as f64 {
+        return;
+    }
+    let c = (fx.round() as i32).clamp(0, (g.cols - w.cols).max(0));
+    let r = (fy.round() as i32).clamp(0, (g.rows - w.rows).max(0));
+    let (x, y) = (g.x0 + c * g.pitch, g.y0 + r * g.pitch);
+    if (x, y) != (p.x, p.y) {
         let _ = win.set_position(PhysicalPosition::new(x, y));
-        y += hh;
-        col_w = ww;
-        first = false;
+    }
+    let st = shared(app);
+    st.cfg.lock().unwrap().pos.insert(w.id.to_string(), config::Pos { x, y });
+    *st.cfg_dirty.lock().unwrap() = true;
+}
+
+/// Snaps widgets onto the grid once a drag has ended (the button is up and the
+/// window has been still for a moment).
+fn snapper(app: AppHandle) {
+    loop {
+        std::thread::sleep(Duration::from_millis(120));
+        let st = shared(&app);
+        let due: Vec<String> = {
+            let m = st.moving.lock().unwrap();
+            m.iter()
+                .filter(|(_, t)| t.elapsed() > Duration::from_millis(180))
+                .map(|(k, _)| k.clone())
+                .collect()
+        };
+        if due.is_empty() || desk::mouse_down() {
+            continue;
+        }
+        for id in due {
+            st.moving.lock().unwrap().remove(&id);
+            if let Some(w) = widget(&id) {
+                snap(&app, w);
+            }
+        }
     }
 }
 
@@ -453,7 +612,7 @@ fn build_tray(app: &AppHandle) -> tauri::Result<()> {
         widgets.push((w.id, item));
     }
     let lock = CheckMenuItem::with_id(app, "lock", "Lock positions", true, cfg.locked, None::<&str>)?;
-    let tidy = MenuItem::with_id(app, "tidy", "Tidy up (stack on the right)", true, None::<&str>)?;
+    let tidy = MenuItem::with_id(app, "tidy", "Tidy up (back to the grid layout)", true, None::<&str>)?;
     let refresh = MenuItem::with_id(app, "refresh", "Refresh now", true, None::<&str>)?;
     let open = MenuItem::with_id(app, "open", "Open Compass", true, None::<&str>)?;
     let settings = MenuItem::with_id(app, "settings", "Connect and settings…", true, None::<&str>)?;
@@ -598,8 +757,14 @@ pub fn run() {
     let mut cfg = config::load();
     let cache = config::load_cache();
     let first_run = !cfg.welcomed;
-    if first_run {
+    // Positions saved for the old free-size widgets don't fit the grid: start
+    // from the grid layout once.
+    if first_run || cfg.layout < 2 {
         cfg.welcomed = true;
+        if cfg.layout < 2 {
+            cfg.pos.clear();
+            cfg.layout = 2;
+        }
         let _ = config::save(&cfg);
     }
 
@@ -622,6 +787,7 @@ pub fn run() {
         kick: Mutex::new(tx),
         cfg_dirty: Mutex::new(false),
         placed: Mutex::new(placed),
+        moving: Mutex::new(HashMap::new()),
     });
 
     let app = tauri::Builder::default()
@@ -656,6 +822,8 @@ pub fn run() {
             std::thread::spawn(move || poller(h2, rx));
             let h3 = handle.clone();
             std::thread::spawn(move || saver(h3));
+            let h4 = handle.clone();
+            std::thread::spawn(move || snapper(h4));
             if first_run && needs_setup {
                 open_settings(&handle);
             }
@@ -692,5 +860,60 @@ fn forget_offscreen(app: &AppHandle) {
         let keep: HashSet<String> = c.pos.keys().cloned().collect();
         st.placed.lock().unwrap().retain(|k| keep.contains(k));
         let _ = config::save(&c);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn grid_fills_the_work_area() {
+        // 2880 x 1800 at 175 %, taskbar 84 px.
+        let g = grid_for((0, 0, 2880, 1716), 1.75);
+        assert_eq!(g.pitch, 284);
+        assert_eq!((g.cols, g.rows), (10, 6));
+        assert!(g.x0 >= 0 && g.x0 + g.cols * g.pitch <= 2880);
+        assert!(g.y0 >= 0 && g.y0 + g.rows * g.pitch <= 1716);
+        let g1 = grid_for((0, 0, 1920, 1040), 1.0);
+        assert_eq!((g1.pitch, g1.cols, g1.rows), (162, 11, 6));
+    }
+
+    fn cells(g: &Grid, spots: &[(&str, i32, i32)]) -> usize {
+        let mut occ = vec![vec![0u8; g.cols as usize]; g.rows as usize];
+        for (id, c, r) in spots {
+            let w = widget(id).unwrap();
+            for rr in *r..r + w.rows {
+                for cc in *c..c + w.cols {
+                    occ[rr as usize][cc as usize] += 1;
+                }
+            }
+        }
+        assert!(occ.iter().flatten().all(|n| *n <= 1), "widgets overlap");
+        occ.iter().flatten().filter(|n| **n == 1).count()
+    }
+
+    #[test]
+    fn default_layout_is_the_designed_one() {
+        let g = grid_for((0, 0, 2880, 1716), 1.75);
+        let all: Vec<&'static Widget> = WIDGETS.iter().collect();
+        let mut occ = vec![vec![false; g.cols as usize]; g.rows as usize];
+        let spots = plan(&g, &mut occ, &all);
+        for want in [("now", 8, 0), ("today", 8, 1), ("revise", 8, 4), ("papers", 6, 0), ("habits", 6, 2),
+            ("week", 2, 0), ("road", 2, 2), ("focus", 2, 3), ("deadlines", 2, 4), ("fuel", 4, 4)] {
+            assert!(spots.contains(&want), "{want:?} not in {spots:?}");
+        }
+        assert_eq!(cells(&g, &spots), WIDGETS.iter().map(|w| (w.cols * w.rows) as usize).sum::<usize>());
+    }
+
+    #[test]
+    fn small_screens_still_place_everything_without_overlap() {
+        // 1366 x 728 at 100 %: fewer cells than the default layout needs.
+        let g = grid_for((0, 0, 1366, 728), 1.0);
+        let few: Vec<&'static Widget> = WIDGETS.iter().filter(|w| w.id != "deadlines" && w.id != "fuel").collect();
+        let mut occ = vec![vec![false; g.cols as usize]; g.rows as usize];
+        let spots = plan(&g, &mut occ, &few);
+        assert_eq!(spots.len(), few.len());
+        assert!(spots.iter().all(|(_, c, r)| *c >= 0 && *r >= 0));
     }
 }

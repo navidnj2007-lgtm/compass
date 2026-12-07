@@ -7,10 +7,12 @@ use windows_sys::Win32::Foundation::{HWND, RECT};
 use windows_sys::Win32::System::Registry::{
     RegDeleteKeyValueW, RegGetValueW, RegSetKeyValueW, HKEY_CURRENT_USER, REG_SZ, RRF_RT_REG_SZ,
 };
+use windows_sys::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VK_LBUTTON, VK_RBUTTON};
 use windows_sys::Win32::UI::WindowsAndMessaging::{
-    FindWindowW, GetWindowLongPtrW, SetWindowLongPtrW, SetWindowPos, SystemParametersInfoW,
-    GWLP_HWNDPARENT, GWL_EXSTYLE, HWND_BOTTOM, SPI_GETWORKAREA, SWP_NOACTIVATE, SWP_NOMOVE,
-    SWP_NOSIZE, WS_EX_APPWINDOW, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW,
+    FindWindowW, GetSystemMetrics, GetWindowLongPtrW, SetWindowLongPtrW, SetWindowPos,
+    SystemParametersInfoW, GWLP_HWNDPARENT, GWL_EXSTYLE, HWND_BOTTOM, SM_SWAPBUTTON,
+    SPI_GETWORKAREA, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, WS_EX_APPWINDOW, WS_EX_NOACTIVATE,
+    WS_EX_TOOLWINDOW,
 };
 
 fn wide(s: &str) -> Vec<u16> {
@@ -51,6 +53,14 @@ pub fn work_area() -> Option<(i32, i32, i32, i32)> {
         None
     } else {
         Some((r.left, r.top, r.right, r.bottom))
+    }
+}
+
+/// Whether the primary mouse button is held down right now (a drag still going).
+pub fn mouse_down() -> bool {
+    unsafe {
+        let vk = if GetSystemMetrics(SM_SWAPBUTTON) != 0 { VK_RBUTTON } else { VK_LBUTTON };
+        (GetAsyncKeyState(vk as i32) as u16 & 0x8000) != 0
     }
 }
 

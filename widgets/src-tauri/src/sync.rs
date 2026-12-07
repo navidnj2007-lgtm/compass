@@ -91,13 +91,16 @@ pub fn fetch(url: &str, secret: &str) -> Result<Fetched, String> {
 
 /// Keep only what the widgets draw, so the on-disk cache stays small and holds
 /// as little as possible: the planner, Lectio, tasks, recent days, habits,
-/// the focus goal, recent nutrition and subjects.
+/// subjects, revision topics, past papers, milestones, the focus goal with half
+/// a year of session lengths (date, minutes, subject: no titles) and recent
+/// nutrition.
 pub fn trim(state: &Value) -> Value {
-    let cutoff = ymd_days_ago(10);
+    let cutoff = ymd_days_ago(14);
+    let log_cutoff = ymd_days_ago(200);
     let mut out = Map::new();
     let Some(s) = state.as_object() else { return Value::Object(out) };
 
-    for k in ["plan", "lectio", "tasks", "habits", "subjects"] {
+    for k in ["plan", "lectio", "tasks", "habits", "subjects", "rev", "papers", "predict", "ms"] {
         if let Some(v) = s.get(k) {
             out.insert(k.into(), v.clone());
         }
@@ -116,6 +119,23 @@ pub fn trim(state: &Value) -> Value {
             if let Some(v) = f.get(k) {
                 fo.insert(k.into(), v.clone());
             }
+        }
+        if let Some(Value::Array(log)) = f.get("log") {
+            let kept: Vec<Value> = log
+                .iter()
+                .filter_map(Value::as_object)
+                .filter(|x| x.get("d").and_then(Value::as_str).is_some_and(|d| d >= log_cutoff.as_str()))
+                .map(|x| {
+                    let mut o = Map::new();
+                    for k in ["d", "m", "s"] {
+                        if let Some(v) = x.get(k) {
+                            o.insert(k.into(), v.clone());
+                        }
+                    }
+                    Value::Object(o)
+                })
+                .collect();
+            fo.insert("log".into(), Value::Array(kept));
         }
         out.insert("focus".into(), Value::Object(fo));
     }
@@ -166,15 +186,20 @@ mod tests {
     fn trims_to_what_widgets_draw() {
         let today = super::ymd_days_ago(0);
         let s = json!({
-            "plan": {"blocks": [1]}, "notes": ["x"], "chats": ["y"], "rev": [1],
+            "plan": {"blocks": [1]}, "notes": ["x"], "chats": ["y"], "rev": [1], "papers": [2],
             "days": {"2001-01-01": {}, today.clone(): {"focus": 5}},
-            "focus": {"goal": 90, "log": [1, 2, 3]},
+            "focus": {"goal": 90, "log": [
+                {"d": "2001-01-01", "m": 30, "s": "su1", "t": "old"},
+                {"d": today.clone(), "m": 45, "s": "su2", "t": "private title", "at": 1}
+            ]},
             "nutri": {"goals": {"kcal": 1}, "foods": [1], "log": {"2001-01-01": [], today.clone(): [1]}}
         });
         let t = super::trim(&s);
-        assert!(t.get("notes").is_none() && t.get("chats").is_none() && t.get("rev").is_none());
+        assert!(t.get("notes").is_none() && t.get("chats").is_none());
+        assert!(t["rev"] == json!([1]) && t["papers"] == json!([2]));
         assert!(t["days"].get("2001-01-01").is_none() && t["days"].get(&today).is_some());
-        assert!(t["focus"].get("log").is_none() && t["focus"]["goal"] == 90);
+        assert!(t["focus"]["goal"] == 90);
+        assert_eq!(t["focus"]["log"], json!([{"d": today.clone(), "m": 45, "s": "su2"}]));
         assert!(t["nutri"].get("foods").is_none() && t["nutri"]["log"].get(&today).is_some());
         assert!(t["nutri"]["log"].get("2001-01-01").is_none());
     }

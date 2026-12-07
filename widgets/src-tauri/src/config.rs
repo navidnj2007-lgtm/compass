@@ -35,6 +35,9 @@ pub struct Config {
     pub interval_secs: u64,
     /// Set once the first-run setup has been offered.
     pub welcomed: bool,
+    /// Which layout the saved positions belong to. Version 2 put every widget
+    /// on a grid with new sizes, so positions saved before it are dropped once.
+    pub layout: u32,
 }
 
 impl Default for Config {
@@ -47,6 +50,7 @@ impl Default for Config {
             pos: HashMap::new(),
             interval_secs: 120,
             welcomed: false,
+            layout: 0,
         }
     }
 }
