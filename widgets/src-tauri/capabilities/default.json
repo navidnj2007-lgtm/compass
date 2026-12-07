@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Widgets and the settings window: events plus the app's own commands. No file, shell or HTTP access from the web side; the worker is only ever called from Rust.",
+  "windows": ["*"],
+  "permissions": ["core:default"]
+}

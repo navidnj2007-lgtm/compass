@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compass widgets</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="settings.css">
+</head>
+<body>
+<header class="top">
+  <img src="logo.svg" alt="" width="40" height="40">
+  <div>
+    <h1>Compass widgets</h1>
+    <p>Your plan, hand-ins, nutrition and habits, right on the desktop.</p>
+  </div>
+</header>
+
+<section>
+  <h2>Connection</h2>
+  <div class="status" id="status"><i></i><span>Checking…</span></div>
+  <form id="f" autocomplete="off">
+    <label>Worker URL
+      <input id="url" type="url" placeholder="https://compass.your-name.workers.dev" spellcheck="false" required>
+    </label>
+    <label>Sync passphrase
+      <input id="pass" type="password" placeholder="The one you typed into Compass" spellcheck="false" autocomplete="new-password">
+    </label>
+    <p class="help">Both are in Compass under <b>Data &amp; sync</b>. The passphrase is checked with your worker, then
+      saved encrypted for your Windows account only. The widgets only ever <b>read</b> your data. They can't change anything in Compass.</p>
+    <div class="btns">
+      <button type="submit" class="primary" id="go">Connect</button>
+      <button type="button" class="ghost" id="off" hidden>Disconnect</button>
+      <button type="button" class="ghost" id="now" hidden>Refresh now</button>
+    </div>
+    <p class="msg" id="msg" role="status"></p>
+  </form>
+</section>
+
+<section>
+  <h2>Desktop</h2>
+  <label class="tog"><input type="checkbox" id="auto"><span>Start with Windows</span></label>
+  <label class="tog"><input type="checkbox" id="lock"><span>Lock widget positions</span></label>
+  <p class="help">Drag a widget to move it. Double-click a widget (or its ↗ button) to open Compass.
+    The compass icon by the clock shows or hides each widget and can tidy them back into a column.</p>
+</section>
+
+<footer id="ver"></footer>
+<script src="settings.js"></script>
+</body>
+</html>

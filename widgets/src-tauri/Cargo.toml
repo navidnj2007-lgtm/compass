@@ -1,0 +1,38 @@
+[package]
+name = "compass-widgets"
+version = "0.1.0"
+description = "Compass on the Windows desktop: now & next, today, deadlines, nutrition, to-dos and habits."
+authors = ["Navid NJ"]
+edition = "2021"
+
+[lib]
+name = "compass_widgets_lib"
+crate-type = ["rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2.6.3", features = [] }
+
+[dependencies]
+tauri = { version = "2.11.5", features = ["tray-icon", "image-png"] }
+tauri-plugin-single-instance = "2.4.3"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+ureq = "2.12"
+base64 = "0.22"
+windows-sys = { version = "0.59", features = [
+  "Win32_Foundation",
+  "Win32_Security",
+  "Win32_Security_Cryptography",
+  "Win32_System_Registry",
+  "Win32_UI_WindowsAndMessaging",
+] }
+
+[features]
+# Serve the embedded ../ui files even when built with plain `cargo build`.
+default = ["custom-protocol"]
+custom-protocol = ["tauri/custom-protocol"]
+
+[profile.release]
+opt-level = "s"
+strip = true
+lto = "thin"
