@@ -15347,13 +15347,19 @@ function lectioSub(team){var t=" "+String(team||"").toLowerCase()+" ";
   if(/\bda\b|dansk|danish/.test(t))return"da";
   if(/øk|oek|econ|samf/.test(t))return"eo";
   if(/\bfa\b|pers|farsi/.test(t))return"fa";
+  /* Lectio team codes ("3i keHL", "3i eøSL", "3i maHL AA", "3i daBHL", "3i th/2"): the subject is the
+     start of a code, followed by its level (A/B/C, HL/SL) or a group number. "STLan" is the
+     school-supported self-taught Language A, i.e. Persian. */
+  var codes=t.split(/[\s,;]+/),m,map={ma:"ma",ke:"ke",fy:"fy",da:"da","eø":"eo",oe:"eo",th:"th",fa:"fa"};
+  for(var i=0;i<codes.length;i++){if(/^stlan/.test(codes[i]))return"fa";
+    m=/^(ma|ke|fy|da|eø|oe|th|fa)(?:a|b|c|hl|sl|\/|$)/.exec(codes[i]);if(m)return map[m[1]];}
   return"gen";}
 function lectioImport(raw){var j;
   try{j=JSON.parse(decodeURIComponent(escape(atob(String(raw).trim()))));}catch(e){j=null;}
   if(!j||j.v!==1||!Array.isArray(j.lessons)||!j.from||!j.to){toast("That Lectio data was incomplete. Tap the bookmark on Lectio again.",true);return false;}
   var clip=function(x,n){return String(x||"").slice(0,n);},okD=function(d){return/^\d{4}-\d{2}-\d{2}$/.test(d);},okT=function(t){return/^\d{2}:\d{2}$/.test(t);};
   var lessons=j.lessons.filter(function(x){return x&&okD(x.d)&&okT(x.s)&&okT(x.e);}).slice(0,600).map(function(x){
-    return{d:x.d,s:x.s,e:x.e,sub:lectioSub(x.team),team:clip(x.team,60),topic:clip(x.topic,120),room:clip(x.room,40),hw:clip(x.hw,600),
+    return{d:x.d,s:x.s,e:x.e,sub:lectioSub(x.team||x.topic),team:clip(x.team,60),topic:clip(x.topic,120),room:clip(x.room,40),hw:clip(x.hw,600),
       status:x.status==="cancelled"?"cancelled":x.status==="changed"?"changed":""};});
   var tasks=(Array.isArray(j.tasks)?j.tasks:[]).filter(function(x){return x&&x.t;}).slice(0,200).map(function(x){
     return{d:/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(x.d)?x.d:"",t:clip((x.team?x.team+": ":"")+x.t,160),s:lectioSub(x.team),done:!!x.done};});
