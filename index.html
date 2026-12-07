@@ -2103,6 +2103,101 @@ body.tg .tgnav,:root[data-theme=dark] body.tg .tgnav{background:color-mix(in srg
 </style>
 
 
+<style id="compass-link-css">
+/* ═══ CONNECTIONS (Notion link and the other services that feed Compass) ═══ */
+#s-link .cx-hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1.6fr);gap:22px;align-items:stretch;margin-bottom:14px}
+#s-link .cx-hero .cx-h{font-size:26px;line-height:1.12;letter-spacing:-.03em;margin:8px 0 10px;font-weight:650;color:var(--ink)}
+#s-link .cx-hero p{color:var(--ink-2);font-size:13.5px;line-height:1.55;margin:0;max-width:34em}
+#s-link .cx-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#s-link .cx-tile{--c:var(--muted);position:relative;display:flex;flex-direction:column;gap:6px;padding:14px 14px 12px;border-radius:calc(var(--r) - 2px);background:var(--surface-2);border:1px solid var(--border);min-width:0}
+#s-link .cx-tile .cx-tn{display:flex;align-items:center;gap:9px;font-weight:650;font-size:14px}
+#s-link .cx-tile .cx-ic{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--c);flex:none}
+#s-link .cx-tile .cx-ic svg{width:16px;height:16px}
+#s-link .cx-tile .cx-dot{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+#s-link .cx-tile .cx-dot i{width:7px;height:7px;border-radius:50%;background:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 22%,transparent)}
+#s-link .cx-tile p{font-size:12.5px;color:var(--ink-2);line-height:1.45;margin:0;min-height:2.9em}
+#s-link .cx-tile .cx-act{align-self:flex-start;font-size:12.5px;font-weight:600;color:var(--accent);padding:2px 0}
+#s-link .cx-tile .cx-act:hover{text-decoration:underline}
+#s-link .cx-tile .cx-act[disabled]{opacity:.55;pointer-events:none}
+#s-link .ck-kpis{margin-bottom:14px}
+#s-link .ck-sub{font-size:12px;color:var(--muted)}
+#s-link .cx-grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:14px;align-items:start}
+#s-link .cx-side{display:flex;flex-direction:column;gap:14px;min-width:0}
+#s-link .cx-seg{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+#s-link .cx-seg button{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:999px;border:1px solid var(--border);background:var(--surface-2);font-size:12.5px;font-weight:600;color:var(--ink-2)}
+#s-link .cx-seg button[aria-pressed=true]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+#s-link .cx-seg button span{font-family:var(--mono);font-size:11px;opacity:.75}
+#s-link .cx-sum{display:flex;align-items:center;gap:14px;margin:0 0 12px;font-size:12.5px;color:var(--ink-2);flex-wrap:wrap}
+#s-link .cx-stack{flex:1 1 220px;display:flex;height:8px;border-radius:99px;overflow:hidden;background:var(--surface-2)}
+#s-link .cx-stack i{display:block;height:100%}
+#s-link .cx-ch{border-top:1px solid var(--border);display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;column-gap:8px}
+#s-link .cx-ch:first-of-type{border-top:0}
+#s-link .cx-chhd{display:grid;grid-template-columns:3.1em minmax(0,1fr) minmax(60px,120px) 3.2em;align-items:center;gap:10px;padding:10px 2px;text-align:left;min-width:0;width:100%}
+#s-link .cx-code{font-family:var(--mono);font-size:11px;color:var(--muted);white-space:nowrap}
+#s-link .cx-nm{font-size:13.5px;font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#s-link .cx-chhd:hover .cx-nm{color:var(--accent)}
+#s-link .cx-bar{height:6px;border-radius:99px;background:var(--surface-2);overflow:hidden}
+#s-link .cx-bar i{display:block;height:100%;background:var(--st-d);border-radius:99px}
+#s-link .cx-num{font-family:var(--mono);font-size:11.5px;color:var(--ink-2);text-align:right}
+#s-link .cx-st{--c:var(--muted);display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:999px;font-size:11.5px;font-weight:600;white-space:nowrap;background:color-mix(in srgb,var(--c) 15%,transparent);color:var(--c);border:1px solid color-mix(in srgb,var(--c) 30%,transparent)}
+#s-link .cx-st:hover{border-color:var(--c)}
+#s-link .cx-ext{font-size:12px;color:var(--muted);padding:4px 2px 4px 4px;text-decoration:none}
+#s-link .cx-ext:hover{color:var(--accent)}
+#s-link .cx-secs{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px 14px;padding:0 0 12px 3.1em}
+#s-link .cx-sec{display:flex;align-items:flex-start;gap:9px;padding:5px 6px;border-radius:8px;font-size:12.8px;color:var(--ink-2);cursor:pointer;line-height:1.35}
+#s-link .cx-sec:hover{background:var(--surface-2)}
+#s-link .cx-sec input{margin:2px 0 0;accent-color:var(--good);flex:none;width:15px;height:15px}
+#s-link .cx-sec.on span{color:var(--muted);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--muted) 60%,transparent)}
+#s-link .cx-sec em{font-style:normal;font-family:var(--mono);font-size:10px;padding:1px 5px;border-radius:5px;margin-left:4px;vertical-align:1px}
+#s-link .cx-sec em.w{background:color-mix(in srgb,var(--crit) 18%,transparent);color:var(--crit)}
+#s-link .cx-sec em.o{background:color-mix(in srgb,var(--warn) 22%,transparent);color:var(--warn)}
+#s-link .cx-sec em.s{background:color-mix(in srgb,var(--good) 18%,transparent);color:var(--good)}
+#s-link .cx-sec.busy{opacity:.55;pointer-events:none}
+#s-link .cx-menu{position:fixed;z-index:60;min-width:190px;padding:6px;border-radius:12px;background:var(--surface);border:1px solid var(--line, var(--border));box-shadow:0 18px 40px rgba(0,0,0,.35)}
+#s-link .cx-menu button{display:flex;align-items:center;gap:9px;width:100%;padding:8px 10px;border-radius:8px;font-size:13px;text-align:left;color:var(--ink)}
+#s-link .cx-menu button:hover,#s-link .cx-menu button[aria-current=true]{background:var(--surface-2)}
+#s-link .cx-menu i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+#s-link .cx-dl{display:flex;flex-direction:column}
+#s-link .cx-dlr{display:grid;grid-template-columns:3.4em minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--border)}
+#s-link .cx-dlr:first-child{border-top:0}
+#s-link .cx-days{font-family:var(--mono);font-size:19px;font-weight:600;letter-spacing:-.04em;line-height:1;color:var(--ink)}
+#s-link .cx-days small{display:block;font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:3px;font-weight:500}
+#s-link .cx-dlr .t{font-size:13px;font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#s-link .cx-dlr .m{font-size:11.5px;color:var(--muted);margin-top:2px}
+#s-link .cx-dlr .m b{font-weight:600;color:var(--warn)}
+#s-link .cx-tick{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--border);display:grid;place-items:center;color:transparent}
+#s-link .cx-tick:hover{border-color:var(--good);color:var(--good)}
+#s-link .cx-tick svg{width:14px;height:14px}
+#s-link .cx-auto{display:flex;flex-direction:column;gap:2px}
+#s-link .cx-tg{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--border);cursor:pointer}
+#s-link .cx-tg:first-child{border-top:0}
+#s-link .cx-tg b{display:block;font-size:13px;font-weight:600;color:var(--ink)}
+#s-link .cx-tg span{display:block;font-size:12px;color:var(--muted);line-height:1.4;margin-top:2px}
+#s-link .cx-sw{position:relative;width:38px;height:22px;border-radius:99px;background:var(--surface-2);border:1px solid var(--border);transition:background .15s}
+#s-link .cx-sw::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--muted);transition:transform .15s,background .15s}
+#s-link .cx-tg[aria-checked=true] .cx-sw{background:var(--good);border-color:var(--good)}
+#s-link .cx-tg[aria-checked=true] .cx-sw::after{transform:translateX(16px);background:#fff}
+#s-link .cx-log{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+#s-link .cx-log li{display:grid;grid-template-columns:3.6em minmax(0,1fr);gap:8px;font-size:12.3px;color:var(--ink-2);line-height:1.4}
+#s-link .cx-log li time{font-family:var(--mono);font-size:10.5px;color:var(--muted);padding-top:1px}
+#s-link .cx-empty{font-size:13px;color:var(--muted);padding:6px 0;line-height:1.5}
+#s-link .cx-err{margin:0 0 14px;padding:11px 14px;border-radius:10px;font-size:13px;background:color-mix(in srgb,var(--crit) 12%,transparent);border:1px solid color-mix(in srgb,var(--crit) 35%,transparent);color:var(--ink)}
+#s-link .cx-spin{display:inline-block;width:10px;height:10px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:cxspin .8s linear infinite;vertical-align:-1px;margin-right:5px}
+@keyframes cxspin{to{transform:rotate(360deg)}}
+@media (max-width:1100px){#s-link .cx-hero,#s-link .cx-grid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:640px){
+  #s-link .cx-tiles{grid-template-columns:minmax(0,1fr)}
+  #s-link .ck-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #s-link .cx-hero .cx-h{font-size:21px}
+  #s-link .cx-chhd{grid-template-columns:2.2em minmax(0,1fr) 2.8em;gap:8px}
+  #s-link .cx-nm{white-space:normal;line-height:1.3}
+  #s-link .cx-st{font-size:11px;padding:3px 8px}
+  #s-link .cx-chhd .cx-bar{display:none}
+  #s-link .cx-secs{padding-left:0}
+  #s-link .cx-ch{grid-template-columns:minmax(0,1fr) auto}
+  #s-link .cx-ext{display:none}
+}
+</style>
 <style id="compass-health-css">
 /* ═══ Health · Apple Watch data via an iPhone Shortcut ═══ */
 #s-health .hl-kpis{margin-bottom:14px}
@@ -3951,6 +4046,7 @@ html:root:not(#z) body.workspace .ck-greet{text-align:left!important}
 <section id="s-gym"></section>
 <section id="s-cal"></section>
 <section id="s-sync"></section>
+<section id="s-link"></section>
 
 
 <!-- ═══════════════ PLANNER (Navid's IB Plan) ═══════════════ -->
@@ -4028,7 +4124,7 @@ html:root:not(#z) body.workspace .ck-greet{text-align:left!important}
     <ul class="pl-notes">
       <li>Study blocks start after school. Move any block around your gym, volleyball or family time.</li>
       <li>Every day is a full working day, as you asked. Some things are not optional: 8 hours of sleep, real meal breaks, and the short gaps between blocks. If the tired, flat feeling comes back, cut a day short. That's part of the plan, not a failure of it.</li>
-      <li>Your plan and ticks are saved with the rest of Compass, so they back up and sync the same way. Lessons, deadlines and syllabus progress come from Lectio and Notion, and they update when Claude refreshes the plan.</li>
+      <li>Your plan and ticks are saved with the rest of Compass, so they back up and sync the same way. Lessons come from Lectio. Syllabus progress and deadlines come live from Notion and stay in step both ways (Tools → Connections).</li>
       <li>A late hand-in that isn't agreed in advance is normally recorded as absence. That's why every hand-in here is planned early.</li>
     </ul>
     <div class="pl-tools">
@@ -4449,14 +4545,14 @@ function execScore(){
    Every old page key still works (CompassSetTab('sync'), ('plan') ...), the
    sidebar and the phone tab bar just show the five groups. Tasks, Gym and
    "Why it works" stay retired; their sections are kept, unlinked. */
-var TABS=[["today","Today"],["focus","Focus"],["plan","Week"],["cal","Calendar"],["week","Weekly review"],["school","Subjects"],["prog","Progress"],["papers","Past papers"],["revise","Revision"],["notes","Notes"],["nutri","Nutrition"],["goals","Goals"],["ask","Assistant"],["sync","Data & sync"]];
+var TABS=[["today","Today"],["focus","Focus"],["plan","Week"],["cal","Calendar"],["week","Weekly review"],["school","Subjects"],["prog","Progress"],["papers","Past papers"],["revise","Revision"],["notes","Notes"],["nutri","Nutrition"],["goals","Goals"],["ask","Assistant"],["link","Connections"],["sync","Data & sync"]];
 var GONE_TABS={tasks:1, gym:1, why:1};
 var GROUPS=[
   {k:"today",n:"Today",p:["today","focus"]},
   {k:"week",n:"Plan",p:["plan","cal","week"]},
   {k:"school",n:"School",p:["school","prog","papers","revise","notes"]},
   {k:"me",n:"Me",p:["nutri","goals"]},
-  {k:"tools",n:"Tools",p:["ask","sync"]}
+  {k:"tools",n:"Tools",p:["ask","link","sync"]}
 ];
 var SVGA='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">';
 var GICON={
@@ -4485,10 +4581,11 @@ var PICON={
   rituals:SVGA+'<path d="M8 6h12M8 12h12M8 18h12"/><path d="m3.5 6 1 1 1.8-2M3.5 12l1 1 1.8-2M3.5 18l1 1 1.8-2"/></svg>',
   reset:SVGA+'<path d="M12 21c4.5-2 7-5 7-9V6l-7-3-7 3v6c0 4 2.5 7 7 9z"/></svg>',
   ask:SVGA+'<path d="M4.5 6.5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H10l-4 3.5v-3.5h0a2 2 0 0 1-1.5-2z"/></svg>',
+  link:SVGA+'<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/></svg>',
   sync:SVGA+'<path d="M4 7c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3z"/><path d="M4 7v10c0 1.7 3.6 3 8 3s8-1.3 8-3V7M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>'
 };
 /* Sidebar sections (desktop). Phones keep the five groups in the tab bar. */
-var SIDE=[{h:"",p:["today","focus"]},{h:"Plan",p:["plan","cal","week"]},{h:"School",p:["school","prog","papers","revise","notes"]},{h:"Me",p:["nutri","goals"]},{h:"",p:["ask","sync"],end:1}];
+var SIDE=[{h:"",p:["today","focus"]},{h:"Plan",p:["plan","cal","week"]},{h:"School",p:["school","prog","papers","revise","notes"]},{h:"Me",p:["nutri","goals"]},{h:"",p:["ask","link","sync"],end:1}];
 var PAGE_META={
   today:['Today','Dashboard','Where you are right now, and what is next.'],
   focus:['Today','Focus','One block, one question, phone in another room.'],
@@ -4503,6 +4600,7 @@ var PAGE_META={
   nutri:['Me','Nutrition','Calories and macros, logged by meal.'],
   goals:['Me','Goals','The longer goals this week is working towards.'],
   ask:['Tools','Assistant','Think something through with the Compass assistant.'],
+  link:['Tools','Connections','Notion, Lectio, Apple Health and Claude, all feeding one Compass.'],
   sync:['Tools','Data & sync','Saving, device sync and backups.']
 };
 function groupOf(k){ for(var i=0;i<GROUPS.length;i++) if(GROUPS[i].p.indexOf(k)>-1) return GROUPS[i]; return GROUPS[0]; }
@@ -15246,7 +15344,7 @@ var WEEKNOTE={
  "2026-10-19":{title:"Mon 19 Oct, 09:00: individual hand-in due. It's already in.",text:"Lectio hasn't published lessons for this week yet. Chemistry and Physics IAs start around now. Say “plan for me” then, or add blocks yourself."}
 };
 // Notion syllabus: [topic, done, inProgress, dp1Revision, toDo, later, flag]
-var SYL={
+var SYL0={
  ma:{name:"Mathematics HL",topics:[
   ["1. Algebra & function basics",3,0,2,2,0],["2. Functions",0,0,5,2,0],["3. Sequences & series",0,0,0,0,7],["4. Exponentials & logs",6,1,0,0,0],
   ["6. Trig functions & equations",0,0,0,0,8],["7. Geometry & trigonometry",0,0,0,0,6],["8. Complex numbers",0,0,0,0,5],["9. Vectors, lines & planes",0,0,0,0,6],
@@ -15334,7 +15432,7 @@ function weeks(){var tm=mondayOf(ymd(now())),a0=addDays(tm,-21),a1=addDays(tm,56
    kept in S.lectio and replace the built-in lessons for the weeks they cover;
    his own edits to a lesson (status, topic, time) still apply on top. */
 function lectio(){var L=B.get().lectio;return(L&&Array.isArray(L.lessons)&&L.from&&L.to)?L:null;}
-function allDL(){var L=lectio(),out=DEADLINES.slice();
+function allDL(){var L=lectio(),NL=window.CompassNotion&&window.CompassNotion.deadlines(),out=NL?DEADLINES.filter(function(d){return d.src!=="Notion"&&d.d&&new Date(d.d)>now();}).concat(NL):DEADLINES.slice();
   if(L&&Array.isArray(L.tasks))L.tasks.forEach(function(x){if(x.done||!x.d)return;
     if(out.some(function(d){return d.d===x.d&&d.t===x.t;}))return;
     out.push({d:x.d,t:x.t,s:x.s||"gen",src:"Lectio",big:/\b(IA|EE|TOK|SRP|essay|exam|eksamen)\b/i.test(x.t)?1:0});});
@@ -15570,6 +15668,7 @@ function renderBalance(){
 /* ── syllabus ── */
 var curSyl="fy";
 function renderSyl(){
+  var SYL=(window.CompassNotion&&window.CompassNotion.planSyl())||SYL0;if(!SYL[curSyl])curSyl=Object.keys(SYL)[0];
   $("#pl-syl-tabs").innerHTML=Object.keys(SYL).map(function(k){var v=SYL[k],tot=0,dn=0;v.topics.forEach(function(t){tot+=t[1]+t[2]+t[3]+t[4]+t[5];dn+=t[1];});
     return '<button data-ply="'+k+'" aria-pressed="'+(k===curSyl)+'">'+esc(v.name)+'<span class="pl-pct">'+Math.round(dn/tot*100)+'%</span></button>';}).join("");
   var v=SYL[curSyl],sum=[0,0,0,0,0];v.topics.forEach(function(t){for(var i=0;i<5;i++)sum[i]+=t[i+1];});var tot=sum.reduce(function(a,b){return a+b;},0);
@@ -15830,7 +15929,7 @@ setTimeout(lectioPending,2500);   /* in case no saved state arrives to trigger a
 /* the session cards list this week's blocks, which only exist once the planner has seeded them */
 try{ if(B.paintFocus) B.paintFocus(); }catch(e){}
 setInterval(function(){if(ROOT.classList.contains("on")){renderDeadlines();if(!drag&&!$("#pl-drawer").classList.contains("pl-open"))renderGrid();}},60000);
-window.CompassPlanner={render:renderAll,blocks:function(){return blocks();},focus:function(id,mins){startFocus(byId(id),mins);},
+window.CompassPlanner={render:renderAll,renderNotion:function(){renderSyl();renderDeadlines();},blocks:function(){return blocks();},focus:function(id,mins){startFocus(byId(id),mins);},
   lessons:function(d){return effLessons().filter(function(l){return !d||l.d===d;});},deadlines:function(){return allDL();},
   setDone:function(id,v){setDone(id,v);},edit:function(id){openEdit(id);},editLesson:function(k){openLesson(k);},add:function(d,s){openNew(d,s);},addClass:function(d,s){openNewClass(d,s);},
   focusing:function(){if(fc)return {t:fc.t,id:fc.id,mins:fc.mins,endAt:endAt};return window.CompassFocus?window.CompassFocus.current():null;},stopFocus:function(){stopFocus();}};
@@ -16132,6 +16231,489 @@ window.CompassCockpit={render:render};
 </script>
 
 
+<script id="compass-link">
+document.addEventListener("DOMContentLoaded", function(){
+/* ═══════════════ CONNECTIONS · NOTION LINK ═══════════════
+   Compass is the one place; Notion is where his notes live. This keeps the
+   two in step through the worker's Notion proxy (notion.query/update/add):
+
+   • Syllabus. His four subject databases become S.notion.syl (chapters and
+     their sections). It is drawn here, on the Progress page and on the
+     desktop widget. Ticking a section or changing a chapter's status here
+     writes straight back to Notion.
+   • Deadlines. His "Deadlines & Milestones" table and Compass deadlines
+     (S.ms) are kept in step both ways, field by field, against the last
+     values both sides agreed on (S.notion.dl.snap): whichever side changed
+     a field since then wins, and a deadline added in Compass is added to
+     Notion. One he deletes in Compass is never brought back.
+   • Revision. A chapter marked "Revision Pending" in Notion becomes due in
+     Compass Revision, and rating a topic in Compass Revision sets that
+     chapter's Confidence in Notion.
+
+   It syncs when Compass opens, every 15 minutes while it is visible, as soon
+   as a linked deadline or revision rating changes here, and on demand. */
+(function(){
+"use strict";
+var B=window.CompassBridge, ROOT=document.getElementById("s-link");
+if(!B||!ROOT) return;
+
+var DBS=[
+  {k:"ma", name:"Maths AA HL",  short:"Maths",     db:"74e0e2fedb254e6c9dbd5fdd9849fef9"},
+  {k:"fy", name:"Physics SL",   short:"Physics",   db:"97eb0b3b86fc45aabe92963ff7b91f39"},
+  {k:"ke", name:"Chemistry HL", short:"Chemistry", db:"b5f4708ae43f4163a2b2d34cd6ab0654"},
+  {k:"eo", name:"Economics SL", short:"Economics", db:"7e42fdea08dd4045ad9b60ca2f019bc9"}
+];
+var DL_DB="5ee88c01b0ff4081b552ed2d74604b82";
+var HOME="3c067d6d850c810e998def30aaee9a7e";
+var LOCAL="compass_link_v1", PULL_EVERY=15*60000, STALE=60*60000;
+var L=loadLocal(), busy=false, curSub=null, openCh={}, pendingSec={}, menuFor=null;
+
+/* ── small helpers ── */
+function $(s,r){ return (r||document).querySelector(s); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+function pad(n){ return (n<10?"0":"")+n; }
+function ymd(d){ return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
+function today(){ return ymd(new Date()); }
+function daysTo(k){ var p=k.split("-"); return Math.round((new Date(+p[0],+p[1]-1,+p[2])-new Date(new Date().getFullYear(),new Date().getMonth(),new Date().getDate()))/864e5); }
+function fmtDay(k){ var p=k.split("-"); return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"}); }
+function ago(t){ if(!t) return "never"; var s=Math.round((Date.now()-t)/1000); if(s<45) return "just now"; if(s<3600) return Math.round(s/60)+" min ago"; if(s<86400) return Math.round(s/3600)+" h ago"; return new Date(t).toLocaleDateString("en-GB",{day:"numeric",month:"short"}); }
+function clock(t){ var d=new Date(t); return d.toDateString()===new Date().toDateString()?pad(d.getHours())+":"+pad(d.getMinutes()):d.toLocaleDateString("en-GB",{day:"numeric",month:"short"}); }
+function nurl(id){ return "https://www.notion.so/"+String(id||"").replace(/-/g,""); }
+function cfg(){ try{ var c=JSON.parse(localStorage.getItem("compass_ai_cfg")||"null"); return c&&c.url&&c.secret?c:null; }catch(e){ return null; } }
+function loadLocal(){ try{ var v=JSON.parse(localStorage.getItem(LOCAL)||"null"); if(v&&typeof v==="object") return v; }catch(e){} return {log:[],schema:{}}; }
+function keepLocal(){ try{ localStorage.setItem(LOCAL,JSON.stringify(L)); }catch(e){} }
+function note(t){ L.log=(L.log||[]); L.log.unshift({at:Date.now(),t:t}); L.log=L.log.slice(0,40); keepLocal(); }
+function code(name){ var n=String(name||"").toLowerCase();
+  if(/math/.test(n)) return "ma"; if(/chem/.test(n)) return "ke"; if(/phys/.test(n)) return "fy";
+  if(/danish|dansk/.test(n)) return "da"; if(/econ/.test(n)) return "eo"; if(/persian|farsi/.test(n)) return "fa";
+  if(/tok|theory/.test(n)) return "th"; return "gen"; }
+function norm(s){ return String(s||"").toLowerCase().replace(/&/g,"and").replace(/[^a-z0-9]+/g," ").trim(); }
+function natKey(s){ return String(s||"").toLowerCase().replace(/\d+/g,function(d){ return ("00000"+d).slice(-5); }); }
+
+/* ── the worker ── */
+function call(p){
+  var c=cfg(); if(!c) return Promise.reject(new Error("Device sync isn't set up on this device, so Compass can't reach Notion yet."));
+  return fetch(c.url,{method:"POST",headers:{"Content-Type":"application/json","X-Compass-Secret":c.secret},body:JSON.stringify(p)})
+    .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){
+      if(r.status!==200) throw new Error((j&&j.error)||("The worker answered "+r.status+"."));
+      return j; }); });
+}
+
+/* ── state ── */
+function N(){
+  var S=B.get(); if(!S.notion||typeof S.notion!=="object") S.notion={v:1};
+  var n=S.notion; n.syl=n.syl||{}; n.dl=n.dl||{}; n.dl.snap=n.dl.snap||{}; n.skip=n.skip||[];
+  n.rev=n.rev||{}; n.rev.st=n.rev.st||{}; n.rev.box=n.rev.box||{};
+  n.opt=n.opt||{}; ["ms","due","conf"].forEach(function(k){ if(typeof n.opt[k]!=="boolean") n.opt[k]=true; });
+  return n;
+}
+function linked(){ var n=B.get().notion; return !!(n&&n.syl&&Object.keys(n.syl).length); }
+function sig(n){ return JSON.stringify([n.syl,n.dl,n.skip,n.rev,n.opt]); }
+function chapterBy(k,id){ var v=N().syl[k]; return v&&v.ch?v.ch.filter(function(c){ return c.id===id; })[0]:null; }
+
+/* ── syllabus from rows ── */
+function buildSyl(rows, schema){
+  var order={}; ((schema&&schema.chapters)||[]).forEach(function(nm,i){ order[nm]=i; });
+  var par=[], kids={};
+  rows.forEach(function(r){ var pa=(r.props||{})["Parent item"]||[]; if(pa.length) (kids[pa[0]]=kids[pa[0]]||[]).push(r); else par.push(r); });
+  function title(r){ var p=r.props||{}; return String(p.Topic!=null?p.Topic:(p.Name!=null?p.Name:"")).replace(/\s+/g," ").trim()||"Untitled"; }
+  var ch=par.map(function(r){
+    var p=r.props||{};
+    var s=(kids[r.id]||[]).map(function(x){ var q=x.props||{}; return {id:x.id,t:title(x),d:!!q.Done,cf:q.Confidence||null,o:typeof q.Order==="number"?q.Order:1e4}; })
+      .sort(function(a,b){ return (a.o-b.o)||(natKey(a.t)<natKey(b.t)?-1:natKey(a.t)>natKey(b.t)?1:0); });
+    s.forEach(function(x){ delete x.o; });
+    return {id:r.id,t:title(r),c:p.Chapter||"",st:p.Status||null,cf:p.Confidence||null,d:!!p.Done,s:s};
+  });
+  ch.sort(function(a,b){
+    var x=a.c in order?order[a.c]:1e4, y=b.c in order?order[b.c]:1e4;
+    if(x!==y) return x-y;
+    var u=natKey(a.c||a.t), w=natKey(b.c||b.t); return u<w?-1:u>w?1:0;
+  });
+  return ch;
+}
+function chDone(c){ if(!c.s.length) return (c.st==="Done"||c.d)?1:0; return c.st==="Done"?c.s.length:c.s.filter(function(x){ return x.d; }).length; }
+function chTotal(c){ return c.s.length||1; }
+function chLabel(c){
+  var cc=String(c.c||"").trim(), m=cc.match(/^ch\.?\s*(\d+)$/i);
+  if(m) return m[1]+". "+c.t;
+  if(cc && norm(c.t).indexOf(norm(cc))!==0) return cc+" "+c.t;
+  return c.t;
+}
+function chCode(c){ var cc=String(c.c||"").trim(), m=cc.match(/^ch\.?\s*(\d+)$/i); return m?m[1]:cc; }
+function stTone(st){ st=String(st||""); if(st==="Done") return "--st-d"; if(/progress/i.test(st)) return "--st-i"; if(/revis/i.test(st)) return "--st-r"; if(/later/i.test(st)) return "--muted"; if(/to ?do|not started/i.test(st)) return "--ink-2"; return "--muted"; }
+function subTotals(v){ var t=0,d=0; (v&&v.ch||[]).forEach(function(c){ t+=chTotal(c); d+=chDone(c); }); return {t:t,d:d,p:t?Math.round(d/t*100):0}; }
+
+/* ── deadlines ⇄ S.ms ── */
+function rowMs(r){
+  var p=r.props||{}, due=p.Due&&p.Due.start?String(p.Due.start).slice(0,10):null;
+  return {t:String(p.Milestone||"").replace(/\s+/g," ").trim()||"Untitled", d:due, done:p.Status==="Done", st:p.Status||"Not started",
+          sub:p.Subject&&p.Subject!=="All"?p.Subject:"", ty:p.Type||"", est:!!p.Estimated, e:r.edited};
+}
+function snapOf(v){ return {t:v.t,d:v.d,done:!!v.done,st:v.st,e:v.e}; }
+function msProps(f,base){
+  var o={};
+  if("t" in f) o.Milestone={type:"title",value:f.t};
+  if("d" in f) o.Due={type:"date",value:f.d};
+  if("done" in f) o.Status={type:"status",value:f.done?"Done":(base&&base.st&&base.st!=="Done"?base.st:"Not started")};
+  return o;
+}
+function reconcileMs(rows, out){
+  var S=B.get(), n=N(), snap=n.dl.snap, skip=n.skip, ch=false, seen={};
+  if(!Array.isArray(S.ms)) S.ms=[];
+  /* linked deadlines he deleted here stay deleted */
+  Object.keys(snap).forEach(function(id){
+    if(skip.indexOf(id)<0 && !S.ms.some(function(m){ return m.nid===id; })){ skip.push(id); delete snap[id]; ch=true; note("Left out a deadline you deleted in Compass."); }
+  });
+  rows.forEach(function(r){
+    var id=r.id, nv=rowMs(r); seen[id]=1;
+    if(skip.indexOf(id)>=0 || !nv.d) return;
+    var m=S.ms.filter(function(x){ return x.nid===id; })[0], base=snap[id];
+    if(!m){
+      S.ms.push({id:"n"+id.slice(0,12),nid:id,title:nv.t,subject:nv.sub,date:nv.d,type:nv.ty||"Aflevering",est:nv.est,done:nv.done,deferrals:0});
+      snap[id]=snapOf(nv); ch=true; note("Added “"+nv.t+"” from Notion."); return;
+    }
+    var push={}, keep=snapOf(nv);
+    [["t","title"],["d","date"],["done","done"]].forEach(function(f){
+      var lv=f[0]==="done"?!!m.done:m[f[1]], nvv=nv[f[0]], bv=base?base[f[0]]:nvv;
+      if(nvv!==bv){ if(lv!==nvv){ m[f[1]]=nvv; ch=true; } }            /* Notion changed it: Notion wins */
+      else if(lv!==bv){ push[f[0]]=lv; keep[f[0]]=bv; }                 /* only Compass changed it: send it */
+    });
+    if((m.subject||"")!==nv.sub){ m.subject=nv.sub; ch=true; }
+    if(nv.ty && m.type!==nv.ty){ m.type=nv.ty; ch=true; }
+    if(!!m.est!==nv.est){ m.est=nv.est; ch=true; }
+    if(Object.keys(push).length) out.push({kind:"ms",id:id,f:push,props:msProps(push,base||nv),label:m.title});
+    if(JSON.stringify(keep)!==JSON.stringify(base)){ snap[id]=keep; ch=true; }
+  });
+  Object.keys(snap).forEach(function(id){
+    if(seen[id]) return;
+    var gone=S.ms.filter(function(m){ return m.nid===id; })[0];
+    S.ms=S.ms.filter(function(m){ return m.nid!==id; }); delete snap[id]; ch=true;
+    if(gone) note("Removed “"+gone.title+"”: it was deleted in Notion.");
+  });
+  if(n.opt.ms) S.ms.forEach(function(m){
+    if(m.nid || m.nlocal || !m.title || !/^\d{4}-\d{2}-\d{2}$/.test(m.date||"")) return;
+    var props={Milestone:{type:"title",value:m.title},Due:{type:"date",value:m.date},Status:{type:"status",value:m.done?"Done":"Not started"},Estimated:{type:"checkbox",value:!!m.est}};
+    if(m.type) props.Type={type:"select",value:m.type};
+    if(m.subject) props.Subject={type:"select",value:m.subject};
+    out.push({kind:"add",mid:m.id,props:props,label:m.title});
+  });
+  return ch;
+}
+
+/* ── revision ⇄ chapters ── */
+function revMap(){
+  var S=B.get(), n=N(), map={};
+  DBS.forEach(function(d){
+    var su=(S.subjects||[]).filter(function(s){ return code(s.name)===d.k; })[0], v=n.syl[d.k];
+    if(!su||!v||!v.ch) return;
+    var byName={}, byCode={};
+    v.ch.forEach(function(c){ byName[norm(c.t)]=c; byName[norm(chLabel(c))]=c; var cc=String(c.c||"").trim(); if(cc && !/^ch/i.test(cc)) byCode[norm(cc)]=c; });
+    (S.rev||[]).forEach(function(r){
+      if(r.s!==su.id) return;
+      var t=String(r.t||""), m=t.match(/^\s*([A-Z]\d?\.\d+)\b/i), rest=m?t.slice(m[0].length):t;
+      var c=(m&&byCode[norm(m[1])])||byName[norm(t)]||byName[norm(rest)];
+      if(c) map[r.id]={k:d.k,id:c.id};
+    });
+  });
+  return map;
+}
+function reconcileRev(out){
+  var S=B.get(), n=N(), map=revMap(), st=n.rev.st, box=n.rev.box, ch=false, t=today();
+  Object.keys(map).forEach(function(rid){
+    var r=(S.rev||[]).filter(function(x){ return x.id===rid; })[0], lk=map[rid], c=chapterBy(lk.k,lk.id);
+    if(!r||!c) return;
+    var prev=st[c.id];
+    if(prev!==undefined && prev!==c.st && /revis/i.test(c.st||"") && n.opt.due && r.reps>0 && (!r.next||r.next>t)){
+      r.next=t; ch=true; note("“"+c.t+"” is due in Revision: it was marked "+c.st+" in Notion.");
+    }
+    if(prev!==c.st){ st[c.id]=c.st; ch=true; }
+    var pb=box[rid];
+    if(pb!==undefined && pb!==r.box && r.reps>0 && n.opt.conf){
+      var want=r.box<=2?"Weak":r.box===3?"Okay":"Strong";
+      if(c.cf!==want) out.push({kind:"conf",id:c.id,k:lk.k,rid:rid,prevBox:pb,props:{Confidence:{type:"select",value:want}},label:c.t+": "+want});
+    }
+    if(pb!==r.box){ box[rid]=r.box; ch=true; }
+  });
+  return ch;
+}
+
+/* ── writes ── */
+function runWrites(list){
+  var n=N(), chain=Promise.resolve(), changed=false;
+  list.forEach(function(w){
+    chain=chain.then(function(){
+      if(w.kind==="add") return call({action:"notion.add",db:DL_DB,props:w.props}).then(function(j){
+        var m=(B.get().ms||[]).filter(function(x){ return x.id===w.mid; })[0];
+        if(m&&j.row){ m.nid=j.row.id; n.dl.snap[j.row.id]=snapOf(rowMs(j.row)); changed=true; note("Added “"+w.label+"” to Notion."); }
+      });
+      return call({action:"notion.update",id:w.id,props:w.props}).then(function(j){
+        if(w.kind==="ms" && j.row){ n.dl.snap[w.id]=snapOf(rowMs(j.row)); changed=true; note("Updated “"+w.label+"” in Notion."); }
+        if(w.kind==="conf"){ var c=chapterBy(w.k,w.id); if(c){ c.cf=w.props.Confidence.value; changed=true; } note("Confidence in Notion: "+w.label+"."); }
+      });
+    }).catch(function(e){
+      if(w.kind==="conf") n.rev.box[w.rid]=w.prevBox;
+      L.err="Couldn't save “"+w.label+"” to Notion. "+e.message; keepLocal();
+    });
+  });
+  return chain.then(function(){ return changed; });
+}
+
+/* ── the sync ── */
+function schemaFor(d){
+  if(L.schema&&L.schema[d.db]&&Date.now()-(L.schema[d.db].at||0)<7*864e5) return Promise.resolve(L.schema[d.db]);
+  return call({action:"notion.db",id:d.db}).then(function(j){
+    var p=j.props||{}, sc={at:Date.now(),title:j.title,chapters:(p.Chapter&&p.Chapter.options)||[],status:(p.Status&&p.Status.options)||[]};
+    L.schema=L.schema||{}; L.schema[d.db]=sc; keepLocal(); return sc;
+  }).catch(function(){ return null; });
+}
+function sync(force){
+  if(busy) return Promise.resolve(false);
+  if(!cfg()){ L.err=""; paint(); return Promise.resolve(false); }
+  if(!force && L.pulledAt && Date.now()-L.pulledAt<PULL_EVERY && !localChanges()) return Promise.resolve(false);
+  busy=true; paint();
+  var n=N(), before=sig(n), rows={}, problems=[];
+  var jobs=DBS.map(function(d){
+    return Promise.all([schemaFor(d), call({action:"notion.query",id:d.db})]).then(function(a){ rows[d.k]={schema:a[0],rows:a[1].rows||[]}; })
+      .catch(function(e){ problems.push(d.short+": "+e.message); });
+  });
+  jobs.push(call({action:"notion.query",id:DL_DB}).then(function(j){ rows.dl=j.rows||[]; }).catch(function(e){ problems.push("Deadlines: "+e.message); }));
+  return Promise.all(jobs).then(function(){
+    var writes=[], cnt=0;
+    DBS.forEach(function(d){ var x=rows[d.k]; if(!x) return; cnt+=x.rows.length;
+      n.syl[d.k]={n:d.name,db:d.db,ch:buildSyl(x.rows,x.schema)}; });
+    if(rows.dl){ cnt+=rows.dl.length; reconcileMs(rows.dl,writes); }
+    reconcileRev(writes);
+    return runWrites(writes).then(function(){
+      L.pulledAt=Date.now(); L.rows=cnt;
+      if(problems.length) L.err="Some of Notion didn't load. "+problems[0]; else if(!/Couldn't save/.test(L.err||"")) L.err="";
+      if(!L.first){ L.first=Date.now(); note("Connected to Notion: "+cnt+" rows from 5 databases."); }
+      keepLocal();
+      if(sig(n)!==before){ n.at=new Date().toISOString(); B.touch(); try{ B.render(); }catch(e){} refreshOthers(); }
+      busy=false; paint(); return true;
+    });
+  }).catch(function(e){ busy=false; L.err=e.message; keepLocal(); paint(); return false; });
+}
+/* Has anything linked changed here since the last agreed state? Cheap, no network. */
+function localChanges(){
+  var S=B.get(), n=S.notion; if(!n||!n.dl) return false;
+  var snap=n.dl.snap||{};
+  for(var i=0;i<(S.ms||[]).length;i++){ var m=S.ms[i];
+    if(!m.nid){ if(n.opt&&n.opt.ms!==false && m.title && /^\d{4}-\d{2}-\d{2}$/.test(m.date||"") && !m.nlocal) return true; continue; }
+    var b=snap[m.nid]; if(b && (b.t!==m.title||b.d!==m.date||b.done!==!!m.done)) return true; }
+  var box=(n.rev&&n.rev.box)||{};
+  for(var j=0;j<(S.rev||[]).length;j++){ var r=S.rev[j]; if(r.id in box && box[r.id]!==r.box) return true; }
+  if(Object.keys(snap).some(function(id){ return !(S.ms||[]).some(function(m){ return m.nid===id; }) && (n.skip||[]).indexOf(id)<0; })) return true;
+  return false;
+}
+
+/* ── direct edits from this page ── */
+function setSection(k,chId,secId,val){
+  var c=chapterBy(k,chId); if(!c) return; var s=c.s.filter(function(x){ return x.id===secId; })[0]; if(!s) return;
+  var old=s.d; s.d=val; pendingSec[secId]=1; B.touch(); paint();
+  call({action:"notion.update",id:secId,props:{Done:{type:"checkbox",value:val}}}).then(function(){
+    delete pendingSec[secId]; note((val?"Ticked ":"Unticked ")+"“"+s.t+"” in Notion."); paint(); refreshOthers();
+  }).catch(function(e){
+    delete pendingSec[secId]; s.d=old; B.touch(); L.err="Couldn't change “"+s.t+"” in Notion. "+e.message; keepLocal(); paint();
+  });
+}
+function setStatus(k,chId,st){
+  var c=chapterBy(k,chId); if(!c||c.st===st) return; var old=c.st; c.st=st; B.touch(); paint();
+  call({action:"notion.update",id:chId,props:{Status:{type:"status",value:st}}}).then(function(){
+    note("“"+c.t+"” is now "+st+" in Notion."); reconcileRevNow(); paint(); refreshOthers();
+  }).catch(function(e){ c.st=old; B.touch(); L.err="Couldn't change “"+c.t+"” in Notion. "+e.message; keepLocal(); paint(); });
+}
+function reconcileRevNow(){ var w=[]; if(reconcileRev(w)){ B.touch(); } if(w.length) runWrites(w).then(function(ch){ if(ch) B.touch(); paint(); }); }
+function tickDeadline(mid){
+  var S=B.get(), m=(S.ms||[]).filter(function(x){ return x.id===mid; })[0]; if(!m) return;
+  m.done=true; m.deferrals=0; B.touch(); try{ B.render(); }catch(e){} paint(); sync(true);
+}
+function refreshOthers(){ try{ var P=window.CompassPlanner; if(P&&P.renderNotion) P.renderNotion(); }catch(e){} }
+
+/* ── what other pages read ── */
+function planSyl(){
+  var n=B.get().notion; if(!n||!n.syl||!Object.keys(n.syl).length) return null;
+  var out={};
+  DBS.forEach(function(d){
+    var v=n.syl[d.k]; if(!v||!v.ch||!v.ch.length) return;
+    var topics=v.ch.map(function(c){
+      var tot=chTotal(c), dn=chDone(c), rest=tot-dn, a=[chLabel(c),dn,0,0,0,0];
+      var st=String(c.st||""); a[/progress/i.test(st)?2:/revis/i.test(st)?3:/later/i.test(st)?5:4]+=rest; return a;
+    });
+    out[d.k]={name:d.name,topics:topics,insight:insight(v)};
+  });
+  return Object.keys(out).length?out:null;
+}
+function insight(v){
+  var t=subTotals(v), ip=[], rv=[], nx=null;
+  v.ch.forEach(function(c){ var st=String(c.st||""); if(/progress/i.test(st)) ip.push(c); else if(/revis/i.test(st)) rv.push(c); else if(!nx && /to ?do/i.test(st)) nx=c; });
+  function names(a){ return a.slice(0,3).map(function(c){ return esc(chLabel(c)); }).join(", ")+(a.length>3?" and "+(a.length-3)+" more":""); }
+  return "<b>"+t.d+" of "+t.t+" sections ticked in Notion ("+t.p+"%).</b> "
+    +(ip.length?"In progress: "+names(ip)+". ":"")
+    +(rv.length?"Waiting for revision: "+names(rv)+". ":"")
+    +(nx?"Next to start: "+esc(chLabel(nx))+".":"");
+}
+function deadlines(){
+  var S=B.get(); if(!S.notion||!S.notion.dl||!Object.keys(S.notion.dl.snap||{}).length) return null;
+  return (S.ms||[]).filter(function(m){ return !m.done && /^\d{4}-\d{2}-\d{2}$/.test(m.date||""); }).map(function(m){
+    return {d:m.date+"T12:00",t:m.title,s:code(m.subject),src:m.nid?"Notion":"Compass",est:!!m.est,big:/^(IA|EE|TOK|Exam)$/.test(m.type||"")?1:0};
+  });
+}
+
+/* ── the page ── */
+var SV='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">';
+var ICON={
+  notion:SV+'<path d="M5 4.5h9.5L19 8v11.5H5z"/><path d="M9 9v7M9 9l6 7M15 9v7"/></svg>',
+  lectio:SV+'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8.5 3v4M15.5 3v4"/></svg>',
+  health:SV+'<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.3 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/></svg>',
+  claude:SV+'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M5.6 18.4l2.8-2.8M15.6 8.4l2.8-2.8"/></svg>',
+  check:SV+'<path d="m5 12.5 4.5 4.5L19 7.5"/></svg>'
+};
+function tile(k,name,tone,state,text,act){
+  return '<div class="cx-tile" style="--c:var('+tone+')"><div class="cx-tn"><span class="cx-ic">'+ICON[k]+'</span>'+esc(name)
+    +'<span class="cx-dot"><i></i>'+esc(state)+'</span></div><p>'+text+'</p>'+(act||"")+'</div>';
+}
+function tiles(){
+  var S=B.get(), out=[], has=linked();
+  var nState=busy?"Syncing":L.err&&!has?"Problem":has?"Live":cfg()?"Ready":"Off";
+  var nTone=busy?"--accent":L.err&&!has?"--crit":has?"--good":"--muted";
+  var nText=!cfg()?"Set up device sync first (Data &amp; sync). Compass reaches Notion through your worker."
+    :has?"4 subject databases and your deadlines. Last synced "+esc(ago(L.pulledAt))+"."
+    :"Your Notion integration is connected. Sync once to bring your syllabus and deadlines in.";
+  out.push(tile("notion","Notion",nTone,nState,nText,'<button class="cx-act" data-cx="sync"'+(busy||!cfg()?" disabled":"")+'>'+(busy?'<span class="cx-spin"></span>Syncing…':"Sync now")+'</button>'));
+  var Lc=S.lectio, lAt=Lc&&Lc.at?new Date(Lc.at):null, lOk=Lc&&Lc.to&&Lc.to>=today();
+  out.push(tile("lectio","Lectio",lOk?"--good":Lc?"--warn":"--muted",lOk?"Live":Lc?"Old":"Off",
+    Lc?("Timetable and hand-ins up to "+esc(fmtDay(Lc.to))+(lAt?", imported "+esc(ago(lAt.getTime())):"")+"."+(lOk?"":" Tap your Lectio bookmark to refresh."))
+      :"Tap your Lectio bookmark while logged in to bring your timetable in.",
+    '<button class="cx-act" data-cx="plan">Open week</button>'));
+  var H=window.CompassHealth, hd=H&&H.days?Object.keys(H.days()||{}).sort():[], hl=hd[hd.length-1];
+  out.push(tile("health","Apple Health",hl&&daysTo(hl)>=-2?"--good":hl?"--warn":"--muted",hl&&daysTo(hl)>=-2?"Live":hl?"Waiting":"Off",
+    hl?("Sleep, heart rate and steps from your Watch. Latest day: "+esc(fmtDay(hl))+"."):"Sleep and heart-rate data arrive once the Compass Health shortcut runs on your iPhone.",""));
+  var C=window.CompassClaude, cs=C&&C.status?C.status():null;
+  out.push(tile("claude","Claude",cs&&cs.on?"--good":cs?"--warn":"--muted",cs&&cs.on?"Live":cs?"Offline":"Off",
+    cs?esc(cs.text):"The assistant runs through Claude Code on your PC.", cs&&cs.act?cs.act:""));
+  return out.join("");
+}
+function kpis(){
+  var n=B.get().notion||{}, t=0,d=0,ip=0,rv=0,weak=0;
+  DBS.forEach(function(x){ var v=n.syl&&n.syl[x.k]; if(!v) return; v.ch.forEach(function(c){ t+=chTotal(c); d+=chDone(c); var st=String(c.st||"");
+    if(/progress/i.test(st)) ip++; if(/revis/i.test(st)) rv++; c.s.forEach(function(s){ if(s.cf==="Weak") weak++; }); }); });
+  var S=B.get(), up=(S.ms||[]).filter(function(m){ return m.nid && !m.done && m.date>=today(); }), nx=up.sort(function(a,b){ return a.date<b.date?-1:1; })[0];
+  function kpi(l,v,s,tone){ return '<div class="ck-kpi" style="--tone:var('+tone+')"><span class="ck-lbl">'+l+'</span><b>'+v+'</b><span class="ck-sub">'+s+'</span></div>'; }
+  return '<div class="ck-kpis">'
+    +kpi("Syllabus ticked",t?Math.round(d/t*100)+"<em>%</em>":"<em>–</em>",t?d+" of "+t+" sections in Notion":"Sync to see it","--st-d")
+    +kpi("In progress",t?ip:"<em>–</em>",t?"chapters across 4 subjects":"","--st-i")
+    +kpi("Waiting for revision",t?rv:"<em>–</em>",t?(weak?weak+" sections marked Weak":"chapters marked for revision"):"","--st-r")
+    +kpi("Next deadline",nx?daysTo(nx.date)+"<em>d</em>":"<em>–</em>",nx?esc(nx.title):"from your Notion table","--crit")
+    +'</div>';
+}
+function sylCard(){
+  var n=B.get().notion||{}, have=DBS.filter(function(d){ return n.syl&&n.syl[d.k]&&n.syl[d.k].ch&&n.syl[d.k].ch.length; });
+  if(!have.length) return '<div class="ck-card cx-syl"><div class="ck-cardhd"><span class="ck-lbl">Syllabus · from Notion</span></div><p class="cx-empty">'
+    +(busy?"Reading your four subject databases…":"Your Maths, Physics, Chemistry and Economics databases appear here once Compass has synced with Notion.")+'</p></div>';
+  if(!curSub||!have.some(function(d){ return d.k===curSub; })) curSub=have[0].k;
+  var d=DBS.filter(function(x){ return x.k===curSub; })[0], v=n.syl[curSub], t=subTotals(v);
+  var seg='<div class="cx-seg" role="group" aria-label="Subject">'+have.map(function(x){ var tt=subTotals(n.syl[x.k]);
+    return '<button data-cxsub="'+x.k+'" aria-pressed="'+(x.k===curSub)+'">'+esc(x.short)+'<span>'+tt.p+'%</span></button>'; }).join("")+'</div>';
+  var c4={d:0,i:0,r:0,t:0};
+  v.ch.forEach(function(c){ var dn=chDone(c), rest=chTotal(c)-dn, st=String(c.st||""); c4.d+=dn; c4[/progress/i.test(st)?"i":/revis/i.test(st)?"r":"t"]+=rest; });
+  var tot=Math.max(1,c4.d+c4.i+c4.r+c4.t);
+  var stack='<div class="cx-sum"><span class="cx-stack">'+[["d","--st-d"],["i","--st-i"],["r","--st-r"],["t","--border"]].map(function(p){ return '<i style="width:'+(c4[p[0]]/tot*100)+'%;background:var('+p[1]+')"></i>'; }).join("")
+    +'</span><span><b>'+t.d+'</b> of '+t.t+' done</span><span style="color:var(--st-i)">'+c4.i+' in progress</span><span style="color:var(--st-r)">'+c4.r+' to revise</span></div>';
+  var rows=v.ch.map(function(c){
+    var dn=chDone(c), tt=chTotal(c), open=!!openCh[c.id], st=c.st||"No status";
+    var secs=open&&c.s.length?'<div class="cx-secs">'+c.s.map(function(s){
+      var cf=s.cf==="Weak"?'<em class="w">weak</em>':s.cf==="Okay"?'<em class="o">okay</em>':s.cf==="Strong"?'<em class="s">strong</em>':"";
+      return '<label class="cx-sec'+(s.d?" on":"")+(pendingSec[s.id]?" busy":"")+'"><input type="checkbox" data-cxt="'+c.id+'|'+s.id+'"'+(s.d?" checked":"")+'><span>'+esc(s.t)+cf+'</span></label>'; }).join("")+'</div>':"";
+    return '<div class="cx-ch"><button class="cx-chhd" data-cxo="'+c.id+'" aria-expanded="'+open+'"'+(c.s.length?"":" disabled")+'><span class="cx-code">'+esc(chCode(c))+'</span><span class="cx-nm">'+esc(c.t)+'</span>'
+      +'<span class="cx-bar"><i style="width:'+Math.round(dn/tt*100)+'%"></i></span><span class="cx-num">'+dn+'/'+tt+'</span></button>'
+      +'<button class="cx-st" style="--c:var('+stTone(c.st)+')" data-cxs="'+c.id+'" aria-haspopup="menu">'+esc(st)+' ▾</button>'
+      +'<a class="cx-ext" href="'+nurl(c.id)+'" target="_blank" rel="noopener" title="Open in Notion" aria-label="Open '+esc(c.t)+' in Notion">↗</a>'+secs+'</div>';
+  }).join("");
+  return '<div class="ck-card cx-syl"><div class="ck-cardhd"><span class="ck-lbl">Syllabus · from Notion</span><a class="ck-link" href="'+nurl(d.db)+'" target="_blank" rel="noopener">Open '+esc(d.short)+' in Notion ↗</a></div>'
+    +seg+stack+'<div class="cx-chs">'+rows+'</div></div>';
+}
+function dlCard(){
+  var S=B.get(), list=(S.ms||[]).filter(function(m){ return !m.done && m.date; }).sort(function(a,b){ return a.date<b.date?-1:1; }).slice(0,7);
+  var body=list.length?'<div class="cx-dl">'+list.map(function(m){ var dd=daysTo(m.date);
+    return '<div class="cx-dlr"><div class="cx-days">'+(dd<0?Math.abs(dd):dd)+'<small>'+(dd<0?"late":dd===1?"day":"days")+'</small></div><div style="min-width:0"><div class="t">'+esc(m.title)+'</div><div class="m">'
+      +esc(fmtDay(m.date))+(m.subject?" · "+esc(m.subject):"")+(m.est?" · <b>estimated</b>":"")+(m.nid?" · Notion":" · Compass only")+'</div></div>'
+      +'<button class="cx-tick" data-cxd="'+esc(m.id)+'" title="Mark done here and in Notion" aria-label="Mark '+esc(m.title)+' done">'+ICON.check+'</button></div>'; }).join("")+'</div>'
+    :'<p class="cx-empty">'+(linked()?"No open deadlines. Add one in Notion or on the Subjects page and it shows up in both.":"Your Notion “Deadlines & Milestones” table appears here after the first sync.")+'</p>';
+  return '<div class="ck-card"><div class="ck-cardhd"><span class="ck-lbl">Deadlines · both ways</span><a class="ck-link" href="'+nurl(DL_DB)+'" target="_blank" rel="noopener">Open table ↗</a></div>'+body+'</div>';
+}
+function autoCard(){
+  var o=N().opt;
+  function tg(k,b,s){ return '<div class="cx-tg" role="switch" tabindex="0" data-cxg="'+k+'" aria-checked="'+(!!o[k])+'"><div><b>'+b+'</b><span>'+s+'</span></div><i class="cx-sw"></i></div>'; }
+  return '<div class="ck-card"><div class="ck-cardhd"><span class="ck-lbl">What stays in step</span></div><div class="cx-auto">'
+    +tg("ms","New deadlines go to Notion","A deadline you add in Compass is added to your Notion table. Changes and ticks always sync both ways.")
+    +tg("due","Revision Pending → due today","Mark a chapter Revision Pending in Notion and it becomes due in Compass Revision.")
+    +tg("conf","Ratings → Confidence","Rating a topic in Compass Revision sets that chapter’s Confidence in Notion.")
+    +'</div></div>';
+}
+function logCard(){
+  var l=(L.log||[]).slice(0,8);
+  return '<div class="ck-card"><div class="ck-cardhd"><span class="ck-lbl">Recent activity</span><a class="ck-link" href="'+nurl(HOME)+'" target="_blank" rel="noopener">Command centre ↗</a></div>'
+    +(l.length?'<ul class="cx-log">'+l.map(function(x){ return '<li><time>'+esc(clock(x.at))+'</time><span>'+esc(x.t)+'</span></li>'; }).join("")+'</ul>':'<p class="cx-empty">Nothing yet.</p>')+'</div>';
+}
+function paint(){
+  if(!ROOT.classList.contains("on") && ROOT.innerHTML) return;
+  var y0=window.scrollY;
+  ROOT.innerHTML='<div class="cx">'
+    +'<div class="ck-card cx-hero"><div><span class="ck-lbl">Connections</span><div class="cx-h">Your whole life, one Compass.</div>'
+    +'<p>Each service below feeds Compass, and what you change here goes back to where it came from. Notion holds your notes, syllabus and deadlines, Lectio your timetable, your Watch your sleep, and Claude answers in the assistant.</p></div>'
+    +'<div class="cx-tiles">'+tiles()+'</div></div>'
+    +(L.err?'<div class="cx-err" role="alert">'+esc(L.err)+'</div>':'')
+    +kpis()
+    +'<div class="cx-grid">'+sylCard()+'<div class="cx-side">'+dlCard()+autoCard()+logCard()+'</div></div></div>';
+  if(Math.abs(window.scrollY-y0)>2) window.scrollTo(0,y0);
+}
+function closeMenu(){ var m=document.querySelector(".cx-menu"); if(m) m.remove(); menuFor=null; }
+function openMenu(btn,chId){
+  closeMenu(); var d=DBS.filter(function(x){ return x.k===curSub; })[0], c=chapterBy(curSub,chId); if(!d||!c) return;
+  var sc=L.schema&&L.schema[d.db], opts=(sc&&sc.status&&sc.status.length)?sc.status:["To Do","In progress","Revision Pending","Done"];
+  var m=document.createElement("div"); m.className="cx-menu"; m.setAttribute("role","menu");
+  m.innerHTML=opts.map(function(o){ return '<button role="menuitem" data-cxset="'+esc(o)+'" style="--c:var('+stTone(o)+')" aria-current="'+(o===c.st)+'"><i></i>'+esc(o)+'</button>'; }).join("");
+  ROOT.appendChild(m); var r=btn.getBoundingClientRect(), w=m.offsetWidth, h=m.offsetHeight;
+  m.style.left=Math.max(8,Math.min(window.innerWidth-w-8,r.right-w))+"px";
+  m.style.top=(r.bottom+6+h>window.innerHeight?Math.max(8,r.top-h-6):r.bottom+6)+"px";
+  menuFor=chId; var first=m.querySelector("button"); if(first) first.focus();
+}
+ROOT.addEventListener("click",function(e){
+  var t=e.target.closest("[data-cx],[data-cxsub],[data-cxo],[data-cxs],[data-cxset],[data-cxd],[data-cxg]");
+  if(!t){ if(!e.target.closest(".cx-menu")) closeMenu(); return; }
+  if(t.dataset.cx==="sync"){ sync(true); return; }
+  if(t.dataset.cx==="plan"){ if(window.CompassSetTab) window.CompassSetTab("plan"); return; }
+  if(t.dataset.cxsub){ curSub=t.dataset.cxsub; closeMenu(); paint(); return; }
+  if(t.dataset.cxo){ openCh[t.dataset.cxo]=!openCh[t.dataset.cxo]; paint(); return; }
+  if(t.dataset.cxs){ e.stopPropagation(); if(menuFor===t.dataset.cxs){ closeMenu(); return; } openMenu(t,t.dataset.cxs); return; }
+  if(t.dataset.cxset){ var id=menuFor; closeMenu(); if(id) setStatus(curSub,id,t.dataset.cxset); return; }
+  if(t.dataset.cxd){ tickDeadline(t.dataset.cxd); return; }
+  if(t.dataset.cxg){ var o=N().opt; o[t.dataset.cxg]=!o[t.dataset.cxg]; B.touch(); paint(); return; }
+  if(t.dataset.cxa && window.CompassClaude && window.CompassClaude.act) window.CompassClaude.act(t.dataset.cxa);
+});
+ROOT.addEventListener("change",function(e){
+  var t=e.target.closest("[data-cxt]"); if(!t) return; var p=t.dataset.cxt.split("|"); setSection(curSub,p[0],p[1],t.checked);
+});
+ROOT.addEventListener("keydown",function(e){
+  var g=e.target.closest("[data-cxg]"); if(g&&(e.key===" "||e.key==="Enter")){ e.preventDefault(); g.click(); }
+  if(e.key==="Escape") closeMenu();
+});
+window.addEventListener("scroll",function(){ if(menuFor) closeMenu(); },{passive:true});
+
+/* paint when the page is opened, and sync if it's been a while */
+new MutationObserver(function(){ if(ROOT.classList.contains("on")){ paint(); if(!L.pulledAt||Date.now()-L.pulledAt>5*60000) sync(true); } })
+  .observe(ROOT,{attributes:true,attributeFilter:["class"]});
+
+/* background rhythm: soon after opening, then every 45 s check for local changes, pull every 15 min */
+setTimeout(function(){ sync(!L.pulledAt||Date.now()-L.pulledAt>STALE); },9000);
+setInterval(function(){ if(document.hidden) return; if(localChanges()||!L.pulledAt||Date.now()-L.pulledAt>PULL_EVERY) sync(true); },45000);
+document.addEventListener("visibilitychange",function(){ if(!document.hidden && L.pulledAt && Date.now()-L.pulledAt>PULL_EVERY) sync(true); });
+
+window.CompassNotion={sync:function(){ return sync(true); },planSyl:planSyl,deadlines:deadlines,render:paint,linked:linked,
+  syl:function(){ var n=B.get().notion; return n&&n.syl||{}; },status:function(){ return {busy:busy,pulledAt:L.pulledAt||null,err:L.err||""}; }};
+})();
+}, {once:true});
+</script>
 <script id="compass-health">
 document.addEventListener("DOMContentLoaded", function(){
 /* ═══════════════ HEALTH (Apple Watch) ═══════════════

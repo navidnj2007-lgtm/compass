@@ -65,6 +65,7 @@ const LIMITS = {
   maxStateBytes: 1500000,
   maxNotionChars: 20000,
   maxNotionOut: 14000,
+  maxNotionRows: 1000,
 
   /* Tool schemas are capped the same way messages are, and for the same reason:
    * everything the browser can put in the request body is something a compromised
@@ -384,6 +385,86 @@ function textToBlocks(text) {
   return blocks;
 }
 
+/* ── Notion databases ─────────────────────────────────────────────────
+   Compass reads his subject databases and his Deadlines table as rows, and
+   writes back the few things he changes from Compass (a tick, a status, a
+   date). Rows come back flattened to plain values; writes accept the same
+   plain values with a declared type. Nothing here knows what a "syllabus"
+   is: the browser decides what the rows mean. */
+
+/** One property value as a plain JS value, or undefined to drop it. */
+function flatProp(p) {
+  if (!p || typeof p.type !== "string") return undefined;
+  const v = p[p.type];
+  switch (p.type) {
+    case "title": case "rich_text": return plain(v);
+    case "select": case "status": return v ? v.name : null;
+    case "multi_select": return Array.isArray(v) ? v.map((o) => o.name) : [];
+    case "checkbox": return !!v;
+    case "number": return typeof v === "number" ? v : null;
+    case "date": return v ? { start: v.start, end: v.end || null } : null;
+    case "relation": return Array.isArray(v) ? v.map((r) => String(r.id || "").replace(/-/g, "")) : [];
+    case "url": case "email": case "phone_number": return v || null;
+    case "created_time": case "last_edited_time": return v || null;
+    case "unique_id": return v ? (v.prefix ? v.prefix + "-" : "") + v.number : null;
+    case "formula":
+      if (!v) return null;
+      if (v.type === "date") return v.date ? { start: v.date.start, end: v.date.end || null } : null;
+      return v[v.type] === undefined ? null : v[v.type];
+    case "rollup":
+      if (!v) return null;
+      if (v.type === "number") return v.number;
+      if (v.type === "date") return v.date ? { start: v.date.start, end: v.date.end || null } : null;
+      return null;
+    default: return undefined;
+  }
+}
+
+function flatRow(page) {
+  const props = {};
+  for (const [name, p] of Object.entries(page.properties || {})) {
+    const v = flatProp(p);
+    if (v !== undefined) props[name] = v;
+  }
+  return {
+    id: String(page.id || "").replace(/-/g, ""),
+    url: page.url,
+    edited: page.last_edited_time,
+    props,
+  };
+}
+
+/** Plain {name: {type, value}} → Notion property values. Only a few safe kinds. */
+function toNotionProps(input) {
+  if (!input || typeof input !== "object" || Array.isArray(input)) return { error: "props must be an object" };
+  const names = Object.keys(input);
+  if (!names.length) return { error: "props is empty" };
+  if (names.length > 12) return { error: "too many props (max 12)" };
+  const out = {};
+  for (const name of names) {
+    if (name.length > 100) return { error: "a property name was too long" };
+    const it = input[name] || {};
+    const v = it.value;
+    switch (it.type) {
+      case "checkbox": out[name] = { checkbox: !!v }; break;
+      case "status": out[name] = { status: v ? { name: String(v).slice(0, 100) } : null }; break;
+      case "select": out[name] = { select: v ? { name: String(v).slice(0, 100) } : null }; break;
+      case "number": out[name] = { number: v === null || v === "" ? null : Number(v) }; break;
+      case "date": {
+        if (v === null) { out[name] = { date: null }; break; }
+        const start = String((v && v.start) || v || "");
+        if (!/^\d{4}-\d{2}-\d{2}(T[\d:.]+(Z|[+-]\d{2}:\d{2})?)?$/.test(start)) return { error: `bad date for ${name}` };
+        out[name] = { date: { start } };
+        break;
+      }
+      case "title": out[name] = { title: [{ type: "text", text: { content: String(v || "").slice(0, 1900) } }] }; break;
+      case "rich_text": out[name] = { rich_text: [{ type: "text", text: { content: String(v || "").slice(0, 1900) } }] }; break;
+      default: return { error: `type ${it.type} is not writable here` };
+    }
+  }
+  return { props: out };
+}
+
 async function handleNotion(env, body, allowed) {
   if (!env.NOTION_TOKEN) {
     return fail(503, "Notion isn't connected yet — add NOTION_TOKEN in Cloudflare.", allowed);
@@ -444,6 +525,68 @@ async function handleNotion(env, body, allowed) {
       if (!r.ok) return fail(r.status, `Notion ${r.status}. ${(await r.text()).slice(0, 200)}`, allowed);
       const j = await r.json();
       return json({ ok: true, id: j.id, url: j.url, title }, 200, allowed);
+    }
+
+    /* Every row of one database, flattened. `since` (ISO time) limits it to
+       rows edited since then; pages are followed up to LIMITS.maxNotionRows. */
+    if (act === "notion.query") {
+      const id = pageId(body.id);
+      if (!id) return fail(400, "notion.query needs a database id.", allowed);
+      const since = typeof body.since === "string" && /^\d{4}-\d{2}-\d{2}T/.test(body.since) ? body.since : null;
+      const rows = [];
+      let cursor = null;
+      do {
+        const payload = { page_size: 100 };
+        if (cursor) payload.start_cursor = cursor;
+        if (since) payload.filter = { timestamp: "last_edited_time", last_edited_time: { on_or_after: since } };
+        const r = await notionFetch(env, `/databases/${id}/query`, { method: "POST", body: JSON.stringify(payload) });
+        if (!r.ok) return fail(r.status, `Notion ${r.status}. ${(await r.text()).slice(0, 200)}`, allowed);
+        const j = await r.json();
+        for (const p of j.results || []) if (p && p.object === "page") rows.push(flatRow(p));
+        cursor = j.has_more && j.next_cursor ? j.next_cursor : null;
+      } while (cursor && rows.length < LIMITS.maxNotionRows);
+      return json({ id, rows, more: !!cursor }, 200, allowed);
+    }
+
+    /* A database's title and the names, types and options of its properties. */
+    if (act === "notion.db") {
+      const id = pageId(body.id);
+      if (!id) return fail(400, "notion.db needs a database id.", allowed);
+      const r = await notionFetch(env, `/databases/${id}`, { method: "GET" });
+      if (!r.ok) return fail(r.status, `Notion ${r.status}. ${(await r.text()).slice(0, 200)}`, allowed);
+      const j = await r.json();
+      const props = {};
+      for (const [name, p] of Object.entries(j.properties || {})) {
+        const conf = p[p.type] || {};
+        props[name] = { type: p.type };
+        if (Array.isArray(conf.options)) props[name].options = conf.options.map((o) => o.name);
+      }
+      return json({ id, title: plain(j.title) || "(untitled)", url: j.url, props }, 200, allowed);
+    }
+
+    /* Change a few properties of one row. Never archives or deletes. */
+    if (act === "notion.update") {
+      const id = pageId(body.id);
+      if (!id) return fail(400, "notion.update needs a page id.", allowed);
+      const conv = toNotionProps(body.props);
+      if (conv.error) return fail(400, conv.error, allowed);
+      const r = await notionFetch(env, `/pages/${id}`, { method: "PATCH", body: JSON.stringify({ properties: conv.props }) });
+      if (!r.ok) return fail(r.status, `Notion ${r.status}. ${(await r.text()).slice(0, 200)}`, allowed);
+      return json({ ok: true, row: flatRow(await r.json()) }, 200, allowed);
+    }
+
+    /* Add one row to a database. */
+    if (act === "notion.add") {
+      const db = pageId(body.db);
+      if (!db) return fail(400, "notion.add needs a database id.", allowed);
+      const conv = toNotionProps(body.props);
+      if (conv.error) return fail(400, conv.error, allowed);
+      const r = await notionFetch(env, "/pages", {
+        method: "POST",
+        body: JSON.stringify({ parent: { database_id: db }, properties: conv.props }),
+      });
+      if (!r.ok) return fail(r.status, `Notion ${r.status}. ${(await r.text()).slice(0, 200)}`, allowed);
+      return json({ ok: true, row: flatRow(await r.json()) }, 200, allowed);
     }
   } catch (e) {
     return fail(502, `Notion request failed: ${e.message}`, allowed);
