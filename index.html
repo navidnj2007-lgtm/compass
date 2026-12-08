@@ -1661,6 +1661,41 @@ body[data-page=plan] #workspacePageHeading{display:none}
 .pl-nd-plan:hover{background:var(--accent);color:var(--accent-ink,#fff)}
 .pl-nd-at{font-family:var(--sans);font-size:.7rem;font-weight:600;padding:4px 9px;border-radius:999px;background:color-mix(in srgb,var(--good) 14%,transparent);color:var(--good);border:0;cursor:pointer;white-space:nowrap}
 .pl-nd-empty{font-family:var(--sans);font-size:.85rem;color:var(--muted);line-height:1.5;padding:.6rem 0}
+.pl-nd-row.pick{grid-template-columns:18px minmax(0,1fr) auto}
+.pl-nd-row.sel{background:color-mix(in srgb,var(--accent) 9%,transparent);border-radius:8px}
+.pl-nd-tt{cursor:pointer;min-width:0}
+.pl-nd-ra{display:inline-flex;align-items:center;gap:6px}
+.pl-nd-dn{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--border);background:transparent;color:transparent;display:grid;place-items:center;cursor:pointer;padding:0}
+.pl-nd-dn svg{width:11px;height:11px}
+.pl-nd-dn:hover{border-color:var(--good);color:var(--good)}
+.pl-nd-dn.on{background:var(--good);border-color:var(--good);color:#fff}
+.pl-nd-all{margin-left:6px;font-family:var(--sans);font-size:.66rem;font-weight:700;color:var(--accent);background:none;border:0;cursor:pointer;padding:2px 0;white-space:nowrap}
+.pl-nd-ch .pl-nd-st{margin-left:auto}
+.pl-nd-list{padding-bottom:4.2rem}
+.pl-nd-bar{position:sticky;bottom:calc(-1.4rem - env(safe-area-inset-bottom,0px));margin:0 -1.4rem calc(-1.4rem - env(safe-area-inset-bottom,0px));padding:.75rem 1.4rem calc(.75rem + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:10px;background:var(--surface);border-top:1px solid var(--border);box-shadow:0 -8px 20px rgba(0,0,0,.12);font-family:var(--sans);font-size:.82rem}
+.pl-nd-bar b{font-size:.95rem}
+.pl-nd-clear{background:none;border:0;color:var(--muted);font-weight:600;cursor:pointer;font-family:var(--sans);font-size:.78rem}
+.pl-nd-go{margin-left:auto}
+.pl-nd-back{font-family:var(--sans);font-size:.76rem;font-weight:600;color:var(--accent);background:none;border:0;padding:.2rem 0;cursor:pointer}
+.pl-nd-chips{display:flex;flex-wrap:wrap;gap:6px;margin:.2rem 0 .9rem}
+.pl-nd-chip{font-family:var(--sans);display:inline-flex;align-items:center;gap:4px;padding:3px 4px 3px 9px;border-radius:999px;font-size:.72rem;font-weight:600;background:color-mix(in srgb,var(--c) 16%,transparent);color:var(--ink);border:1px solid color-mix(in srgb,var(--c) 35%,transparent);max-width:100%}
+.pl-nd-chip button{border:0;background:none;color:var(--muted);cursor:pointer;font-size:.85rem;line-height:1;padding:0 4px}
+.pl-nd-seg{display:flex;gap:0;margin:0 0 .9rem;border:1px solid var(--border);border-radius:999px;padding:3px;font-family:var(--sans)}
+.pl-nd-seg button{flex:1;border:0;border-radius:999px;padding:7px 8px;font-size:.76rem;font-weight:600;background:transparent;color:var(--ink-2);cursor:pointer}
+.pl-nd-seg button[aria-pressed=true]{background:var(--ink);color:var(--surface)}
+.pl-nd-form{display:grid;grid-template-columns:1fr 1fr;gap:.6rem .7rem;margin:0 0 1rem;font-family:var(--sans)}
+.pl-nd-form label{display:flex;flex-direction:column;gap:4px;font-size:.7rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.pl-nd-form input,.pl-nd-form select{font-family:var(--sans);font-size:.85rem;padding:.5rem .55rem;border-radius:8px;border:1px solid var(--border);background:var(--surface-2,var(--surface));color:var(--ink);text-transform:none;letter-spacing:0}
+.pl-nd-prev{font-family:var(--sans);border:1px solid var(--border);border-radius:10px;padding:.55rem .7rem;margin:0 0 .7rem}
+.pl-nd-ph{font-size:.66rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:.35rem}
+.pl-nd-pr{display:grid;grid-template-columns:4px minmax(0,1fr);gap:9px;align-items:stretch;padding:.4rem 0;font-size:.8rem;border-top:1px solid var(--border)}
+.pl-nd-pr:first-of-type{border-top:0}
+.pl-nd-pr i{width:4px;border-radius:2px;background:var(--c)}
+.pl-nd-pr .w{display:block;color:var(--muted);font-size:.72rem;font-variant-numeric:tabular-nums}
+.pl-nd-pr .t{display:block;color:var(--ink);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl-nd-pr small{color:var(--muted)}
+.pl-nd-note{font-family:var(--sans);font-size:.74rem;color:var(--muted);line-height:1.45;margin:0 0 .9rem}
+.pl-nd-add{width:100%}
 .pl-nd-more{font-family:var(--sans);font-size:.74rem;font-weight:600;color:var(--accent);background:none;border:0;padding:.5rem 0;cursor:pointer}
 .pl-b.pl-done .pl-bt::before{content:"✓ ";color:var(--good)}
 .pl-week.pl-filtered .pl-b:not(.pl-on){opacity:.12}
@@ -16179,7 +16214,7 @@ function renderGrid(){
         c+='<button class="pl-b pl-school pl-ls-'+esc(l.status)+(filter[l.sub]?" pl-on":"")+(it.cols>1?" pl-narrow":"")+sz+'" data-plles="'+esc(l.key)+'" title="'+esc((SUB[l.sub]||"")+" · "+l.s+"–"+l.e+(l.topic?" · "+l.topic:"")+" · "+LSTAT[l.status])+'" style="'+pos+'top:'+top+'px;height:'+hh+'px;--c:'+col(l.sub)+'"><span class="pl-bt">'+esc(SUB[l.sub]||l.sub)+'</span><span class="pl-bm">'+esc(l.s)+'–'+esc(l.e)+(l.topic&&hh>=38?" · "+esc(l.topic):"")+'</span></button>';}
       else{var t=it.t;
         var kl=t.k==="proj"?"Hand-in":t.k==="hw"?"Homework":(SUB[t.sub]||"General").replace(/ (AA HL|HL|SL|Lit)$/,"");
-        c+='<button class="pl-b pl-'+esc(t.k)+(t.done?" pl-done":"")+(filter[t.sub]?" pl-on":"")+(it.cols>1?" pl-narrow":"")+sz+'" data-plid="'+esc(t.id)+'" title="'+esc(t.t+" · "+t.s+"–"+t.e+" · "+(SUB[t.sub]||"")+(t.k!=="study"?" · "+kl:""))+'" style="'+pos+'top:'+top+'px;height:'+hh+'px;--c:'+col(t.sub)+'"><span class="pl-tk" data-pltk="'+esc(t.id)+'" role="checkbox" aria-checked="'+(!!t.done)+'" aria-label="'+(t.done?'Untick':'Tick off')+' '+esc(t.t)+'" title="'+(t.done?'Done · tap to untick':'Tap when done'+(t.nsec?' (ticks it in Notion too)':''))+'"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m2.6 6.3 2.3 2.3 4.6-5"/></svg></span><span class="pl-bt">'+esc(t.t)+'</span><span class="pl-bm">'+esc(t.s)+(hh>=38?'–'+esc(t.e)+(it.cols>1?'':' · <i>'+esc(kl)+'</i>'+(t.nsec||t.nid?' · <i class="pl-nn">Notion</i>':'')):'')+'</span><span class="pl-rz" aria-hidden="true"></span></button>';}
+        c+='<button class="pl-b pl-'+esc(t.k)+(t.done?" pl-done":"")+(filter[t.sub]?" pl-on":"")+(it.cols>1?" pl-narrow":"")+sz+'" data-plid="'+esc(t.id)+'" title="'+esc(t.t+" · "+t.s+"–"+t.e+" · "+(SUB[t.sub]||"")+(t.k!=="study"?" · "+kl:""))+'" style="'+pos+'top:'+top+'px;height:'+hh+'px;--c:'+col(t.sub)+'"><span class="pl-tk" data-pltk="'+esc(t.id)+'" role="checkbox" aria-checked="'+(!!t.done)+'" aria-label="'+(t.done?'Untick':'Tick off')+' '+esc(t.t)+'" title="'+(t.done?'Done · tap to untick':'Tap when done'+(t.nsec||t.nsecs?' (ticks it in Notion too)':''))+'"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m2.6 6.3 2.3 2.3 4.6-5"/></svg></span><span class="pl-bt">'+esc(t.t)+'</span><span class="pl-bm">'+esc(t.s)+(hh>=38?'–'+esc(t.e)+(it.cols>1?'':' · <i>'+esc(kl)+'</i>'+(t.nsec||t.nsecs||t.nid?' · <i class="pl-nn">Notion</i>':'')):'')+'</span><span class="pl-rz" aria-hidden="true"></span></button>';}
     });
     if(d===today){var n=now(),m=n.getHours()*60+n.getMinutes();if(m>G0&&m<G1)c+='<div class="pl-now" style="top:'+((m-G0)*PM)+'px"></div>';}
     html+=c+'</div>';
@@ -16443,30 +16478,65 @@ document.addEventListener("pointerup",function(){if(!drag)return;var d=drag;drag
    progress first, then those waiting for revision, then what's next) and his
    to-dos. "Plan" opens the ordinary block editor filled in; the block it adds
    is linked to its Notion row, so ticking it here ticks it in Notion. */
-var pend=null,ndSub=null,ndQ="",ndAll={};
+var pend=null,ndSub=null,ndQ="",ndAll={},ndSel=[],ndView="list",ndCfg=null,ndItems={};
 var ND=document.createElement("aside");ND.className="pl-drawer pl-nd";ND.id="pl-nd";ND.setAttribute("aria-hidden","true");ND.setAttribute("aria-label","Plan from Notion");document.body.appendChild(ND);
 var ST_TONE={"In progress":"--st-i","Revision Pending":"--st-r","Revise needed":"--st-r","To Do":"--muted","Later":"--muted"};
-function ndOpen(){closeDrawer();ND.classList.add("pl-open");ND.setAttribute("aria-hidden","false");$("#pl-scrim").hidden=false;ndRender();setTimeout(function(){var q=$("#pl-nd-q");if(q)q.focus();},80);}
+var ND_TICK='<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m2.6 6.3 2.3 2.3 4.6-5"/></svg>';
+function ndOpen(){closeDrawer();ndView="list";ND.classList.add("pl-open");ND.setAttribute("aria-hidden","false");$("#pl-scrim").hidden=false;ndRender();setTimeout(function(){var q=$("#pl-nd-q");if(q)q.focus();},80);}
 function ndClose(){ND.classList.remove("pl-open");ND.setAttribute("aria-hidden","true");if(!$("#pl-drawer").classList.contains("pl-open"))$("#pl-scrim").hidden=true;}
+/* Busy stretches of a day in minutes: his blocks and classes, plus blocks this batch has placed. */
+function ndBusy(d,extra){var out=blocks().filter(function(b){return b.d===d;}).map(function(b){return [mins(b.s),mins(b.e)];})
+  .concat(effLessons().filter(function(l){return l.d===d&&l.status!=="cancelled";}).map(function(l){return [mins(l.s),mins(l.e)];}));
+  (extra||[]).forEach(function(x){if(x.d===d)out.push([x.a,x.b]);});return out;}
+/* The first free stretch of len minutes at or after m on day d; later days when the evening is full. */
+function ndFree(d,m,len,extra){for(var g=0;g<90;g++){
+    if(m+len>G1){d=addDays(d,1);m=16*60;continue;}
+    var hit=ndBusy(d,extra).filter(function(x){return x[0]<m+len&&x[1]>m;}).sort(function(a,b){return b[1]-a[1];})[0];
+    if(!hit)return {d:d,m:m};m=Math.ceil(hit[1]/5)*5;}
+  return {d:d,m:m};}
 function ndSlot(){var k=ymd(now()),d=k>=curMon&&k<addDays(curMon,7)?k:curMon,m=16*60;
   if(d===k){var n=now(),cur=Math.ceil((n.getHours()*60+n.getMinutes()+10)/15)*15;m=Math.max(m,cur);if(m>G1-50){d=addDays(d,1);m=16*60;}}
-  var taken=blocks().filter(function(b){return b.d===d;}).concat(effLessons().filter(function(l){return l.d===d;}));
-  for(var guard=0;guard<40;guard++){var clash=taken.filter(function(x){return mins(x.s)<m+50&&mins(x.e)>m;})[0];if(!clash)break;m=Math.ceil(mins(clash.e)/15)*15;if(m>G1-50){d=addDays(d,1);m=16*60;taken=blocks().filter(function(b){return b.d===d;}).concat(effLessons().filter(function(l){return l.d===d;}));}}
-  return {d:d,s:hm(m)};}
-function ndRender(){
-  var NC=window.CompassNotion,P=NC&&NC.picker?NC.picker():null,q=ndQ.trim().toLowerCase();
-  var h='<button class="pl-x" id="pl-nd-x" aria-label="Close">×</button><div class="pl-lbl" style="color:var(--accent)">From Notion</div><h3>Plan it into your week</h3>'
-    +'<p class="pl-nd-lede">Pick a section or a to-do and give it a time. Ticking the block off in your week ticks it in Notion too.</p>';
-  if(!P||(!P.subs.length&&!P.tasks.length)){ND.innerHTML=h+'<p class="pl-nd-empty">Nothing from Notion yet. Open Tools → Connections once and your subject databases appear here.</p>';return;}
+  var f=ndFree(d,m,50,[]);return {d:f.d,s:hm(f.m)};}
+function ndHas(key){return ndSel.some(function(x){return x.key===key;});}
+function ndToggle(key){if(ndHas(key))ndSel=ndSel.filter(function(x){return x.key!==key;});else if(ndItems[key])ndSel.push(ndItems[key]);}
+function ndNum(t){var m=String(t).match(/^\s*([A-Z]?\d+(?:\.\d+)+[a-z]?)\b/i);return m?m[1]:String(t);}
+function ndTitle(secs){if(secs.length===1)return secs[0].t;
+  var chs=secs.map(function(s){return s.chapter;}).filter(function(c,i,a){return a.indexOf(c)===i;}),nums=secs.map(function(s){return ndNum(s.t);}).join(", ");
+  return (chs.length===1?chs[0]+": ":secs.length+" sections: ")+nums;}
+/* Turn the selection into blocks: one each, back to back with breaks, or every section in one block
+   (to-dos always get their own). Each lands in the first free stretch from the chosen start. */
+function ndPlan(){var c=ndCfg,secs=ndSel.filter(function(x){return x.type==="sec";}),units=[];
+  if(c.mode==="one"&&secs.length>1){units.push({secs:secs,len:c.len});ndSel.filter(function(x){return x.type==="task";}).forEach(function(t){units.push({task:t,len:30});});}
+  else ndSel.forEach(function(x){units.push(x.type==="sec"?{secs:[x],len:c.len}:{task:x,len:c.len});});
+  var extra=[],d=c.d,m=mins(c.s),out=[];
+  units.forEach(function(u){var f=ndFree(d,m,u.len,extra),e=f.m+u.len;extra.push({d:f.d,a:f.m,b:e});out.push({u:u,d:f.d,s:hm(f.m),e:hm(e)});d=f.d;m=e+(+c.gap||0);});
+  return out;}
+function ndAdd(){var plan=ndPlan(),made=[];
+  plan.forEach(function(p){var u=p.u,b={id:"b"+Date.now().toString(36)+Math.random().toString(36).slice(2,7),d:p.d,s:p.s,e:p.e,done:false,edited:true,src:"Notion"};
+    if(u.secs){b.t=ndTitle(u.secs).slice(0,100);b.sub=u.secs[0].k;b.k="study";b.info=("From Notion: "+u.secs.map(function(s){return s.t;}).join("; ")).slice(0,600);
+      if(u.secs.length===1){b.nsec=u.secs[0].s;b.nch=u.secs[0].ch;b.nk=u.secs[0].k;}
+      else b.nsecs=u.secs.map(function(s){return {s:s.s,ch:s.ch,k:s.k};});}
+    else{b.t=String(u.task.t).slice(0,100);b.sub="gen";b.k="hw";b.info="";if(window.CompassNotion&&window.CompassNotion.adoptTask)window.CompassNotion.adoptTask(u.task.ref,b);}
+    blocks().push(b);made.push(b);});
+  if(!made.length)return;
+  ndSel=[];ndView="list";ndClose();curMon=mondayOf(made[0].d);
+  commit(made.length===1?"Planned “"+made[0].t+"”":"Planned "+made.length+" blocks from Notion");}
+function ndFmtDay(d){return new Date(d+"T12:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});}
+function ndListHTML(P,q){
   var tabs=P.subs.map(function(s){return {k:s.k,n:s.short,c:s.left};}).concat([{k:"tasks",n:"To-dos",c:P.tasks.length}]);
   if(!ndSub||!tabs.some(function(x){return x.k===ndSub;}))ndSub=tabs[0].k;
-  h+='<div class="pl-nd-tabs" role="group" aria-label="Choose a list">'+tabs.map(function(x){return '<button data-ndt="'+x.k+'" aria-pressed="'+(x.k===ndSub)+'">'+esc(x.n)+'<span>'+x.c+'</span></button>';}).join("")+'</div>'
+  var h='<div class="pl-nd-tabs" role="group" aria-label="Choose a list">'+tabs.map(function(x){var n=ndSel.filter(function(s){return x.k==="tasks"?s.type==="task":s.k===x.k&&s.type==="sec";}).length;
+      return '<button data-ndt="'+x.k+'" aria-pressed="'+(x.k===ndSub)+'">'+esc(x.n)+'<span>'+(n?n+" of "+x.c:x.c)+'</span></button>';}).join("")+'</div>'
     +'<input class="pl-nd-q" id="pl-nd-q" type="search" placeholder="Search sections and to-dos" value="'+esc(ndQ)+'" autocomplete="off">';
   function at(b){return '<button class="pl-nd-at" data-ndb="'+esc(b.id)+'" title="Open the block">'+esc(new Date(b.d+"T12:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric"}))+' · '+esc(b.s)+'</button>';}
+  function row(key,item,title,sub,right,done,disabled){ndItems[key]=item;var on=ndHas(key);
+    return '<div class="pl-nd-row pick'+(on?" sel":"")+(done?" dn":"")+'"><input type="checkbox" class="pl-nd-pick" data-ndpick="'+esc(key)+'"'+(on?" checked":"")+(disabled?" disabled":"")+' aria-label="Select '+esc(title)+'">'
+      +'<span class="pl-nd-tt" data-ndrow="'+esc(key)+'">'+esc(title)+sub+'</span><span class="pl-nd-ra">'+right+'</span></div>';}
   var body="";
   if(ndSub==="tasks"){
     var ts=P.tasks.filter(function(x){return !q||x.t.toLowerCase().indexOf(q)>=0;});
-    body=ts.length?ts.map(function(x){return '<div class="pl-nd-row"><span></span><span>'+esc(x.t)+'<small>'+esc(x.where)+(x.nid?" · in Notion":"")+'</small></span><button class="pl-nd-plan" data-ndtask="'+esc(x.ref)+'">Plan</button></div>';}).join("")
+    body=ts.length?ts.map(function(x){return row("t|"+x.ref,{key:"t|"+x.ref,type:"task",ref:x.ref,t:x.t,nid:x.nid},x.t,'<small>'+esc(x.where)+(x.nid?" · in Notion":"")+'</small>',
+        '<button class="pl-nd-plan" data-ndtask="'+esc(x.ref)+'">Plan</button>',false,false);}).join("")
       :'<p class="pl-nd-empty">'+(q?"No to-do matches.":"No open to-dos. Add one in Notion’s Compass Tasks or on Today.")+'</p>';
   }else{
     var S0=P.subs.filter(function(s){return s.k===ndSub;})[0],shown=0;
@@ -16476,37 +16546,87 @@ function ndRender(){
       if(!secs.length)return;
       if(!q&&ci>5&&!ndAll[ndSub])return;
       shown++;
-      body+='<div class="pl-nd-ch"><b>'+esc(c.label)+'</b><span class="pl-nd-st" style="--c:var('+(ST_TONE[c.st]||"--muted")+')">'+esc(c.st||"No status")+'</span></div>'
-        +secs.map(function(s){return '<div class="pl-nd-row'+(s.d?" dn":"")+'"><input type="checkbox" data-ndtick="'+S0.k+'|'+c.id+'|'+s.id+'"'+(s.d?" checked":"")+' aria-label="Done in Notion"><span>'+esc(s.t)+(s.cf==="Weak"?'<em>weak</em>':'')+'</span>'
-          +(s.b?at(s.b):'<button class="pl-nd-plan" data-ndsec="'+S0.k+'|'+c.id+'|'+s.id+'">Plan</button>')+'</div>';}).join("");
+      var free=secs.filter(function(s){return !s.d&&!s.b;}),allOn=free.length&&free.every(function(s){return ndHas("s|"+S0.k+"|"+c.id+"|"+s.id);});
+      body+='<div class="pl-nd-ch"><b>'+esc(c.label)+'</b><span class="pl-nd-st" style="--c:var('+(ST_TONE[c.st]||"--muted")+')">'+esc(c.st||"No status")+'</span>'
+        +(free.length>1?'<button class="pl-nd-all" data-ndall="'+esc(c.id)+'">'+(allOn?"Clear":"Select all")+'</button>':'')+'</div>'
+        +secs.map(function(s){var key="s|"+S0.k+"|"+c.id+"|"+s.id;
+          return row(key,{key:key,type:"sec",k:S0.k,ch:c.id,s:s.id,t:s.t,chapter:c.label,cf:s.cf,free:!s.d&&!s.b},s.t,(s.cf==="Weak"?'<em>weak</em>':''),
+            '<button class="pl-nd-dn'+(s.d?" on":"")+'" data-ndtick="'+S0.k+'|'+c.id+'|'+s.id+'|'+(s.d?0:1)+'" title="'+(s.d?"Done in Notion · tap to untick":"Mark done in Notion")+'" aria-label="'+(s.d?"Untick":"Tick")+' in Notion">'+ND_TICK+'</button>'
+            +(s.b?at(s.b):'<button class="pl-nd-plan" data-ndsec="'+S0.k+'|'+c.id+'|'+s.id+'">Plan</button>'),s.d,false);}).join("");
     });
     if(S0&&!q&&!ndAll[ndSub]&&S0.ch.length>6)body+='<button class="pl-nd-more" data-ndmore="1">Show all '+S0.ch.length+' chapters</button>';
     if(!shown)body='<p class="pl-nd-empty">'+(q?"No section matches.":"Everything here is ticked in Notion.")+'</p>';
   }
-  var y=ND.scrollTop;ND.innerHTML=h+body;ND.scrollTop=y;
+  var bar=ndSel.length?'<div class="pl-nd-bar"><span><b>'+ndSel.length+'</b> selected</span><button class="pl-nd-clear" data-ndclear="1">Clear</button><button class="pl-btn pl-primary pl-pill pl-nd-go" data-ndgo="1">Plan '+ndSel.length+' →</button></div>':'';
+  return h+'<div class="pl-nd-list">'+body+'</div>'+bar;
 }
+function ndPlanHTML(){
+  var c=ndCfg,secs=ndSel.filter(function(x){return x.type==="sec";}),plan=ndPlan(),one=c.mode==="one"&&secs.length>1;
+  var lens=[25,30,45,50,60,75,90,105,120,150,180],gaps=[0,5,10,15,20,30];
+  if(lens.indexOf(+c.len)<0)lens.push(+c.len);lens.sort(function(a,b){return a-b;});
+  var h='<button class="pl-nd-back" data-ndback="1">← Back to the list</button><h3>Plan '+ndSel.length+' item'+(ndSel.length===1?"":"s")+'</h3>'
+    +'<div class="pl-nd-chips">'+ndSel.map(function(x){return '<span class="pl-nd-chip" style="--c:'+(x.type==="sec"?col(x.k):"var(--muted)")+'">'+esc(x.type==="sec"?ndNum(x.t):x.t)+'<button data-ndrm="'+esc(x.key)+'" aria-label="Remove '+esc(x.t)+'">×</button></span>';}).join("")+'</div>'
+    +(secs.length>1?'<div class="pl-nd-seg" role="group" aria-label="How to plan them"><button data-ndmode="each" aria-pressed="'+!one+'">One block each</button><button data-ndmode="one" aria-pressed="'+one+'">All in one block</button></div>':'')
+    +'<div class="pl-nd-form"><label>Day<input type="date" id="pl-nd-d" value="'+esc(c.d)+'"></label><label>Start<input type="time" id="pl-nd-s" step="300" value="'+esc(c.s)+'"></label>'
+    +'<label>'+(one?"Block length":"Each block")+'<select id="pl-nd-len">'+lens.map(function(v){return '<option value="'+v+'"'+(+c.len===v?" selected":"")+'>'+fmtH(v)+'</option>';}).join("")+'</select></label>'
+    +(one?'':'<label>Break<select id="pl-nd-gap">'+gaps.map(function(v){return '<option value="'+v+'"'+(+c.gap===v?" selected":"")+'>'+(v?v+" min":"None")+'</option>';}).join("")+'</select></label>')+'</div>'
+    +'<div class="pl-nd-prev"><div class="pl-nd-ph">Lands in your week like this</div>'+plan.map(function(p){var t=p.u.secs?ndTitle(p.u.secs):p.u.task.t,k=p.u.secs?p.u.secs[0].k:"gen";
+        return '<div class="pl-nd-pr" style="--c:'+col(k)+'"><i></i><div><span class="w">'+esc(ndFmtDay(p.d))+' · '+esc(p.s)+'–'+esc(p.e)+(p.u.secs&&p.u.secs.length>1?' · '+p.u.secs.length+' sections':'')+'</span><span class="t">'+esc(t)+'</span></div></div>';}).join("")+'</div>'
+    +'<p class="pl-nd-note">Classes and blocks already in your week are skipped. Ticking a block in your week ticks '+(one?"all its sections":"its section")+' in Notion.</p>'
+    +'<button class="pl-btn pl-primary pl-nd-add" data-ndadd="1">Add '+plan.length+' block'+(plan.length===1?"":"s")+' to your week</button>';
+  return h;
+}
+function ndRender(){
+  var NC=window.CompassNotion,P=NC&&NC.picker?NC.picker():null,q=ndQ.trim().toLowerCase();
+  var h='<button class="pl-x" id="pl-nd-x" aria-label="Close">×</button><div class="pl-lbl" style="color:var(--accent)">From Notion</div>';
+  if(ndView==="plan"&&ndSel.length&&ndCfg){var y0=ND.scrollTop;ND.innerHTML=h+ndPlanHTML();ND.scrollTop=y0;return;}
+  ndView="list";
+  h+='<h3>Plan it into your week</h3><p class="pl-nd-lede">Tick the sections and to-dos you want, then plan them in one go. Or press Plan on one to place it yourself. Ticking a block off in your week ticks it in Notion too.</p>';
+  if(!P||(!P.subs.length&&!P.tasks.length)){ND.innerHTML=h+'<p class="pl-nd-empty">Nothing from Notion yet. Open Tools → Connections once and your subject databases appear here.</p>';return;}
+  ndItems={};var y=ND.scrollTop;ND.innerHTML=h+ndListHTML(P,q);ND.scrollTop=y;
+}
+function ndStartPlan(){var sl=ndSlot(),secs=ndSel.filter(function(x){return x.type==="sec";});
+  var sameCh=secs.length>1&&secs.every(function(s){return s.ch===secs[0].ch;});
+  ndCfg={mode:sameCh&&secs.length<=4?"one":"each",d:sl.d,s:sl.s,len:sameCh&&secs.length<=4?Math.min(120,Math.max(45,secs.length*30)):45,gap:10};
+  ndView="plan";ND.scrollTop=0;ndRender();}
 function ndClick(t){
   if(t.id==="pl-nd-x"){ndClose();return;}
   var x=t.closest("[data-ndt]");if(x){ndSub=x.dataset.ndt;ndRender();return;}
   if(t.closest("[data-ndmore]")){ndAll[ndSub]=1;ndRender();return;}
+  var pk=t.closest("[data-ndrow]");if(pk&&!t.closest("button")){var cb=pk.parentNode.querySelector("[data-ndpick]");if(cb&&!cb.disabled){ndToggle(pk.dataset.ndrow);ndRender();}return;}
+  var al=t.closest("[data-ndall]");if(al){var cid=al.dataset.ndall,free=Object.keys(ndItems).filter(function(k){var it=ndItems[k];return it.type==="sec"&&it.ch===cid&&it.free;});
+    var allOn=free.length&&free.every(ndHas);free.forEach(function(k){if(allOn===ndHas(k))ndToggle(k);});ndRender();return;}
+  if(t.closest("[data-ndclear]")){ndSel=[];ndRender();return;}
+  if(t.closest("[data-ndgo]")){if(ndSel.length)ndStartPlan();return;}
+  if(t.closest("[data-ndback]")){ndView="list";ndRender();return;}
+  var rm=t.closest("[data-ndrm]");if(rm){ndSel=ndSel.filter(function(s){return s.key!==rm.dataset.ndrm;});if(!ndSel.length)ndView="list";ndRender();return;}
+  var md=t.closest("[data-ndmode]");if(md&&ndCfg){var was=ndCfg.mode;ndCfg.mode=md.dataset.ndmode;if(was!==ndCfg.mode)ndCfg.len=ndCfg.mode==="one"?Math.min(180,Math.max(45,ndSel.filter(function(s){return s.type==="sec";}).length*30)):45;ndRender();return;}
+  if(t.closest("[data-ndadd]")){ndAdd();return;}
+  var tk=t.closest("[data-ndtick]");if(tk){var a=tk.dataset.ndtick.split("|");if(window.CompassNotion&&window.CompassNotion.tick)window.CompassNotion.tick(a[0],a[1],a[2],a[3]==="1");setTimeout(ndRender,60);return;}
   var b=t.closest("[data-ndb]");if(b){ndClose();var bl=byId(b.dataset.ndb);if(bl){curMon=mondayOf(bl.d);renderAll();openEdit(bl.id);}return;}
-  var sp=t.closest("[data-ndsec]");if(sp){var a=sp.dataset.ndsec.split("|"),NC=window.CompassNotion,it=NC&&NC.section?NC.section(a[0],a[1],a[2]):null;if(!it)return;
+  var sp=t.closest("[data-ndsec]");if(sp){var a2=sp.dataset.ndsec.split("|"),NC=window.CompassNotion,it=NC&&NC.section?NC.section(a2[0],a2[1],a2[2]):null;if(!it)return;
     var sl=ndSlot();ndClose();openNew(sl.d,sl.s);
-    $("#pl-f-title").value=it.t;$("#pl-f-sub").value=a[0];$("#pl-f-kind").value="study";$("#pl-f-info").value="From Notion: "+it.chapter+(it.cf==="Weak"?" (marked weak)":"");$("#pl-f-src").value="Notion";
-    $("#pl-dr-sub").textContent=SUB[a[0]]||"From Notion";$("#pl-dr-sub").style.color=col(a[0]);$("#pl-dr-title").textContent="Plan a Notion section";
+    $("#pl-f-title").value=it.t;$("#pl-f-sub").value=a2[0];$("#pl-f-kind").value="study";$("#pl-f-info").value="From Notion: "+it.chapter+(it.cf==="Weak"?" (marked weak)":"");$("#pl-f-src").value="Notion";
+    $("#pl-dr-sub").textContent=SUB[a2[0]]||"From Notion";$("#pl-dr-sub").style.color=col(a2[0]);$("#pl-dr-title").textContent="Plan a Notion section";
     $("#pl-dr-meta").innerHTML='<span>'+fmtDay(sl.d)+'</span><span class="pl-kind study">Notion · '+esc(it.chapter)+'</span>';
-    pend={sec:a[2],ch:a[1],k:a[0]};return;}
-  var tp=t.closest("[data-ndtask]");if(tp){var NC2=window.CompassNotion,tk=NC2&&NC2.todo?NC2.todo(tp.dataset.ndtask):null;if(!tk)return;
+    pend={sec:a2[2],ch:a2[1],k:a2[0]};return;}
+  var tp=t.closest("[data-ndtask]");if(tp){var NC2=window.CompassNotion,tk2=NC2&&NC2.todo?NC2.todo(tp.dataset.ndtask):null;if(!tk2)return;
     var sl2=ndSlot();ndClose();openNew(sl2.d,sl2.s);
-    $("#pl-f-title").value=tk.t;$("#pl-f-sub").value=tk.sub||"gen";$("#pl-f-kind").value="hw";
-    $("#pl-dr-title").textContent="Plan a to-do";$("#pl-dr-meta").innerHTML='<span>'+fmtDay(sl2.d)+'</span><span class="pl-kind hw">'+(tk.nid?"Notion to-do":"To-do")+'</span>';
+    $("#pl-f-title").value=tk2.t;$("#pl-f-sub").value=tk2.sub||"gen";$("#pl-f-kind").value="hw";
+    $("#pl-dr-title").textContent="Plan a to-do";$("#pl-dr-meta").innerHTML='<span>'+fmtDay(sl2.d)+'</span><span class="pl-kind hw">'+(tk2.nid?"Notion to-do":"To-do")+'</span>';
     pend={task:tp.dataset.ndtask};return;}
 }
-ND.addEventListener("change",function(e){var x=e.target.closest("[data-ndtick]");if(!x)return;var a=x.dataset.ndtick.split("|");
-  if(window.CompassNotion&&window.CompassNotion.tick)window.CompassNotion.tick(a[0],a[1],a[2],x.checked);setTimeout(ndRender,60);});
+ND.addEventListener("change",function(e){
+  var p=e.target.closest("[data-ndpick]");if(p){ndToggle(p.dataset.ndpick);ndRender();return;}
+  if(!ndCfg)return;
+  if(e.target.id==="pl-nd-d"&&/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)){ndCfg.d=e.target.value;ndRender();}
+  else if(e.target.id==="pl-nd-s"&&/^\d{2}:\d{2}$/.test(e.target.value)){ndCfg.s=e.target.value;ndRender();}
+  else if(e.target.id==="pl-nd-len"){ndCfg.len=+e.target.value;ndRender();}
+  else if(e.target.id==="pl-nd-gap"){ndCfg.gap=+e.target.value;ndRender();}
+});
 ND.addEventListener("input",function(e){if(e.target.id!=="pl-nd-q")return;ndQ=e.target.value;var pos=e.target.selectionStart;ndRender();var q=$("#pl-nd-q");if(q){q.focus();try{q.setSelectionRange(pos,pos);}catch(er){}}});
 ND.addEventListener("keydown",function(e){if(e.key==="Escape")ndClose();});
-document.addEventListener("compass:notion-changed",function(){if(ND.classList.contains("pl-open"))ndRender();renderGrid();});
+document.addEventListener("compass:notion-changed",function(){if(ND.classList.contains("pl-open")&&ndView==="list")ndRender();renderGrid();});
 
 /* ── events ── */
 document.addEventListener("click",function(e){
@@ -17139,7 +17259,7 @@ function sync(force){
 function localChanges(){
   if(tkLocalChanges()) return true;
   var S0=B.get(), sn=(S0.notion&&S0.notion.sec)||{};
-  if(((S0.plan&&S0.plan.blocks)||[]).some(function(b){ return b&&b.nsec&&(b.id in sn)&&sn[b.id]!==!!b.done; })) return true;
+  if(((S0.plan&&S0.plan.blocks)||[]).some(function(b){ return blockLinks(b).length&&(b.id in sn)&&sn[b.id]!==!!b.done; })) return true;
   var S=B.get(), n=S.notion; if(!n||!n.dl) return false;
   var snap=n.dl.snap||{};
   for(var i=0;i<(S.ms||[]).length;i++){ var m=S.ms[i];
@@ -17313,16 +17433,19 @@ function tkCounts(){
    A block made with "From Notion" carries nsec (section), nch (chapter) and nk
    (subject). Its done state and the section's Done tick follow each other,
    against the last agreed value in S.notion.sec, like everything else here. */
+/* A block's Notion sections: one (nsec/nch/nk) or several (nsecs), planned together. */
+function blockLinks(b){ return b&&Array.isArray(b.nsecs)&&b.nsecs.length ? b.nsecs : (b&&b.nsec ? [{s:b.nsec,ch:b.nch,k:b.nk}] : []); }
 function secSync(out){
   var S=B.get(), n=N(), snap=n.sec=n.sec||{}, ch=false, seen={};
   ((S.plan&&S.plan.blocks)||[]).forEach(function(b){
-    if(!b||!b.nsec) return; seen[b.id]=1;
-    var c=chapterBy(b.nk,b.nch), s=c&&c.s.filter(function(x){ return x.id===b.nsec; })[0];
-    if(!s) return;
-    var base=snap[b.id];
-    if(base===undefined){ snap[b.id]=s.d; ch=true; if(b.done&&!s.d) out.push({kind:"sec",id:s.id,k:b.nk,ch:b.nch,bid:b.id,val:true,label:s.t}); return; }
-    if(s.d!==base){ if(!!b.done!==s.d){ b.done=s.d; ch=true; } snap[b.id]=s.d; ch=true; }
-    else if(!!b.done!==base) out.push({kind:"sec",id:s.id,k:b.nk,ch:b.nch,bid:b.id,val:!!b.done,label:s.t});
+    var L=blockLinks(b); if(!L.length) return; seen[b.id]=1;
+    var secs=L.map(function(l){ var c=chapterBy(l.k,l.ch), s=c&&c.s.filter(function(x){ return x.id===l.s; })[0]; return s?{l:l,s:s}:null; }).filter(Boolean);
+    if(!secs.length) return;
+    var nd=secs.every(function(x){ return x.s.d; }), base=snap[b.id];
+    var send=function(val){ secs.forEach(function(x){ if(x.s.d!==val) out.push({kind:"sec",id:x.s.id,k:x.l.k,ch:x.l.ch,bid:b.id,val:val,label:x.s.t}); }); };
+    if(base===undefined){ snap[b.id]=nd; ch=true; if(b.done&&!nd) send(true); return; }
+    if(nd!==base){ if(!!b.done!==nd){ b.done=nd; ch=true; } snap[b.id]=nd; ch=true; }
+    else if(!!b.done!==base) send(!!b.done);
   });
   Object.keys(snap).forEach(function(id){ if(!seen[id]){ delete snap[id]; ch=true; } });
   return ch;
@@ -17339,7 +17462,7 @@ function quickSec(){
 document.addEventListener("compass:plan-changed",quickSec);
 function picker(){
   var S=B.get(), n=S.notion||{}, sched={}, out={subs:[],tasks:[]};
-  ((S.plan&&S.plan.blocks)||[]).forEach(function(b){ if(b&&b.nsec) sched[b.nsec]={id:b.id,d:b.d,s:b.s}; });
+  ((S.plan&&S.plan.blocks)||[]).forEach(function(b){ blockLinks(b).forEach(function(l){ sched[l.s]={id:b.id,d:b.d,s:b.s}; }); });
   var RANK=function(st){ st=String(st||""); return /progress/i.test(st)?0:/revis/i.test(st)?1:/to ?do/i.test(st)?2:/later/i.test(st)?4:3; };
   DBS.forEach(function(d){
     var v=n.syl&&n.syl[d.k]; if(!v||!v.ch) return;
@@ -17373,7 +17496,10 @@ function adoptTask(ref,block){
 function tick(k,chId,secId,val){
   setSection(k,chId,secId,val);
   var S=B.get(), n=N(); n.sec=n.sec||{};
-  ((S.plan&&S.plan.blocks)||[]).forEach(function(b){ if(b&&b.nsec===secId){ b.done=!!val; n.sec[b.id]=!!val; } });
+  ((S.plan&&S.plan.blocks)||[]).forEach(function(b){
+    var L=blockLinks(b); if(!L.some(function(l){ return l.s===secId; })) return;
+    var all=L.every(function(l){ if(l.s===secId) return !!val; var c=chapterBy(l.k,l.ch), s=c&&c.s.filter(function(x){ return x.id===l.s; })[0]; return !!(s&&s.d); });
+    b.done=all; n.sec[b.id]=all; });
   B.touch(); refreshOthers();
 }
 
