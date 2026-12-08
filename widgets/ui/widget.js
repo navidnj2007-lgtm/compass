@@ -160,35 +160,33 @@ function renderWeek(S, at) {
   var range = r1.getDate() + (r1.getMonth() !== r2.getMonth() ? " " + r1.toLocaleDateString("en-GB", { month: "short" }) : "") + "–" + r2.getDate() + " " + r2.toLocaleDateString("en-GB", { month: "short" });
   var h = '<div class="hd"><div class="hd-l"><div class="ttl">This week</div><div class="sub">Week ' + W.week + ' · ' + range + ' · ' + nClasses + ' classes · ' + nDone + '/' + nBlocks + ' blocks</div></div>'
     + go('<span class="hd-stat"><b>' + CW.fmtHM(st.total) + '</b> studied</span>' + pill(st.delta)) + '</div>';
-  var ax = '<div class="wk-ax">';
-  for (var t = lo; t <= hi; t += 120) ax += '<span style="top:' + pct(t) + '%">' + pad(t / 60 % 24) + '</span>';
-  ax += '</div>';
-  var heads = '<span></span>', cols = ax, foot = '<span></span>', maxS = Math.max(st.goal, 1);
+  var heads = '', cols = '', foot = '', maxS = Math.max(st.goal, 1);
   W.days.forEach(function (d) {
     var dt = CW.dateOf(d.k);
     heads += '<div class="wk-h' + (d.today ? " on" : "") + (d.past ? " past" : "") + '"><span>' + dt.toLocaleDateString("en-GB", { weekday: "short" }) + '</span><b>' + dt.getDate() + '</b></div>';
-    /* overlapping items share the column in lanes */
-    var its = d.items.map(function (x) { return { x: x, s: M(x.s), e: M(x.e) }; }), lanes = [], cluster = [], cEnd = -1;
-    function flush() { var n = lanes.length || 1; cluster.forEach(function (o) { o.n = n; }); cluster = []; lanes = []; }
+    /* Overlapping items share a row in lanes; each such cluster is laid out as one unit (layoutWeek). */
+    var its = d.items.map(function (x) { return { x: x, s: M(x.s), e: Math.max(M(x.e), M(x.s) + 5) }; }), lanes = [], cluster = [], cEnd = -1, g = 0;
+    function flush() { var n = lanes.length || 1; cluster.forEach(function (o) { o.n = n; }); cluster = []; lanes = []; g++; }
     its.forEach(function (o) {
       if (cluster.length && o.s >= cEnd) flush();
       var l = 0; while (l < lanes.length && lanes[l] > o.s) l++;
-      lanes[l] = o.e; o.l = l; cluster.push(o); cEnd = Math.max(cEnd, o.e);
+      lanes[l] = o.e; o.l = l; o.g = g; cluster.push(o); cEnd = Math.max(cEnd, o.e);
     });
     flush();
-    var c = '<div class="wk-col' + (d.today ? " on" : "") + (d.past ? " past" : "") + '">';
-    for (var g = lo + 120; g < hi; g += 120) c += '<i class="wk-g" style="top:' + pct(g) + '%"></i>';
+    var c = '<div class="wk-col' + (d.today ? " on" : "") + (d.past ? " past" : "") + '" data-lo="' + lo + '" data-hi="' + hi + '">';
     its.forEach(function (o) {
       var x = o.x, top = pct(o.s), ht = Math.max(pct(o.e) - top, 2.2);
       var label = x.type === "lesson" ? x.short : x.title;
       c += '<div class="wk-it ' + (x.type === "lesson" ? "les" : "blk") + (x.done ? " done" : "") + (x.cancelled ? " cx" : "") + (d.today && o.e <= m ? " gone" : "")
-        + '" style="--c:' + CW.color(x.sub) + ';top:' + top + '%;height:' + ht + '%;left:calc(' + (o.l * 100 / o.n) + '% + 1px);width:calc(' + (100 / o.n) + '% - 2px)" title="' + esc(x.s + "–" + x.e + " · " + x.title + (x.topic ? " · " + x.topic : "")) + '">'
-        + '<span>' + esc(label) + '</span></div>';
+        + '" data-s="' + o.s + '" data-e="' + o.e + '" data-l="' + o.l + '" data-n="' + o.n + '" data-g="' + o.g + '"'
+        + ' style="--c:' + CW.color(x.sub) + ';top:' + top + '%;height:' + ht + '%" title="' + esc(x.s + "–" + x.e + " · " + x.title + (x.topic ? " · " + x.topic : "")) + '">'
+        + '<span>' + esc(label) + '</span><span class="tm">' + esc(x.s + "–" + x.e) + '</span></div>';
     });
     d.due.forEach(function (x) {
-      c += '<i class="wk-due" style="top:' + pct(M(CW.pad(x.at.getHours()) + ":" + CW.pad(x.at.getMinutes()))) + '%" title="' + esc("Due " + CW.pad(x.at.getHours()) + ":" + CW.pad(x.at.getMinutes()) + " · " + x.full) + '"></i>';
+      var tt = M(CW.pad(x.at.getHours()) + ":" + CW.pad(x.at.getMinutes()));
+      c += '<i class="wk-due" data-t="' + tt + '" style="top:' + pct(tt) + '%" title="' + esc("Due " + CW.pad(x.at.getHours()) + ":" + CW.pad(x.at.getMinutes()) + " · " + x.full) + '"></i>';
     });
-    if (d.today && m >= lo && m <= hi) c += '<i class="wk-now" style="top:' + pct(m) + '%"></i>';
+    if (d.today && m >= lo && m <= hi) c += '<i class="wk-now" data-t="' + m + '" style="top:' + pct(m) + '%"></i>';
     cols += c + '</div>';
     var f = clamp(d.studied / maxS, 0, 1);
     foot += '<div class="wk-f' + (d.today ? " on" : "") + '"><i style="--p:' + f + '"></i><span>' + (d.studied ? CW.fmtHM(d.studied) : d.past || d.today ? "–" : "") + '</span></div>';
@@ -400,6 +398,55 @@ function trimAll() {
   });
 }
 
+/* This week: place each day's items by time, but never shorter than one line of
+   text and never touching. Items keep their order and stay near their time;
+   when a busy day is full they slide together, and only an overfull day
+   shrinks. The now-line and due marks are mapped through the same layout. */
+function layoutWeek() {
+  var GAP = 3, MINH = 17;
+  [].slice.call(card.querySelectorAll(".wk-col")).forEach(function (col) {
+    var H = col.clientHeight, lo = +col.dataset.lo, hi = +col.dataset.hi; if (!H || hi <= lo) return;
+    var k = H / (hi - lo), groups = [];
+    [].slice.call(col.querySelectorAll(".wk-it")).forEach(function (el) {
+      var o = { el: el, s: +el.dataset.s, e: +el.dataset.e, l: +el.dataset.l, n: +el.dataset.n || 1, g: el.dataset.g };
+      var G = groups[groups.length - 1];
+      if (!G || G.id !== o.g) groups.push(G = { id: o.g, items: [], s: o.s, e: o.e });
+      G.items.push(o); G.s = Math.min(G.s, o.s); G.e = Math.max(G.e, o.e);
+    });
+    groups.forEach(function (G) { G.top = (G.s - lo) * k; G.h = Math.max(MINH, (G.e - G.s) * k); });
+    var y = -Infinity;
+    groups.forEach(function (G) { if (G.top < y + GAP) G.top = y + GAP; y = G.top + G.h; });
+    var lim = H;
+    for (var i = groups.length - 1; i >= 0; i--) { var G = groups[i]; if (G.top + G.h > lim) G.top = lim - G.h; lim = G.top - GAP; }
+    if (groups.length && groups[0].top < 0) {
+      var need = groups.reduce(function (a, G) { return a + G.h; }, 0) + GAP * (groups.length - 1), f = (H - GAP * (groups.length - 1)) / (need - GAP * (groups.length - 1)), yy = 0;
+      groups.forEach(function (G) { G.h = Math.max(5, G.h * f); G.top = yy; yy += G.h + GAP; });
+    }
+    groups.forEach(function (G) {
+      var span = Math.max(1, G.e - G.s);
+      G.items.forEach(function (o) {
+        var t = G.items.length === 1 ? G.top : G.top + (o.s - G.s) / span * G.h, b = G.items.length === 1 ? G.top + G.h : G.top + (o.e - G.s) / span * G.h;
+        var hh = Math.max(4, b - t - (G.items.length > 1 && b < G.top + G.h - 0.5 ? 1 : 0));
+        o.el.style.top = t.toFixed(1) + "px"; o.el.style.height = hh.toFixed(1) + "px";
+        if (o.n > 1) { o.el.style.left = "calc(" + (o.l * 100 / o.n) + "% + 3px)"; o.el.style.right = "auto"; o.el.style.width = "calc(" + (100 / o.n) + "% - 5px)"; }
+        o.el.classList.toggle("two", hh >= 28 && o.n === 1);
+        o.el.classList.toggle("tiny", hh < 12);
+      });
+    });
+    var knots = [[lo, 0]];
+    groups.forEach(function (G) { knots.push([G.s, G.top], [G.e, G.top + G.h]); });
+    knots.push([hi, H]);
+    function yOf(t) {
+      for (var j = 1; j < knots.length; j++) {
+        var a = knots[j - 1], b = knots[j];
+        if (t <= b[0]) return b[0] === a[0] ? b[1] : a[1] + (t - a[0]) / (b[0] - a[0]) * (b[1] - a[1]);
+      }
+      return H;
+    }
+    [].slice.call(col.querySelectorAll("[data-t]")).forEach(function (el) { el.style.top = clamp(yOf(+el.dataset.t), 0, H).toFixed(1) + "px"; });
+  });
+}
+
 function render() {
   var S = state(), at = now();
   card.className = "card k-" + KIND + (THEME[KIND] ? " " + THEME[KIND] : "");
@@ -408,7 +455,7 @@ function render() {
     card.innerHTML = head("Compass", "") + '<div class="notice">' + (snap && snap.error
       ? "<b>Can't load Compass yet.</b> " + esc(snap.error) : "<b>Loading your Compass…</b>") + '</div>';
   } else {
-    try { card.innerHTML = (RENDER[KIND] || renderNow)(S, at); trimAll(); }
+    try { card.innerHTML = (RENDER[KIND] || renderNow)(S, at); trimAll(); if (KIND === "week") layoutWeek(); }
     catch (e) { card.innerHTML = head("Compass", "") + '<div class="notice">Something in the data didn’t fit this widget.</div>'; console.error(e); }
   }
   document.body.classList.toggle("locked", !!(snap && snap.locked));

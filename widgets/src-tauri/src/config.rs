@@ -38,6 +38,8 @@ pub struct Config {
     /// Which layout the saved positions belong to. Version 2 put every widget
     /// on a grid with new sizes, so positions saved before it are dropped once.
     pub layout: u32,
+    /// Answer the Compass assistant with Claude Code on this PC (see claude.rs).
+    pub claude: bool,
 }
 
 impl Default for Config {
@@ -51,6 +53,7 @@ impl Default for Config {
             interval_secs: 120,
             welcomed: false,
             layout: 0,
+            claude: true,
         }
     }
 }

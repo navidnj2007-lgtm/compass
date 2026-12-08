@@ -8,6 +8,7 @@
 //! `sync.get` action only. The widgets never write, so they can't clash with or
 //! overwrite anything; Compass stays the only thing that changes your data.
 
+mod claude;
 mod config;
 mod desk;
 mod secret;
@@ -117,6 +118,8 @@ struct Tray {
     lock: CheckMenuItem<Wry>,
     autostart: CheckMenuItem<Wry>,
     status: MenuItem<Wry>,
+    claude: CheckMenuItem<Wry>,
+    claude_status: MenuItem<Wry>,
 }
 
 fn shared(app: &AppHandle) -> Arc<Shared> {
@@ -626,6 +629,10 @@ fn build_tray(app: &AppHandle) -> tauri::Result<()> {
         desk::autostart_enabled(),
         None::<&str>,
     )?;
+    let has_claude = claude::exe().is_some();
+    let claude_item = CheckMenuItem::with_id(app, "claude", "Answer the Compass assistant with Claude", has_claude, has_claude && cfg.claude, None::<&str>)?;
+    let claude_status = MenuItem::with_id(app, "claude_status", if has_claude { "Claude: starting…" } else { "Claude Code isn't installed" }, false, None::<&str>)?;
+    let s5 = PredefinedMenuItem::separator(app)?;
     let quit = MenuItem::with_id(app, "quit", "Quit widgets", true, None::<&str>)?;
     let s1 = PredefinedMenuItem::separator(app)?;
     let s2 = PredefinedMenuItem::separator(app)?;
@@ -645,6 +652,9 @@ fn build_tray(app: &AppHandle) -> tauri::Result<()> {
         &open,
         &settings,
         &autostart,
+        &s5,
+        &claude_item,
+        &claude_status,
         &s4,
         &quit,
     ]);
@@ -659,7 +669,7 @@ fn build_tray(app: &AppHandle) -> tauri::Result<()> {
         tb = tb.icon(icon.clone());
     }
     tb.build(app)?;
-    app.manage(Tray { widgets, lock, autostart, status });
+    app.manage(Tray { widgets, lock, autostart, status, claude: claude_item, claude_status });
     Ok(())
 }
 
@@ -686,6 +696,19 @@ fn on_menu(app: &AppHandle, event: MenuEvent) {
         "autostart" => {
             let on = !desk::autostart_enabled();
             set_autostart(app.clone(), on);
+        }
+        "claude" => {
+            let st = shared(app);
+            let on = {
+                let mut c = st.cfg.lock().unwrap();
+                c.claude = !c.claude;
+                let _ = config::save(&c);
+                c.claude
+            };
+            if let Some(t) = app.try_state::<Tray>() {
+                let _ = t.claude.set_checked(on);
+            }
+            claude_status(app, if on { "Claude: waiting for questions" } else { "Claude: off (the assistant can't answer)" });
         }
         "quit" => app.exit(0),
         other => {
@@ -751,6 +774,63 @@ fn update_status(app: &AppHandle, s: &Snapshot) {
         "Connected".to_string()
     };
     let _ = t.status.set_text(text);
+}
+
+fn claude_status(app: &AppHandle, text: &str) {
+    if let Some(t) = app.try_state::<Tray>() {
+        let _ = t.claude_status.set_text(text);
+    }
+}
+
+/// Answers the Compass assistant: long-polls the worker for chat turns and runs
+/// Claude Code on each (claude.rs). Idle when switched off or not connected.
+fn bridge(app: AppHandle) {
+    let work = config::dir().join("claude");
+    let version = env!("CARGO_PKG_VERSION");
+    let mut last = String::new();
+    let mut say = |app: &AppHandle, s: &str| {
+        if s != last {
+            claude_status(app, s);
+            last = s.to_string();
+        }
+    };
+    loop {
+        let (url, enc, on) = {
+            let st = shared(&app);
+            let c = st.cfg.lock().unwrap();
+            (c.url.clone(), c.secret.clone(), c.claude)
+        };
+        if claude::exe().is_none() {
+            say(&app, "Claude Code isn't installed");
+            std::thread::sleep(Duration::from_secs(120));
+            continue;
+        }
+        if !on || url.is_empty() || enc.is_empty() {
+            if on {
+                say(&app, "Claude: connect Compass first");
+            }
+            std::thread::sleep(Duration::from_secs(15));
+            continue;
+        }
+        let secret = match secret::unprotect(&enc) {
+            Ok(s) => s,
+            Err(_) => {
+                std::thread::sleep(Duration::from_secs(60));
+                continue;
+            }
+        };
+        let h = app.clone();
+        match claude::serve_once(&url, &secret, &work, version, move |busy| {
+            claude_status(&h, if busy { "Claude: answering…" } else { "Claude: waiting for questions" });
+        }) {
+            Ok(_) => say(&app, "Claude: waiting for questions"),
+            Err(e) => {
+                let short: String = e.chars().take(70).collect();
+                say(&app, &format!("Claude: can't reach the worker ({short})"));
+                std::thread::sleep(Duration::from_secs(20));
+            }
+        }
+    }
 }
 
 /* ── start ───────────────────────────────────────────────────────────── */
@@ -826,6 +906,8 @@ pub fn run() {
             std::thread::spawn(move || saver(h3));
             let h4 = handle.clone();
             std::thread::spawn(move || snapper(h4));
+            let h5 = handle.clone();
+            std::thread::spawn(move || bridge(h5));
             if first_run && needs_setup {
                 open_settings(&handle);
             }

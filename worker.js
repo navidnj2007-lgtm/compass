@@ -36,6 +36,9 @@
  *
  *   Bindings:
  *     SYNC            KV namespace (compass_sync) — holds one record
+ *     RELAY           D1 database (compass_relay), optional. With it, the
+ *                     assistant is answered by Claude Code on his PC (see the
+ *                     Claude relay below); AI_BACKEND=qwen goes back to QWEN_*.
  */
 
 const LIMITS = {
@@ -601,6 +604,153 @@ async function handleNotion(env, body, allowed) {
   return fail(400, `Unknown Notion action: ${act}`, allowed);
 }
 
+/* ── Claude relay ─────────────────────────────────────────────────────
+ * Compass's assistant can be answered by Claude Code on Navid's PC, inside
+ * the Compass Widgets app and with his own Claude login. The PC sits behind
+ * a home router, so nothing can call it; it long-polls here for work
+ * instead (relay.take). A chat request becomes a row in D1 (binding RELAY);
+ * the PC claims it, writes the answer as it streams (relay.part, relay.done)
+ * and this worker streams it back to the browser as the same OpenAI-style
+ * SSE the provider used to send, so the browser can't tell the difference.
+ * D1 rather than KV because it is strongly consistent: a new KV key can take
+ * a minute to show up elsewhere, which is useless for a chat.
+ * Bind a D1 database as RELAY to turn it on; AI_BACKEND=qwen switches back.
+ * The relay only carries text. The PC runs Claude with every tool switched
+ * off, so a message can make it write an answer and nothing else. */
+
+let relayReady = false;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+function useRelay(env) {
+  return !!env.RELAY && String(env.AI_BACKEND || "claude").toLowerCase() !== "qwen";
+}
+async function relayInit(env) {
+  if (relayReady) return;
+  await env.RELAY.batch([
+    env.RELAY.prepare("CREATE TABLE IF NOT EXISTS jobs (id TEXT PRIMARY KEY, created INTEGER, status TEXT, req TEXT, out TEXT, err TEXT, updated INTEGER)"),
+    env.RELAY.prepare("CREATE TABLE IF NOT EXISTS agents (k TEXT PRIMARY KEY, seen INTEGER, info TEXT)"),
+  ]);
+  relayReady = true;
+}
+async function relayAgent(env) {
+  await relayInit(env);
+  const r = await env.RELAY.prepare("SELECT seen, info FROM agents WHERE k = 'pc'").first();
+  if (!r) return null;
+  let info = {};
+  try { info = JSON.parse(r.info || "{}"); } catch {}
+  return { seen: r.seen, online: Date.now() - r.seen < 70000, model: info.model || null, version: info.version || null };
+}
+
+/* The PC's side: wait for a job, report progress, finish it. */
+async function handleRelay(env, body, allowed) {
+  if (!env.RELAY) return fail(503, "The Claude relay isn't set up: bind a D1 database as RELAY.", allowed);
+  await relayInit(env);
+  const now = Date.now();
+  if (body.action === "relay.take") {
+    const info = JSON.stringify({ model: String(body.model || "").slice(0, 60), version: String(body.version || "").slice(0, 30) });
+    await env.RELAY.prepare("INSERT INTO agents (k, seen, info) VALUES ('pc', ?, ?) ON CONFLICT(k) DO UPDATE SET seen = excluded.seen, info = excluded.info").bind(now, info).run();
+    if (Math.random() < 0.05) await env.RELAY.prepare("DELETE FROM jobs WHERE created < ?").bind(now - 3600000).run();
+    const until = now + Math.min(22000, Math.max(0, Number(body.wait) || 0));
+    for (;;) {
+      const j = await env.RELAY.prepare("SELECT id, req FROM jobs WHERE status = 'new' AND created > ? ORDER BY created LIMIT 1").bind(Date.now() - 120000).first();
+      if (j) {
+        const c = await env.RELAY.prepare("UPDATE jobs SET status = 'run', updated = ? WHERE id = ? AND status = 'new'").bind(Date.now(), j.id).run();
+        if (c.meta && c.meta.changes === 1) return json({ job: { id: j.id, req: JSON.parse(j.req) } }, 200, allowed);
+        continue;
+      }
+      if (Date.now() + 2000 > until) break;
+      await sleep(2000);
+    }
+    return json({ job: null }, 200, allowed);
+  }
+  const id = String(body.id || "").slice(0, 64);
+  if (!id) return fail(400, "A relay update needs the job id.", allowed);
+  const out = String(body.out || "").slice(0, 200000);
+  if (body.action === "relay.part") {
+    await env.RELAY.prepare("UPDATE jobs SET out = ?, updated = ? WHERE id = ? AND status = 'run'").bind(out, now, id).run();
+    return json({ ok: true }, 200, allowed);
+  }
+  if (body.action === "relay.done") {
+    const err = body.err ? String(body.err).slice(0, 600) : null;
+    await env.RELAY.prepare("UPDATE jobs SET out = ?, err = ?, status = 'done', updated = ? WHERE id = ?").bind(out, err, now, id).run();
+    return json({ ok: true }, 200, allowed);
+  }
+  return fail(400, "Unknown relay action.", allowed);
+}
+
+/* The browser's side: one chat turn, answered by the PC. */
+async function relayChat(env, ctx, body, messages, stream, allowed, origin) {
+  const ag = await relayAgent(env);
+  if (!ag || !ag.online) {
+    return fail(503, "Claude is offline. The assistant answers through Claude Code on your PC: switch the PC on and open Compass Widgets (it answers from the tray).", allowed);
+  }
+  /* The browser's tool-calling check: answer at once, without bothering the PC.
+     No tool call in the reply tells it to use the text action format. */
+  if (body.tool_choice === "required" && body.stream === false) {
+    return json({ choices: [{ index: 0, message: { role: "assistant", content: "Tool calls go through the text action format here." }, finish_reason: "stop" }] }, 200, allowed);
+  }
+  const req = { messages, model: typeof body.model === "string" ? body.model.slice(0, 64) : null };
+  let enc = JSON.stringify(req);
+  if (enc.length > 1800000) {
+    req.messages = messages.map((m) => Array.isArray(m.content)
+      ? { ...m, content: m.content.map((p) => (p && p.type === "image_url" ? { type: "text", text: "[an image was too large to pass on]" } : p)) }
+      : m);
+    enc = JSON.stringify(req);
+  }
+  const id = crypto.randomUUID();
+  await env.RELAY.prepare("INSERT INTO jobs (id, created, status, req, out, err, updated) VALUES (?, ?, 'new', ?, '', NULL, ?)").bind(id, Date.now(), enc, Date.now()).run();
+  const poll = () => env.RELAY.prepare("SELECT status, out, err FROM jobs WHERE id = ?").bind(id).first();
+  const MAX = 42; /* D1 allows 50 queries per request on the free plan */
+
+  if (!stream) {
+    for (let i = 0; i < MAX; i++) {
+      await sleep(i < 3 ? 1200 : 2000);
+      const r = await poll();
+      if (r && r.status === "done") {
+        const content = r.out || (r.err ? "Claude couldn't answer: " + r.err : "");
+        return json({ id: "chatcmpl-" + id, object: "chat.completion", model: "claude", choices: [{ index: 0, message: { role: "assistant", content }, finish_reason: "stop" }] }, 200, allowed);
+      }
+    }
+    return fail(504, "Claude didn't answer in time.", allowed);
+  }
+
+  const ts = new TransformStream();
+  const w = ts.writable.getWriter();
+  const te = new TextEncoder();
+  const chunk = (delta, finish) => "data: " + JSON.stringify({
+    id: "chatcmpl-" + id, object: "chat.completion.chunk", created: Math.floor(Date.now() / 1000), model: "claude",
+    choices: [{ index: 0, delta, finish_reason: finish || null }],
+  }) + "\n\n";
+  const run = (async () => {
+    let sent = 0;
+    try {
+      await w.write(te.encode(chunk({ role: "assistant", content: "" })));
+      for (let i = 0; i < MAX; i++) {
+        await sleep(i < 3 ? 1200 : 2000);
+        const r = await poll();
+        if (!r) break;
+        const out = r.out || "";
+        if (out.length > sent) { await w.write(te.encode(chunk({ content: out.slice(sent) }))); sent = out.length; }
+        else await w.write(te.encode(": waiting\n\n"));
+        if (r.status === "done") {
+          if (r.err && !out) await w.write(te.encode(chunk({ content: "Claude couldn't answer: " + r.err })));
+          await w.write(te.encode(chunk({}, "stop") + "data: [DONE]\n\n"));
+          await w.close();
+          return;
+        }
+      }
+      await w.write(te.encode(chunk({ content: sent ? "\n\n(Claude took too long, so this answer stops here.)" : "Claude didn't answer in time. Is the PC awake?" }) + chunk({}, "stop") + "data: [DONE]\n\n"));
+      await w.close();
+    } catch (e) {
+      try { await w.abort(e); } catch {}
+    }
+  })();
+  if (ctx && ctx.waitUntil) ctx.waitUntil(run);
+  return new Response(ts.readable, {
+    status: 200,
+    headers: { "Content-Type": "text/event-stream; charset=utf-8", "Cache-Control": "no-cache, no-store", ...cors(allowed || origin) },
+  });
+}
+
 /* ── sync ───────────────────────────────────────────────────────────── */
 
 async function handleSync(env, body, allowed) {
@@ -854,7 +1004,7 @@ async function handleHealth(env, body, allowed) {
 /* ── entry point ────────────────────────────────────────────────────── */
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     if (new URL(request.url).pathname.replace(/\/+$/, "") === "/health") return handleHealthPush(request, env);
     const origin = request.headers.get("Origin") || "";
     /* `allowed` is what gets echoed in Access-Control-Allow-Origin and passed to
@@ -885,6 +1035,7 @@ export default {
     if (act === "sync.get" || act === "sync.put") return handleSync(env, body, allowed);
     if (typeof act === "string" && act.indexOf("notion.") === 0) return handleNotion(env, body, allowed);
     if (act === "health.get" || act === "health.clear") return handleHealth(env, body, allowed);
+    if (act === "relay.take" || act === "relay.part" || act === "relay.done") return handleRelay(env, body, allowed);
 
     if (act === "capabilities") {
       /* `vision` says whether a separate vision model is configured, which is what
@@ -897,13 +1048,18 @@ export default {
         sync: !!env.SYNC,
         notion: !!env.NOTION_TOKEN,
         health: !!env.HEALTH_KEY,
+        ai: useRelay(env) ? "claude" : "qwen",
+        claude: useRelay(env) ? await relayAgent(env).catch(() => null) : null,
         model: env.QWEN_MODEL || DEFAULTS.model,
         vision: !!(typeof env.VISION_MODEL === "string" && env.VISION_MODEL.length),
         visionModel: (typeof env.VISION_MODEL === "string" && env.VISION_MODEL) || null,
       }, 200, allowed);
     }
 
-    if (!env.QWEN_API_KEY) return fail(500, "Worker is missing QWEN_API_KEY.", allowed);
+    if (useRelay(env) && act === "models") {
+      return json({ object: "list", data: ["claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5"].map((id) => ({ id, object: "model" })) }, 200, allowed);
+    }
+    if (!env.QWEN_API_KEY && !useRelay(env)) return fail(500, "Worker is missing QWEN_API_KEY.", allowed);
     const base = (env.QWEN_BASE || DEFAULTS.base).replace(/\/+$/, "");
 
     if (act === "models") {
@@ -973,6 +1129,7 @@ export default {
     if (totalImageChars > LIMITS.maxTotalImageChars) return fail(413, "Those images are too large altogether.", allowed);
 
     const stream = body.stream !== false;
+    if (useRelay(env)) return relayChat(env, ctx, body, messages, stream, allowed, origin);
     const asked =
       typeof body.model === "string" && body.model.length && body.model.length <= 64 ? body.model : null;
 

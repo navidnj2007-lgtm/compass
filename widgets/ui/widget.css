@@ -116,29 +116,36 @@ body{padding:6px}
 .hd-stat{font-size:11.5px;color:var(--muted);white-space:nowrap}
 .hd-stat b{font-family:var(--display);font-size:17px;font-weight:600;color:var(--ink);letter-spacing:-.02em;margin-right:3px}
 .wk{flex:1;min-height:0;display:flex;flex-direction:column}
-.wk-row{display:grid;grid-template-columns:20px repeat(7,1fr);gap:0 5px}
-.wk-h{display:flex;align-items:baseline;justify-content:center;gap:5px;padding:4px 0;border-radius:10px;margin-bottom:5px}
+.wk-row{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0 6px}
+.wk-h{display:flex;align-items:baseline;justify-content:center;gap:5px;padding:4px 0;border-radius:10px;margin-bottom:6px}
 .wk-h span{font-size:10.5px;color:var(--muted);font-weight:600}
 .wk-h b{font-family:var(--display);font-size:15px;font-weight:600}
 .wk-h.past{opacity:.5}
 .wk-h.on{background:var(--yellow);color:#111}
 .wk-h.on span{color:#3a2f00}
 .wk-body{flex:1;min-height:0}
-.wk-ax{position:relative}
-.wk-ax span{position:absolute;right:2px;transform:translateY(-50%);font-size:9px;color:var(--faint);font-weight:650}
-.wk-col{position:relative;border-radius:10px;background:rgba(255,255,255,.025);overflow:hidden}
-.wk-col.on{background:rgba(255,207,51,.06);box-shadow:inset 0 0 0 1px rgba(255,207,51,.22)}
-.wk-col.past .wk-it{opacity:.5}
-.wk-g{position:absolute;left:0;right:0;height:0;border-top:1px dashed rgba(255,255,255,.05)}
-.wk-it{position:absolute;border-radius:5px;overflow:hidden;padding:1px 4px;font-size:9.5px;font-weight:650;line-height:1.15;
-  background:color-mix(in srgb,var(--c) 22%,#1a1a1d);box-shadow:inset 2px 0 0 var(--c);color:color-mix(in srgb,var(--c) 45%,#fff)}
-.wk-it.blk{background:var(--c);box-shadow:none;color:#fff;text-shadow:0 1px 1px rgba(0,0,0,.25)}
+.wk-col{position:relative;border-radius:12px;background:rgba(255,255,255,.028)}
+.wk-col.on{background:rgba(255,207,51,.055);box-shadow:inset 0 0 0 1px rgba(255,207,51,.2)}
+.wk-col.past .wk-it{opacity:.48}
+/* Blocks: a tinted card with the subject on its left edge. Classes are quieter outlines. */
+.wk-it{position:absolute;left:3px;right:3px;border-radius:6px;overflow:hidden;padding:2px 5px 2px 8px;
+  font-size:10px;font-weight:650;line-height:1.25;color:#f1f1f4;
+  background:color-mix(in srgb,var(--c) 30%,#18181b);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 30%,transparent)}
+.wk-it::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--c)}
+.wk-it.les{background:rgba(255,255,255,.035);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);color:color-mix(in srgb,var(--c) 55%,#e8e8ec);font-weight:600}
+.wk-it.les::before{opacity:.65}
 .wk-it span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.wk-it.done{opacity:.45}
+.wk-it .tm{display:none;font-size:9px;font-weight:600;color:rgba(255,255,255,.55);margin-top:1px;font-variant-numeric:tabular-nums}
+.wk-it.two .tm{display:block}
+.wk-it.tiny{padding:0}
+.wk-it.tiny span,.wk-it.tiny .tm{display:none}
+.wk-it.done span:first-child{text-decoration:line-through;text-decoration-color:rgba(255,255,255,.45)}
+.wk-it.done{opacity:.5}
 .wk-it.gone{opacity:.55}
-.wk-it.cx{opacity:.25;text-decoration:line-through}
-.wk-due{position:absolute;right:3px;width:7px;height:7px;background:var(--orange);transform:translateY(-50%) rotate(45deg);border-radius:1.5px;box-shadow:0 0 0 2px #151517;z-index:2}
-.wk-now{position:absolute;left:-1px;right:-1px;height:0;border-top:2px solid var(--orange);z-index:3}
+.wk-it.cx{opacity:.25}
+.wk-it.cx span:first-child{text-decoration:line-through}
+.wk-due{position:absolute;right:4px;width:7px;height:7px;background:var(--orange);transform:translateY(-50%) rotate(45deg);border-radius:1.5px;box-shadow:0 0 0 2px #151517;z-index:2}
+.wk-now{position:absolute;left:-2px;right:-2px;height:0;border-top:2px solid var(--orange);z-index:3}
 .wk-now::before{content:"";position:absolute;left:-1px;top:-4.5px;width:7px;height:7px;border-radius:50%;background:var(--orange)}
 .wk-foot{margin-top:6px}
 .wk-f{display:flex;flex-direction:column;align-items:center;gap:3px}

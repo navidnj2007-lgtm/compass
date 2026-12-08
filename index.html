@@ -12144,6 +12144,26 @@ function buildTurn(text){
    question about his notes answers itself in one turn. Writes go through
    the same approve-first card as everything else. */
 var notionOn = null;                 // null = not checked yet
+/* Which brain answers: "claude" when the worker relays to Claude Code on his PC,
+   "qwen" (or "") for the old provider. A model name saved for another provider
+   means nothing to Claude, so it is neither shown nor sent then. */
+var aiBackend = "";
+var claudeAgent = null;
+function modelFor(){ return aiBackend==="claude" ? (/^claude-/.test(cfg.model||"") ? cfg.model : undefined) : (cfg.model||undefined); }
+function modelLabel(){
+  if(aiBackend==="claude") return (/^claude-/.test(cfg.model||"") ? esc(cfg.model.replace(/^claude-(\w+)-(\d+)-(\d+)$/,function(m,a,b,c){ return "Claude "+a.charAt(0).toUpperCase()+a.slice(1)+" "+b+"."+c; })) : "Claude")+" on your PC";
+  return cfg.model ? esc(cfg.model) : "worker default";
+}
+/* For the Connections page: is Claude reachable right now? */
+window.CompassClaude = {
+  status: function(){
+    if(aiBackend!=="claude") return null;
+    var a=claudeAgent, on=!!(a&&a.online);
+    return {on:on, text: on ? "Answers the assistant through Claude Code on your PC, with your own Claude login."
+      : "Your PC is offline. Switch it on and open Compass Widgets, and Claude answers again."};
+  },
+  refresh: function(){ return checkNotion(); }
+};
 var schedOn = null;                  // school timetable feed configured in the worker?
 /* Whether a vision-capable model is configured in the worker. Default false, and it
    stays false unless the worker says otherwise: the configured chat model is a text
@@ -12217,6 +12237,9 @@ function checkNotion(){
   return workerCall({action:"capabilities"}).then(function(r){
     var ok = r.status===200 && r.body;
     notionOn = !!(ok && r.body.notion);
+    aiBackend = (ok && r.body.ai) || "";
+    claudeAgent = (ok && r.body.claude) || null;
+    try{ render(); }catch(e){}
     schedOn  = !!(ok && r.body.schedule);
     /* Whether the model can see is a property of the worker's configuration, not a
        guess about the model's name. Reported here so the UI can say plainly when
@@ -14236,7 +14259,7 @@ function render(){
   $("#askTitle").textContent = cur ? titleFor(cur) : "New chat";
   $("#askSub").innerHTML = conn
     ? '<span class="dot"></span>'+esc(MODES[mode].label)
-      + (cfg.model ? " \u00b7 "+esc(cfg.model) : " \u00b7 worker default")
+      + " \u00b7 "+modelLabel()
       + (notionOn ? " \u00b7 Notion" : "")
     : '<span class="dot off"></span>Not connected';
 
@@ -14741,7 +14764,7 @@ function baseMessages(){
 
 /* One streamed completion into `slot`. Returns true if it was stopped or failed. */
 async function streamTurn(msgs, slot){
-  var payload = {messages:msgs, stream:true, model: cfg.model||undefined};
+  var payload = {messages:msgs, stream:true, model: modelFor()};
   /* Only when the probe said yes. On the fenced path this object is byte-identical
      to what it has always been, which is what makes the fallback safe. */
   if(NATIVE_TOOLS){
@@ -15184,7 +15207,7 @@ function boot(){
       sel.innerHTML='<option value="">Whatever the worker defaults to</option>'
         + names.map(function(n){ return '<option value="'+esc(n)+'">'+esc(n)+'</option>'; }).join("");
       var pick = cfg.model && names.indexOf(cfg.model)>-1 ? cfg.model
-        : (names.filter(function(n){return /qwen/i.test(n)&&!/vl|audio|image|embed|asr|omni/i.test(n);})[0] || names[0]);
+        : (names.filter(function(n){return /^claude-opus/i.test(n);})[0] || names.filter(function(n){return /qwen/i.test(n)&&!/vl|audio|image|embed|asr|omni/i.test(n);})[0] || names[0]);
       sel.value=pick; cfg.model=pick; saveCfg();
       m.textContent=names.length+" models found — selected "+pick; m.style.color="var(--ok-text)";
       render();
