@@ -6,6 +6,7 @@
  *   • cross-device sync of the Compass state, in Workers KV
  *   • a Notion proxy, so the assistant can read and write Navid's notes
  *   • /health, where an iPhone Shortcut drops Apple Watch data (own key)
+ *   • a weekday morning briefing to Telegram, on a cron trigger
  *
  * Every credential lives here, never in the browser or the public repo.
  *
@@ -21,6 +22,9 @@
  *     APP_SECRET      the passphrase also typed into Compass on each device
  *     NOTION_TOKEN    a Notion internal integration secret (ntn_...), optional
  *     HEALTH_KEY      a long random key used only by the iPhone Health Shortcut, optional
+ *     TELEGRAM_BOT_TOKEN  the Compass bot's token from @BotFather, optional
+ *     TELEGRAM_CHAT_ID    his Telegram user id; with the token, turns on the
+ *                         weekday 07:00 morning briefing (see below)
  *
  *   Plain variables:
  *     ALLOWED_ORIGIN  https://navidnj2007-lgtm.github.io
@@ -33,6 +37,9 @@
  *                     chat model is text-only: computer use depends on reading
  *                     screenshots, and a blind agent does not fail loudly, it
  *                     guesses. Leave it unset and everything behaves as before.
+ *
+ *   Trigger events (cron):
+ *     0 5,6 * * 1-5   the morning briefing. UTC, so it covers both CET and CEST.
  *
  *   Bindings:
  *     SYNC            KV namespace (compass_sync) — holds one record
@@ -1001,9 +1008,273 @@ async function handleHealth(env, body, allowed) {
   return json({ ok: true, keySet: !!env.HEALTH_KEY, updatedAt: rec.updatedAt || null, days: rec.days || {} }, 200, allowed);
 }
 
+/* ── morning briefing on Telegram ──────────────────────────────────────
+ *
+ * Weekdays at 07:00 Copenhagen time the worker sends Navid one short
+ * Telegram message built from the synced state and the Watch data: the
+ * readiness call (same rules as call() on the Health page), the first class
+ * today, today's study blocks, Leitner topics due, and hand-ins due within
+ * 72 hours, with a button that opens Compass.
+ *
+ * Cron trigger (Settings → Trigger events): 0 5,6 * * 1-5, in UTC. One of the
+ * two runs is 07:00 in Copenhagen whether or not it's summer time; the other
+ * sees the wrong local hour and does nothing. compass:briefing in KV records
+ * the last send, so he never gets it twice in a day.
+ *
+ * Secrets: TELEGRAM_BOT_TOKEN (from @BotFather) and TELEGRAM_CHAT_ID (his
+ * Telegram user id, which is also the id of his private chat with the bot).
+ */
+const BRIEF_KV = "compass:briefing";
+const BRIEF_TZ = "Europe/Copenhagen";
+const BRIEF_HOUR = 7;
+const COMPASS_URL = "https://navidnj2007-lgtm.github.io/compass/";
+const BRIEF_SUB = { ma: "Maths", ke: "Chemistry", fy: "Physics", da: "Danish", eo: "Economics", fa: "Persian", th: "TOK" };
+const BRIEF_CALL = {
+  push: ["🟢", "Push", "well rested, so take on a timed paper or new content."],
+  pace: ["🟡", "Pace it", "hardest block first, 10–15 min breaks, done by 22:00."],
+  protect: ["🔴", "Protect", "keep the hours but go light: review and flashcards, bed by 22:30."],
+};
+
+function briefLocal(ms, tz) {
+  const f = new Intl.DateTimeFormat("en-GB", {
+    timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit",
+    hour: "2-digit", minute: "2-digit", weekday: "short", hourCycle: "h23",
+  }).formatToParts(new Date(ms));
+  const g = (t) => (f.find((x) => x.type === t) || {}).value;
+  return { date: `${g("year")}-${g("month")}-${g("day")}`, hour: +g("hour"), min: +g("minute"), dow: g("weekday") };
+}
+function bAdd(k, n) { const d = new Date(k + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+function bDiff(a, b) { return Math.round((Date.parse(b + "T12:00:00Z") - Date.parse(a + "T12:00:00Z")) / 864e5); }
+function bDay(k) { return new Date(k + "T12:00:00Z").toLocaleDateString("en-GB", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" }); }
+function bMins(t) { const p = String(t || "").split(":"); return (+p[0]) * 60 + (+p[1] || 0); }
+function bEsc(s) { return String(s == null ? "" : s).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c])); }
+function bClip(s, n) { s = String(s || "").replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1).trimEnd() + "…" : s; }
+function bMedian(a) { a = a.slice().sort((x, y) => x - y); const m = Math.floor(a.length / 2); return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2; }
+
+/** The Health page's call(), on the worker's copy of the data. */
+function briefReadiness(health, state, today) {
+  const days = (health && health.days) || {};
+  const D = (k) => days[k] || null;
+  const base = (field, k) => {
+    const a = [];
+    for (let i = 1; i <= 30; i++) { const w = D(bAdd(k, -i)); if (w && w[field] != null) a.push(+w[field]); }
+    return a.length >= 5 ? bMedian(a) : null;
+  };
+  const latest = (field) => {
+    for (let i = 0; i < 3; i++) { const k = bAdd(today, -i), w = D(k); if (w && w[field] != null) return { k, v: +w[field] }; }
+    return null;
+  };
+  let sleep = null;
+  const w = D(today), sd = state && state.days && state.days[today];
+  if (w && w.sleep && w.sleep.min) sleep = w.sleep.min;
+  else if (sd && +sd.sleep > 0) sleep = +sd.sleep * 60;
+  const r = latest("rhr"), v = latest("hrv");
+  const br = r ? base("rhr", r.k) : null, bv = v ? base("hrv", v.k) : null;
+  const strain = (v && bv ? v.v < bv * 0.8 : false) || (r && br ? r.v > br + 5 : false);
+  let call;
+  if (!sleep && !v && !r) call = null;
+  else if (sleep && (sleep < 360 || (sleep < 420 && strain))) call = "protect";
+  else if ((sleep && sleep < 420) || strain) call = "pace";
+  else call = "push";
+  return { call, sleep, hrv: v ? v.v : null, hrvBase: bv, rhr: r ? r.v : null, rhrBase: br };
+}
+
+/** Today's classes from Lectio, with his edits from the Week planner applied. */
+function briefLessons(state, today) {
+  const L = state.lectio, plan = state.plan || {}, edits = (plan.lessonEdits && typeof plan.lessonEdits === "object") ? plan.lessonEdits : {};
+  const out = [];
+  if (L && Array.isArray(L.lessons)) for (const x of L.lessons) {
+    if (!x) continue;
+    const ed = edits[`L:${x.d}|${x.s}|${x.sub}`] || {};
+    if (ed.deleted) continue;
+    out.push({ d: ed.d || x.d, s: ed.s || x.s, e: ed.e || x.e, sub: ed.sub || x.sub, status: ed.status || x.status || "planned", room: x.room || "" });
+  }
+  for (const x of Array.isArray(plan.extraLessons) ? plan.extraLessons : []) {
+    if (x) out.push({ d: x.d, s: x.s, e: x.e, sub: x.sub, status: x.status || "planned", room: "" });
+  }
+  const covered = !!(L && L.from && L.to && today >= L.from && today <= L.to);
+  return { covered, list: out.filter((l) => l.d === today && l.status !== "cancelled").sort((a, b) => bMins(a.s) - bMins(b.s)) };
+}
+
+/**
+ * The message itself. `state` is S as synced (compass:state's .state), `health`
+ * the compass:health record, `now` epoch ms. Returns Telegram HTML, 6 lines.
+ */
+function buildBriefing(state, health, now, tz) {
+  state = state && typeof state === "object" ? state : {};
+  const loc = briefLocal(now, tz || BRIEF_TZ), today = loc.date, nowMin = loc.hour * 60 + loc.min;
+  const lines = [];
+
+  // 1–2. readiness
+  const rd = briefReadiness(health, state, today), c = rd.call && BRIEF_CALL[rd.call];
+  lines.push(c ? `${c[0]} <b>${bEsc(bDay(today))} · ${c[1]}</b>: ${bEsc(c[2])}` : `☀️ <b>${bEsc(bDay(today))}</b>`);
+  const hb = [];
+  if (rd.sleep) hb.push(`${hm(Math.round(rd.sleep))} sleep`);
+  if (rd.hrv != null) hb.push(`HRV ${Math.round(rd.hrv)} ms${rd.hrvBase ? ` (usual ${Math.round(rd.hrvBase)})` : ""}`);
+  if (rd.rhr != null) hb.push(`resting HR ${Math.round(rd.rhr)}${rd.rhrBase ? ` (usual ${Math.round(rd.rhrBase)})` : ""}`);
+  lines.push(hb.length ? `💤 ${hb.join(" · ")}` : "💤 No sleep or heart data from your Watch yet");
+
+  // 3. first class
+  const ls = briefLessons(state, today);
+  if (ls.list.length) {
+    const f = ls.list[0], last = ls.list.reduce((m, l) => (bMins(l.e) > bMins(m.e) ? l : m), f);
+    lines.push(`🏫 First class ${bEsc(f.s)} ${bEsc(BRIEF_SUB[f.sub] || "lesson")}${f.room ? `, room ${bEsc(f.room)}` : ""}`
+      + ` · ${ls.list.length} lesson${ls.list.length === 1 ? "" : "s"}, done ${bEsc(last.e)}`);
+  } else {
+    lines.push(ls.covered ? "🏫 No classes today" : "🏫 Timetable not imported for today. Tap your Lectio bookmark");
+  }
+
+  // 4. study blocks
+  const blocks = ((state.plan && Array.isArray(state.plan.blocks)) ? state.plan.blocks : [])
+    .filter((b) => b && b.d === today && !b.done).sort((a, b) => bMins(a.s) - bMins(b.s));
+  if (blocks.length) {
+    const tot = blocks.reduce((s, b) => s + Math.max(0, bMins(b.e) - bMins(b.s)), 0);
+    const shown = blocks.slice(0, 3).map((b) => `${bEsc(b.s)} ${bEsc(bClip(b.t, 34))}`);
+    if (blocks.length > 3) shown.push(`+${blocks.length - 3} more`);
+    lines.push(`📚 Study ${hm(tot).replace(/^0h /, "")}: ${shown.join(" · ")}`);
+  } else {
+    lines.push("📚 No study blocks planned today");
+  }
+
+  // 5. Leitner
+  const subs = {};
+  for (const s of Array.isArray(state.subjects) ? state.subjects : []) if (s && s.id) subs[s.id] = String(s.name || "").replace(/\s+(HL|SL|A|B)(\s.*)?$/i, "").replace(/^Maths AA$/i, "Maths");
+  const due = (Array.isArray(state.rev) ? state.rev : []).filter((r) => r && r.reps > 0 && (!r.next || r.next <= today));
+  if (due.length) {
+    const by = {};
+    for (const r of due) { const n = subs[r.s] || "Other"; by[n] = (by[n] || 0) + 1; }
+    const parts = Object.keys(by).sort((a, b) => by[b] - by[a]).map((n) => `${bEsc(n)} ${by[n]}`);
+    lines.push(`🔁 ${due.length} revision topic${due.length === 1 ? "" : "s"} due: ${parts.slice(0, 3).join(", ")}${parts.length > 3 ? ", …" : ""}`);
+  } else {
+    lines.push("🔁 No revision due");
+  }
+
+  // 6. hand-ins and deadlines in the next 72 h
+  const soon = [], seen = {};
+  const add = (title, date, time) => {
+    const key = String(title || "").toLowerCase().replace(/[^a-z0-9æøå]+/g, "");
+    if (!key || seen[key]) return;
+    // A deadline with a date and no time is due some time that day: it counts until the day ends,
+    // and is in range if the day starts within 72 h.
+    const start = bDiff(today, date) * 1440 + (time ? bMins(time) : 0) - nowMin;
+    const end = time ? start : start + 1440;
+    if (end < 0 || start > 72 * 60) return;
+    seen[key] = 1;
+    soon.push({ title, date, time });
+  };
+  let overdue = 0;
+  for (const m of Array.isArray(state.ms) ? state.ms : []) {
+    if (!m || m.done || !/^\d{4}-\d{2}-\d{2}$/.test(m.date || "")) continue;
+    if (m.date < today) { if (bDiff(m.date, today) <= 14) overdue++; continue; }
+    add(m.title, m.date, "");
+  }
+  for (const t of (state.lectio && Array.isArray(state.lectio.tasks)) ? state.lectio.tasks : []) {
+    const mm = t && !t.done && /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})$/.exec(t.d || "");
+    // Lectio titles start with the team code ("3i daBHL: …"); the subject's name reads better.
+    const name = String(t.t || "").replace(/^\d\w*\s+[^:]{1,20}:\s*/, "");
+    if (mm) add(BRIEF_SUB[t.s] && name !== t.t ? `${BRIEF_SUB[t.s]}: ${name}` : t.t, mm[1], mm[2]);
+  }
+  soon.sort((a, b) => (a.date + (a.time || "99")).localeCompare(b.date + (b.time || "99")));
+  const when = (x) => {
+    const dd = bDiff(today, x.date), day = dd === 0 ? "today" : dd === 1 ? "tomorrow" : bDay(x.date).split(" ")[0];
+    return x.time ? `${day} ${x.time}` : day;
+  };
+  const od = overdue ? ` · ${overdue} overdue` : "";
+  if (soon.length) {
+    const shown = soon.slice(0, 3).map((x) => `${bEsc(bClip(x.title, 40))} (${when(x)})`);
+    if (soon.length > 3) shown.push(`+${soon.length - 3} more`);
+    lines.push(`⏰ Due in 72 h: ${shown.join(" · ")}${od}`);
+  } else {
+    lines.push(`⏰ Nothing due in the next 72 h${od}`);
+  }
+  return lines.join("\n");
+}
+
+function tgError(env, e) {
+  const t = env.TELEGRAM_BOT_TOKEN;
+  let s = String((e && e.message) || e || "unknown error");
+  if (t) s = s.split(t).join("…");
+  return s.slice(0, 300);
+}
+
+async function tgSend(env, text) {
+  const url = `https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`;
+  const app = env.COMPASS_URL || COMPASS_URL;
+  const send = async (button) => {
+    const r = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ chat_id: String(env.TELEGRAM_CHAT_ID).trim(), text, parse_mode: "HTML", reply_markup: { inline_keyboard: [[button]] } }),
+    });
+    const j = await r.json().catch(() => ({}));
+    return { ok: !!j.ok, desc: j.description || `HTTP ${r.status}` };
+  };
+  // A web_app button opens Compass as the bot's Mini App, but only in a private chat; anywhere else, a plain link.
+  let res = await send({ text: "Open Compass", web_app: { url: app } });
+  if (!res.ok && /button|web_?app/i.test(res.desc)) res = await send({ text: "Open Compass", url: app });
+  if (!res.ok) throw new Error(`Telegram said: ${res.desc}`);
+}
+
+/** Cron entry (force=false) and the "send a test" button (force=true). */
+async function runBriefing(env, now, force) {
+  const loc = briefLocal(now, BRIEF_TZ);
+  if (!env.SYNC) return { ok: false, err: "The SYNC KV binding is missing." };
+  const prevRaw = await env.SYNC.get(BRIEF_KV);
+  const prev = prevRaw ? JSON.parse(prevRaw) : {};
+  const rec = Object.assign({}, prev);
+  if (!force) {
+    rec.ran = new Date(now).toISOString();
+    if (loc.dow === "Sat" || loc.dow === "Sun" || loc.hour !== BRIEF_HOUR || prev.sent === loc.date) {
+      // The other UTC run (wrong side of summer time) or a repeat: note that the trigger is alive, nothing else.
+      if (!prev.ran || Date.parse(prev.ran) < now - 6 * 3600000) await env.SYNC.put(BRIEF_KV, JSON.stringify(rec));
+      return { ok: true, skipped: true };
+    }
+  }
+  let res;
+  try {
+    if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID) throw new Error("Add the TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID secrets first.");
+    const [sRaw, hRaw] = await Promise.all([env.SYNC.get(SYNC_KEY), env.SYNC.get(HEALTH_KEY_KV)]);
+    const state = sRaw ? (JSON.parse(sRaw).state || {}) : {};
+    const health = hRaw ? JSON.parse(hRaw) : { days: {} };
+    await tgSend(env, buildBriefing(state, health, now, BRIEF_TZ));
+    res = { ok: true };
+    rec.at = new Date(now).toISOString();
+    if (!force) rec.sent = loc.date;
+    rec.err = null;
+  } catch (e) {
+    res = { ok: false, err: tgError(env, e) };
+    rec.err = res.err; rec.errAt = new Date(now).toISOString();
+  }
+  rec.test = !!force;
+  await env.SYNC.put(BRIEF_KV, JSON.stringify(rec));
+  return res;
+}
+
+async function handleBriefing(env, body, allowed) {
+  if (!env.SYNC) return fail(503, "Sync isn't set up — the KV binding is missing.", allowed);
+  if (body.action === "briefing.preview") {
+    const [sRaw, hRaw] = await Promise.all([env.SYNC.get(SYNC_KEY), env.SYNC.get(HEALTH_KEY_KV)]);
+    const state = sRaw ? (JSON.parse(sRaw).state || {}) : {};
+    return json({ ok: true, text: buildBriefing(state, hRaw ? JSON.parse(hRaw) : { days: {} }, Date.now(), BRIEF_TZ) }, 200, allowed);
+  }
+  const r = await runBriefing(env, Date.now(), true);
+  return r.ok ? json({ ok: true }, 200, allowed) : fail(502, r.err, allowed);
+}
+
+async function briefingCaps(env) {
+  let last = null;
+  try { const raw = env.SYNC && await env.SYNC.get(BRIEF_KV); last = raw ? JSON.parse(raw) : null; } catch {}
+  return { token: !!env.TELEGRAM_BOT_TOKEN, chat: !!env.TELEGRAM_CHAT_ID, at: (last && last.at) || null, ran: (last && last.ran) || null, err: (last && last.err) || null, errAt: (last && last.errAt) || null };
+}
+
 /* ── entry point ────────────────────────────────────────────────────── */
 
 export default {
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(runBriefing(env, event.scheduledTime || Date.now(), false));
+  },
+
+
   async fetch(request, env, ctx) {
     if (new URL(request.url).pathname.replace(/\/+$/, "") === "/health") return handleHealthPush(request, env);
     const origin = request.headers.get("Origin") || "";
@@ -1036,6 +1307,7 @@ export default {
     if (typeof act === "string" && act.indexOf("notion.") === 0) return handleNotion(env, body, allowed);
     if (act === "health.get" || act === "health.clear") return handleHealth(env, body, allowed);
     if (act === "relay.take" || act === "relay.part" || act === "relay.done") return handleRelay(env, body, allowed);
+    if (act === "briefing.preview" || act === "briefing.send") return handleBriefing(env, body, allowed);
 
     if (act === "capabilities") {
       /* `vision` says whether a separate vision model is configured, which is what
@@ -1048,6 +1320,7 @@ export default {
         sync: !!env.SYNC,
         notion: !!env.NOTION_TOKEN,
         health: !!env.HEALTH_KEY,
+        briefing: await briefingCaps(env),
         ai: useRelay(env) ? "claude" : "qwen",
         claude: useRelay(env) ? await relayAgent(env).catch(() => null) : null,
         model: env.QWEN_MODEL || DEFAULTS.model,

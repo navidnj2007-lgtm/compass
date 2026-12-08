@@ -17088,6 +17088,7 @@ var ICON={
   lectio:SV+'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8.5 3v4M15.5 3v4"/></svg>',
   health:SV+'<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.3 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/></svg>',
   claude:SV+'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M5.6 18.4l2.8-2.8M15.6 8.4l2.8-2.8"/></svg>',
+  telegram:SV+'<path d="M21 4 3 11.2l6.3 2.3L19 7l-7.6 8.1.1 4.9 3.2-3.6 4.3 3.1z"/></svg>',
   check:SV+'<path d="m5 12.5 4.5 4.5L19 7.5"/></svg>'
 };
 function tile(k,name,tone,state,text,act){
@@ -17113,7 +17114,41 @@ function tiles(){
   var C=window.CompassClaude, cs=C&&C.status?C.status():null;
   out.push(tile("claude","Claude",cs&&cs.on?"--good":cs?"--warn":"--muted",cs&&cs.on?"Live":cs?"Offline":"Off",
     cs?esc(cs.text):"The assistant runs through Claude Code on your PC.", cs&&cs.act?cs.act:""));
+  out.push(briefTile());
   return out.join("");
+}
+/* ── Telegram morning briefing: the worker sends it on weekdays at 07:00 (cron).
+   The worker's capabilities say whether its two secrets are in, and when it last sent. ── */
+var BR=null, brAt=0, brBusy=false, brNote="";
+function tgUserId(){ try{ var u=window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initDataUnsafe&&Telegram.WebApp.initDataUnsafe.user; return u&&u.id?String(u.id):""; }catch(e){ return ""; } }
+function brCheck(force){
+  if(!cfg()||(!force&&brAt&&Date.now()-brAt<60000)) return;
+  brAt=Date.now();
+  call({action:"capabilities"}).then(function(r){ BR=r&&r.briefing?r.briefing:{old:true}; paint(); })
+    .catch(function(e){ BR={fail:e.message}; paint(); });
+}
+function brSend(){
+  if(brBusy) return; brBusy=true; brNote=""; paint();
+  call({action:"briefing.send"}).then(function(){ brNote="Test sent. Check Telegram."; })
+    .catch(function(){ brNote=""; }) /* the reason comes back with the worker's status below */
+    .then(function(){ brBusy=false; brAt=0; brCheck(true); paint(); });
+}
+window.CompassBriefing={check:function(){ brCheck(true); },status:function(){ return BR; }};
+function briefTile(){
+  var b=BR, id=tgUserId(), when="Weekdays at 07:00: your sleep call, first class, study blocks, revision due and hand-ins in the next 72 hours.";
+  if(!cfg()) return tile("telegram","Morning briefing","--muted","Off","Set up device sync first (Data &amp; sync). The briefing is sent by your worker.","");
+  if(!b) return tile("telegram","Morning briefing","--muted","…","Checking the worker…","");
+  if(b.fail) return tile("telegram","Morning briefing","--warn","Unknown","Couldn’t ask the worker: "+esc(b.fail),"");
+  if(b.old) return tile("telegram","Morning briefing","--muted","Off","Your worker doesn’t have the briefing yet. Deploy the latest worker.js in Cloudflare.","");
+  var test='<button class="cx-act" data-cx="brtest"'+(brBusy?" disabled":"")+'>'+(brBusy?'<span class="cx-spin"></span>Sending…':"Send a test now")+'</button>';
+  if(!b.token||!b.chat){
+    var miss=[!b.token?"TELEGRAM_BOT_TOKEN":"",!b.chat?"TELEGRAM_CHAT_ID":""].filter(Boolean).join(" and ");
+    return tile("telegram","Morning briefing","--warn","Set up",when+" Add "+miss+(b.token||b.chat?" as a secret":" as secrets")+" in Cloudflare: Workers → compass-ai → Settings → Variables and Secrets."
+      +(!b.chat?(id?" Your chat ID is <b>"+esc(id)+"</b>.":" Open Compass inside Telegram and your chat ID shows here."):""),"");
+  }
+  var bad=b.err&&(!b.at||(b.errAt&&b.errAt>b.at));
+  var txt=when+(b.at?" Last sent "+esc(ago(Date.parse(b.at)))+".":" Nothing sent yet.")+(bad?" Last try failed: "+esc(b.err):"")+(brNote?" "+esc(brNote):"");
+  return tile("telegram","Morning briefing",bad?"--crit":"--good",bad?"Problem":"Live",txt,test);
 }
 function kpis(){
   var n=B.get().notion||{}, t=0,d=0,ip=0,rv=0,weak=0;
@@ -17196,7 +17231,7 @@ function paint(){
   var y0=window.scrollY;
   ROOT.innerHTML='<div class="cx">'
     +'<div class="ck-card cx-hero"><div><span class="ck-lbl">Connections</span><div class="cx-h">Your whole life, one Compass.</div>'
-    +'<p>Each service below feeds Compass, and what you change here goes back to where it came from. Notion holds your notes, syllabus and deadlines, Lectio your timetable, your Watch your sleep, and Claude answers in the assistant.</p></div>'
+    +'<p>Each service below feeds Compass, and what you change here goes back to where it came from. Notion holds your notes, syllabus and deadlines, Lectio your timetable, your Watch your sleep, Claude answers in the assistant, and Telegram brings you the morning briefing.</p></div>'
     +'<div class="cx-tiles">'+tiles()+'</div></div>'
     +(L.err?'<div class="cx-err" role="alert">'+esc(L.err)+'</div>':'')
     +kpis()
@@ -17218,6 +17253,7 @@ ROOT.addEventListener("click",function(e){
   var t=e.target.closest("[data-cx],[data-cxsub],[data-cxo],[data-cxs],[data-cxset],[data-cxd],[data-cxg]");
   if(!t){ if(!e.target.closest(".cx-menu")) closeMenu(); return; }
   if(t.dataset.cx==="sync"){ sync(true); return; }
+  if(t.dataset.cx==="brtest"){ brSend(); return; }
   if(t.dataset.cx==="plan"){ if(window.CompassSetTab) window.CompassSetTab("plan"); return; }
   if(t.dataset.cxsub){ curSub=t.dataset.cxsub; closeMenu(); paint(); return; }
   if(t.dataset.cxo){ openCh[t.dataset.cxo]=!openCh[t.dataset.cxo]; paint(); return; }
@@ -17237,7 +17273,7 @@ ROOT.addEventListener("keydown",function(e){
 window.addEventListener("scroll",function(){ if(menuFor) closeMenu(); },{passive:true});
 
 /* paint when the page is opened, and sync if it's been a while */
-new MutationObserver(function(){ if(ROOT.classList.contains("on")){ paint(); if(!L.pulledAt||Date.now()-L.pulledAt>5*60000) sync(true); } })
+new MutationObserver(function(){ if(ROOT.classList.contains("on")){ paint(); brCheck(); if(!L.pulledAt||Date.now()-L.pulledAt>5*60000) sync(true); } })
   .observe(ROOT,{attributes:true,attributeFilter:["class"]});
 
 /* background rhythm: soon after opening, then every 45 s check for local changes, pull every 15 min */
