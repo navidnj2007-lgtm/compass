@@ -144,14 +144,151 @@ pub fn prompt(req: &Value) -> (String, Vec<Value>) {
     (system.join("\n\n"), blocks)
 }
 
+/* ── memory ─────────────────────────────────────────────────────────────
+   Claude's memory of Navid, kept the way Claude Code keeps memory: a MEMORY.md
+   in ~/.claude/projects/<this folder>/memory/. It goes into every turn, and
+   Claude changes it with a ```memory block in its reply (+ adds a line,
+   - forgets one), which is taken out before he sees the answer. */
+
+/// Claude Code's memory folder for a working folder.
+pub fn memory_file(work: &PathBuf) -> Option<PathBuf> {
+    let home = std::env::var_os("USERPROFILE")?;
+    let enc: String = work.to_string_lossy().chars().map(|c| if c.is_ascii_alphanumeric() { c } else { '-' }).collect();
+    Some(PathBuf::from(home).join(".claude").join("projects").join(enc).join("memory").join("MEMORY.md"))
+}
+
+const MEM_HEAD: &str = "# What Claude remembers about Navid\n\nKept by the Compass assistant (Claude Code on his PC). One fact per line.\n\n";
+
+fn memory_lines(work: &PathBuf) -> Vec<String> {
+    let Some(f) = memory_file(work) else { return Vec::new() };
+    std::fs::read_to_string(f)
+        .unwrap_or_default()
+        .lines()
+        .filter_map(|l| l.strip_prefix("- ").map(|x| x.trim().to_string()))
+        .filter(|l| !l.is_empty())
+        .collect()
+}
+
+fn today() -> String {
+    let days = (std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0) / 86400) as i64;
+    let z = days + 719468;
+    let era = z.div_euclid(146097);
+    let doe = z - era * 146097;
+    let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let d = doy - (153 * mp + 2) / 5 + 1;
+    let m = if mp < 10 { mp + 3 } else { mp - 9 };
+    let y = yoe + era * 400 + if m <= 2 { 1 } else { 0 };
+    format!("{y:04}-{m:02}-{d:02}")
+}
+
+fn memory_prompt(work: &PathBuf) -> String {
+    let lines = memory_lines(work);
+    let path = memory_file(work).map(|p| p.to_string_lossy().to_string()).unwrap_or_default();
+    let mut s = String::from("\n\n=== YOUR MEMORY OF NAVID ===\n");
+    s.push_str(&format!("This is your Claude Code memory for the Compass assistant, kept on his PC ({path}). It carries across every chat.\n"));
+    if lines.is_empty() {
+        s.push_str("(Nothing yet.)\n");
+    } else {
+        let mut total = 0;
+        for l in lines.iter().rev() {
+            total += l.len();
+            if total > 7000 {
+                break;
+            }
+            s.push_str(&format!("- {l}\n"));
+        }
+    }
+    s.push_str(concat!(
+        "\nWhen you learn something lasting about him (a preference, a routine, a goal, people in his life, how he likes his ",
+        "plans and his week), remember it by adding this block anywhere in your reply:\n",
+        "```memory\n+ one fact per line, written so it still makes sense months from now\n- the text of a line above, to forget it\n```\n",
+        "Only what's worth keeping for months, never passwords, codes or anything he asks you not to keep. He doesn't see ",
+        "the block, only a short note that you remembered. If he asks what you remember, tell him from the list above."
+    ));
+    s
+}
+
+/// The text without its ```memory blocks, and their lines. An unfinished block
+/// (mid-stream) is cut off from where it starts.
+pub fn split_memory(text: &str) -> (String, Vec<String>) {
+    let mut out = String::new();
+    let mut lines = Vec::new();
+    let mut rest = text;
+    while let Some(i) = rest.find("```memory") {
+        out.push_str(&rest[..i]);
+        let after = &rest[i + 9..];
+        match after.find("```") {
+            Some(j) => {
+                lines.extend(after[..j].lines().map(|l| l.trim().to_string()).filter(|l| !l.is_empty()));
+                rest = &after[j + 3..];
+            }
+            None => {
+                rest = "";
+                break;
+            }
+        }
+    }
+    out.push_str(rest);
+    (out, lines)
+}
+
+/// Apply + and - lines to the memory file. Returns the facts added.
+fn remember(work: &PathBuf, cmds: &[String]) -> Vec<String> {
+    let Some(f) = memory_file(work) else { return Vec::new() };
+    let mut lines = memory_lines(work);
+    let mut added = Vec::new();
+    for c in cmds {
+        if let Some(x) = c.strip_prefix('+') {
+            let x = x.trim().replace('\n', " ");
+            if x.len() > 3 && !lines.iter().any(|l| l.to_lowercase().starts_with(&x.to_lowercase())) {
+                lines.push(format!("{x} ({})", today()));
+                added.push(x);
+            }
+        } else if let Some(x) = c.strip_prefix('-') {
+            let x = x.trim().to_lowercase();
+            if x.len() > 3 {
+                lines.retain(|l| !l.to_lowercase().contains(&x));
+            }
+        }
+    }
+    while lines.len() > 120 {
+        lines.remove(0);
+    }
+    if let Some(dir) = f.parent() {
+        let _ = std::fs::create_dir_all(dir);
+    }
+    let body: String = lines.iter().map(|l| format!("- {l}\n")).collect();
+    let _ = std::fs::write(&f, format!("{MEM_HEAD}{body}"));
+    added
+}
+
+/// The answer he sees: memory blocks out, a short note in, before any ```compass block.
+fn finish(work: &PathBuf, text: &str) -> String {
+    let (clean, cmds) = split_memory(text);
+    if cmds.is_empty() {
+        return clean;
+    }
+    let added = remember(work, &cmds);
+    if added.is_empty() {
+        return clean;
+    }
+    let note = format!("\n\n*Remembered: {}*\n\n", added.join("; "));
+    match clean.find("```compass") {
+        Some(i) => format!("{}{}{}", clean[..i].trim_end(), note, &clean[i..]),
+        None => format!("{}{}", clean.trim_end(), note.trim_end()),
+    }
+}
+
 /// Run Claude on one turn. `on_text` is called with the whole answer so far.
 pub fn answer(req: &Value, work: &PathBuf, mut on_text: impl FnMut(&str)) -> Result<String, String> {
     let exe = exe().ok_or("Claude Code isn't installed on this PC.")?;
     std::fs::create_dir_all(work).map_err(|e| e.to_string())?;
     let (system, blocks) = prompt(req);
     let sys_file = work.join("system.txt");
-    std::fs::write(&sys_file, if system.trim().is_empty() { "You are the Compass assistant." } else { &system })
-        .map_err(|e| e.to_string())?;
+    let system = format!("{}{}", if system.trim().is_empty() { "You are the Compass assistant." } else { &system }, memory_prompt(work));
+    std::fs::write(&sys_file, &system).map_err(|e| e.to_string())?;
     let mut cmd = Command::new(exe);
     cmd.current_dir(work)
         .args(["-p", "--input-format", "stream-json", "--output-format", "stream-json", "--include-partial-messages", "--verbose"])
@@ -200,7 +337,7 @@ pub fn answer(req: &Value, work: &PathBuf, mut on_text: impl FnMut(&str)) -> Res
                         if ev.get("type").and_then(Value::as_str) == Some("content_block_delta") {
                             if let Some(d) = ev.get("delta").filter(|d| d.get("type").and_then(Value::as_str) == Some("text_delta")) {
                                 text.push_str(d.get("text").and_then(Value::as_str).unwrap_or(""));
-                                on_text(&text);
+                                on_text(&split_memory(&text).0);
                             }
                         }
                     }
@@ -221,8 +358,8 @@ pub fn answer(req: &Value, work: &PathBuf, mut on_text: impl FnMut(&str)) -> Res
     }
     let _ = child.wait();
     match result {
-        Some(r) => r,
-        None if !text.is_empty() => Ok(text),
+        Some(r) => r.map(|s| finish(work, &s)),
+        None if !text.is_empty() => Ok(finish(work, &text)),
         None => {
             let mut err = String::new();
             if let Some(mut e) = child.stderr.take() {
@@ -268,6 +405,38 @@ mod tests {
         let secret = std::env::var("RELAY_SECRET").expect("RELAY_SECRET");
         let work = std::env::temp_dir().join("compass-claude-test");
         assert!(serve_once(&url, &secret, &work, "test", |_| {}).unwrap(), "no job came");
+    }
+
+    #[test]
+    fn memory_blocks_are_taken_out_and_kept() {
+        let (clean, cmds) = split_memory("Sure.
+```memory
++ Likes plans before 22:00
+```
+Done.
+```compass
+[]
+```");
+        assert_eq!(cmds, vec!["+ Likes plans before 22:00".to_string()]);
+        assert!(!clean.contains("memory") && clean.contains("Done.") && clean.contains("```compass"));
+        let (partial, _) = split_memory("Okay ```memory
++ half");
+        assert_eq!(partial, "Okay ");
+        let work = std::env::temp_dir().join(format!("compass-mem-test-{}", std::process::id()));
+        let out = finish(&work, "Plan below.
+```memory
++ Studies best in the evening
+```
+```compass
+[1]
+```");
+        assert!(out.contains("*Remembered: Studies best in the evening*") && out.find("Remembered").unwrap() < out.find("```compass").unwrap());
+        assert!(memory_lines(&work).iter().any(|l| l.starts_with("Studies best in the evening")));
+        finish(&work, "```memory
+- studies best
+```");
+        assert!(memory_lines(&work).is_empty());
+        let _ = std::fs::remove_dir_all(memory_file(&work).unwrap().parent().unwrap().parent().unwrap());
     }
 
     #[test]

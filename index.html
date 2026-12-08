@@ -11186,6 +11186,86 @@ function okDate(d){ return /^\d{4}-\d{2}-\d{2}$/.test(String(d||"")) ? String(d)
 function slotOf(a,len){ var n=parseInt(a.slot,10); if(!isFinite(n)) n=1;
   return Math.max(0,Math.min(Math.max(2,(len||3)-1),n-1)); }
 
+/* ══ CLAUDE ══════════════════════════════════════════════════════════
+   With the worker relaying to Claude Code on his PC (aiBackend "claude"),
+   the assistant gets its own prompt instead of the one written for the old
+   provider: short, the week in front of it, and actions it can use. Safe
+   changes (adding, moving, ticking) are applied at once with Undo; anything
+   that deletes waits for his tap. Claude's own memory of him is added by the
+   PC (claude.rs), not here. */
+var CLAUDE_BASE =
+"You are Claude, working as the assistant inside Compass: Navid's own app for his life and his IB Diploma "+
+"(final year in Denmark; exams from 23 April 2027; Maths AA HL, Physics SL, Chemistry HL, Danish B HL, "+
+"Economics SL, Persian A Lit SL, TOK and the EE). You run through Claude Code on his PC, on his own Claude account.\n\n"+
+"How to talk to him: like a sharp friend who knows his week. Answer first, then only what helps. Short paragraphs; "+
+"a list only for steps or a plan. No filler, no praise, no emoji. When something is a bad idea, say so and say why.\n"+
+"Use the live Compass data below instead of asking him what it already shows. If something isn't there, say you "+
+"can't see it rather than guess. Times are 24-hour, Copenhagen time.";
+
+var CLAUDE_ACTIONS =
+"\n\n=== CHANGING HIS COMPASS ===\n"+
+"You change Compass by ending your reply with one fenced block:\n\n"+
+"```compass\n"+
+'[{"do":"block.add","date":"2026-12-10","from":"16:00","to":"16:50","title":"Integration by parts: 14.2 ex. 1-12","subject":"Maths AA HL","kind":"study","info":"Notion 14.2, then check against the markscheme"}]\n'+
+"```\n\n"+
+"Compass applies adding, moving and ticking at once (he can undo), and asks him before anything is deleted. So when "+
+"he asks you to plan, schedule, add, move or tick something, do it in that reply with actions. Don't give him steps "+
+"to click through himself, and don't ask whether you should. Say in a sentence or two what you planned and why, then "+
+"the block. Nothing after the block. Only touch what he asked about.\n\n"+
+"His week (study blocks, hand-ins and homework on the Week page; classes come from Lectio and are not yours to move):\n"+
+'  {"do":"block.add","date":"YYYY-MM-DD","from":"HH:MM","to":"HH:MM","title":"...","subject":"Maths AA HL","kind":"study|hand-in|homework","info":"what exactly to do"}\n'+
+'  {"do":"block.edit","match":"Integration","on":"YYYY-MM-DD","date":"YYYY-MM-DD","from":"HH:MM","to":"HH:MM","title":"...","info":"..."}   give only what changes; moving the start keeps the length\n'+
+'  {"do":"block.done","match":"Integration"}   {"do":"block.undone","match":"..."}   {"do":"block.delete","match":"..."}\n'+
+"- match is a distinctive piece of the block's title as it appears in THIS WEEK below; add \"on\" (its current date) "+
+"when the same title is on several days.\n"+
+"- A block may not overlap a class or another block, and Compass refuses one that does, so place blocks in the free "+
+"time you can see in THIS WEEK. Leave him breaks and a sensible evening; 45 to 90 minutes per block works best.\n"+
+"- A good study block names the exact work: the Notion section, the exercises or the paper, not just the subject.\n\n"+
+"His to-dos, deadlines and revision:\n"+
+'  {"do":"task.add","text":"...","bucket":"inbox|today|week|waiting|someday","mins":30}   {"do":"task.done","match":"..."}   {"do":"task.edit","match":"...","text":"...","bucket":"..."}   {"do":"task.delete","match":"..."}\n'+
+'  {"do":"big3.set","slot":1,"text":"...","mins":60}   one of today\'s three to-dos\n'+
+'  {"do":"deadline.add","title":"...","date":"YYYY-MM-DD","subject":"Chemistry HL","type":"IA|EE|TOK|Exam|Aflevering|Test"}   {"do":"deadline.done","match":"..."}\n'+
+'  {"do":"revise.add","subject":"Chemistry HL","topic":"Le Chatelier and Kc"}\n'+
+"Dates are YYYY-MM-DD; today's date is in the context. Never invent a deadline he didn't give you.";
+
+function c2(n){ return (n<10?"0":"")+n; }
+function claudeWeek(){
+  var P=window.CompassPlanner; if(!P||!P.blocks||!P.lessons) return "";
+  var SN={ma:"Maths AA HL",ke:"Chemistry HL",fy:"Physics SL",da:"Danish B HL",eo:"Economics SL",fa:"Persian A Lit",th:"TOK",gen:"General"};
+  var WD=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"], n=new Date(), out=["\n\n=== THIS WEEK: his classes and plan, today first ==="];
+  for(var i=0;i<8;i++){
+    var d=new Date(n.getFullYear(),n.getMonth(),n.getDate()+i,12), k=d.getFullYear()+"-"+c2(d.getMonth()+1)+"-"+c2(d.getDate());
+    var items=[];
+    try{ (P.lessons(k)||[]).forEach(function(l){ if(l.status==="cancelled") return;
+      items.push({s:l.s,line:l.s+"–"+l.e+"  class: "+(SN[l.sub]||l.sub||"")+(l.topic?" · "+l.topic:"")}); }); }catch(e){}
+    try{ (P.blocks()||[]).forEach(function(b){ if(b.d!==k) return;
+      items.push({s:b.s,line:b.s+"–"+b.e+"  block: “"+b.t+"” ("+(SN[b.sub]||"General")+", "+(b.k==="proj"?"hand-in":b.k==="hw"?"homework":"study")+")"+(b.done?" ✓ done":"")}); }); }catch(e){}
+    items.sort(function(a,b){ return a.s<b.s?-1:a.s>b.s?1:0; });
+    out.push(WD[d.getDay()]+" "+k+(i===0?" — today, now "+c2(n.getHours())+":"+c2(n.getMinutes()):"")+(items.length?"":": nothing yet"));
+    items.forEach(function(x){ out.push("  "+x.line); });
+  }
+  return out.join("\n");
+}
+function claudeNotion(){
+  var NC=window.CompassNotion, P=NC&&NC.picker?NC.picker():null; if(!P||!P.subs.length) return "";
+  var out=["\n\n=== OPEN IN HIS NOTION SYLLABUS (what each subject has in progress, waiting for revision, or next) ==="];
+  P.subs.forEach(function(s){
+    var ch=s.ch.slice(0,3).map(function(c){
+      var open=c.secs.filter(function(x){ return !x.d; }), planned=c.secs.filter(function(x){ return x.b; }).length;
+      return c.label+" ["+(c.st||"no status")+"]: "+open.slice(0,3).map(function(x){ return x.t; }).join("; ")+(open.length>3?"; +"+(open.length-3)+" more":"")+(planned?" ("+planned+" already planned)":"");
+    });
+    if(ch.length) out.push(s.name+" — "+ch.join(" | "));
+  });
+  return out.length>1 ? out.join("\n") : "";
+}
+function claudeSystem(m){
+  return CLAUDE_BASE + (MODES[m].core||"") + CLAUDE_ACTIONS + QUERY_SPEC
+    + (notionOn ? NOTION_SPEC : "") + (schedOn ? SCHEDULE_SPEC : "")
+    + "\n\n=== LIVE COMPASS CONTEXT ===\n" + snapshot(m) + claudeWeek() + claudeNotion();
+}
+/* What Compass may apply without waiting for his tap: nothing that deletes. */
+function autoApply(a){ return /^(block\.(add|edit|done|undone)|task\.(add|edit|done)|big3\.set|deadline\.(add|done)|revise\.add)$/.test(String(a&&a.do||"")); }
+
 /* Pull the action block out of the reply text. */
 function splitActions(txt){
   txt=String(txt||"");
@@ -11231,9 +11311,15 @@ function resolveSubj(name){
   }catch(e){}
   return name;
 }
+function bDay(d){ var k=okDate(d); return k ? new Date(k+"T12:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"}) : "?"; }
 function describe(a){
   var c;
   switch(a.do){
+    case "block.add":   return {t:"Plan "+qt(a.title)+" · "+esc(bDay(a.date))+" "+esc(okTime(a.from)||"?")+"\u2013"+esc(okTime(a.to)||"?")+(a.subject?" \u00b7 "+esc(clip(a.subject,24)):"")};
+    case "block.edit":  return {t:"Change "+qt(a.match)+((a.date||a.from)?" \u2192 "+esc((a.date?bDay(a.date)+" ":"")+(okTime(a.from)||"")+(okTime(a.to)?"\u2013"+okTime(a.to):"")):"")+(a.title?" \u00b7 rename to "+qt(a.title):"")};
+    case "block.done":  return {t:"Tick off "+qt(a.match)+" in your week"};
+    case "block.undone":return {t:"Untick "+qt(a.match)+" in your week"};
+    case "block.delete":return {t:"Remove "+qt(a.match)+" from your week", del:true};
     case "task.add":
       c=[]; if(okMins(a.mins)) c.push(okMins(a.mins)+" min"); if(a.plan) c.push("with a plan");
       return {t:"Add task "+qt(a.text)+" to "+(BK[okBucket(a.bucket)]||"Inbox")+(c.length?" · "+c.join(", "):"")};
@@ -11356,9 +11442,66 @@ function dayRec(S,k){
   return o;
 }
 
+/* ── week blocks (S.plan.blocks), for the assistant ── */
+var BK_KIND={study:"study",proj:"proj",handin:"proj","hand-in":"proj",homework:"hw",hw:"hw"};
+var BK_SUBN={ma:"Maths AA HL",ke:"Chemistry HL",fy:"Physics SL",da:"Danish B HL",eo:"Economics SL",fa:"Persian A Lit",th:"TOK",gen:"General"};
+function bkCode(n){ n=String(n||"").toLowerCase();
+  if(/math/.test(n)) return "ma"; if(/chem/.test(n)) return "ke"; if(/phys/.test(n)) return "fy"; if(/danish|dansk/.test(n)) return "da";
+  if(/econ/.test(n)) return "eo"; if(/persian|farsi/.test(n)) return "fa"; if(/tok|theory/.test(n)) return "th"; return "gen"; }
+function bkList(S){ if(!S.plan||typeof S.plan!=="object") S.plan={v:1,blocks:[],lessonEdits:{},extraLessons:[]}; if(!Array.isArray(S.plan.blocks)) S.plan.blocks=[]; return S.plan.blocks; }
+function bkMin(h){ return (+h.slice(0,2))*60+(+h.slice(3,5)); }
+function bkHM(m){ m=Math.max(0,Math.min(23*60+59,m)); return (m<600?"0":"")+Math.floor(m/60)+":"+((m%60)<10?"0":"")+(m%60); }
+function bkClash(S,d,s,e,skip){
+  var b=bkList(S).filter(function(x){ return x!==skip && x.d===d && s<x.e && e>x.s; })[0];
+  if(b) return "it overlaps \u201c"+b.t+"\u201d ("+b.s+"\u2013"+b.e+")";
+  var P=window.CompassPlanner, ls=[]; try{ ls=P&&P.lessons?P.lessons(d):[]; }catch(err){}
+  var l=ls.filter(function(x){ return x.status!=="cancelled" && s<x.e && e>x.s; })[0];
+  if(l) return "it overlaps his "+(BK_SUBN[l.sub]||"")+" class ("+l.s+"\u2013"+l.e+")";
+  return null;
+}
+function bkPick(S,a){
+  var q=clip(a.match,120).toLowerCase(); if(!q) return {err:"no block named"};
+  var hits=bkList(S).filter(function(x){ return String(x.t||"").toLowerCase().indexOf(q)>=0; });
+  var on=okDate(a.on); if(on) hits=hits.filter(function(x){ return x.d===on; });
+  if(!hits.length) return {err:"no block in his week matches \u201c"+esc(clip(a.match,40))+"\u201d"};
+  if(hits.length>1){
+    var today=iso(new Date()), up=hits.filter(function(x){ return x.d>=today; }).sort(function(x,y){ return (x.d+x.s)<(y.d+y.s)?-1:1; });
+    if(up.length && up.every(function(x){ return x.t===up[0].t; })) return {b:up[0]};
+    return {err:hits.length+" blocks match \u2014 say which day with \"on\""};
+  }
+  return {b:hits[0]};
+}
 function runAct(S,a,today){
   var r,t,b,m,v;
   switch(a.do){
+    case "block.add": {
+      var bd=okDate(a.date), bf=okTime(a.from), bt=okTime(a.to), bti=clip(a.title,100);
+      if(!bti) return "the block had no title";
+      if(!bd) return "the date wasn't a real YYYY-MM-DD date";
+      if(!bf||!bt) return "the times weren't in 16:00 form";
+      if(bt<=bf) return "the end wasn't after the start";
+      var bc=bkClash(S,bd,bf,bt,null); if(bc) return bc;
+      bkList(S).push({id:"b"+Date.now().toString(36)+Math.random().toString(36).slice(2,6), d:bd, s:bf, e:bt, t:bti,
+        sub:bkCode(a.subject), k:BK_KIND[String(a.kind||"study").toLowerCase()]||"study", info:clip(a.info,400), src:"Claude", done:false, edited:true});
+      return null;
+    }
+    case "block.edit": {
+      var pb=bkPick(S,a); if(pb.err) return pb.err; var x=pb.b, len=bkMin(x.e)-bkMin(x.s);
+      var nd=a.date?okDate(a.date):x.d, nf=a.from?okTime(a.from):x.s, nt=a.to?okTime(a.to):(a.from?null:x.e);
+      if(!nd||!nf) return "a date or time wasn't valid";
+      if(!nt) nt=bkHM(bkMin(nf)+len);
+      if(nt<=nf) return "that would end before it starts";
+      var ec=bkClash(S,nd,nf,nt,x); if(ec) return ec;
+      x.d=nd; x.s=nf; x.e=nt; if(a.title) x.t=clip(a.title,100); if(a.info!=null) x.info=clip(a.info,400);
+      if(a.subject) x.sub=bkCode(a.subject); if(a.kind) x.k=BK_KIND[String(a.kind).toLowerCase()]||x.k; x.edited=true;
+      return null;
+    }
+    case "block.done": case "block.undone": {
+      var pd=bkPick(S,a); if(pd.err) return pd.err; pd.b.done=(a.do==="block.done"); return null;
+    }
+    case "block.delete": {
+      var px=bkPick(S,a); if(px.err) return px.err; S.plan.blocks=S.plan.blocks.filter(function(y){ return y!==px.b; }); return null;
+    }
     case "task.add":
       v=clip(a.text,200); if(!v) return "the task had no text";
       S.tasks.push({id:actId(), text:v, bucket:okBucket(a.bucket)||"inbox", done:false,
@@ -11473,7 +11616,7 @@ async function applyActs(msg){
   var S=B.get();
   /* Every key an action can write has to be in here, or Undo silently leaves
      that part changed. Add to both lists together. */
-  var before=JSON.parse(JSON.stringify({tasks:S.tasks, ms:S.ms, rev:S.rev, days:S.days, classes:S.classes||[]}));
+  var before=JSON.parse(JSON.stringify({tasks:S.tasks, ms:S.ms, rev:S.rev, days:S.days, classes:S.classes||[], plan:S.plan||{}}));
   var today=iso(new Date()), out=[];
   var pre=preOpen(msg.acts);          // fires now, while his tap still counts
   msg.busy=true; paint();
@@ -11487,6 +11630,7 @@ async function applyActs(msg){
   msg.result=out;
   msg.undo=before;
   B.set(S); if(B.touch) B.touch(); B.render();
+  try{ if(window.CompassPlanner) window.CompassPlanner.render(); document.dispatchEvent(new CustomEvent("compass:plan-changed")); }catch(e){}
   paint(); saveChats();
   toast(out.filter(Boolean).length ? "Applied with some misses" : "Applied");
 }
@@ -11494,6 +11638,7 @@ function undoActs(msg){
   if(!msg.undo) return;
   B.set(JSON.parse(JSON.stringify(msg.undo)));
   if(B.touch) B.touch(); B.render();
+  try{ if(window.CompassPlanner) window.CompassPlanner.render(); document.dispatchEvent(new CustomEvent("compass:plan-changed")); }catch(e){}
   msg.result=null; msg.undo=null; msg.undone=true;
   paint(); saveChats();
   toast("Reverted");
@@ -13524,6 +13669,9 @@ var MODES = {
 };
 
 
+/* The part of each mode that is the mode itself, without BASE or the specs added below;
+   the Claude prompt (claudeSystem) builds on this instead of the older provider's BASE. */
+Object.keys(MODES).forEach(function(k){ MODES[k].core = MODES[k].sys.slice(BASE.length); });
 Object.keys(ACT_MODES).forEach(function(k){ if(MODES[k]) MODES[k].sys += ACTIONS_SPEC; });
 /* Lookups only read, so every mode gets them — a tutor answer benefits from his
    real deadlines just as much as an Advise one does. */
@@ -14739,6 +14887,7 @@ async function orchestrate(slot){
       slot.body = sp.body || (writes.length ? "Here\u2019s what I\u2019d change:" : "");
       slot.acts = writes.length ? writes : null;
       if(!slot.acts && !slot.body) slot.body = slot.content;
+      if(slot.acts && aiBackend==="claude" && slot.acts.every(autoApply)) setTimeout(function(){ applyActs(slot); }, 0);
     }
     return;
   }
@@ -14760,7 +14909,7 @@ function readKey(a){ try{ return JSON.stringify(a); }catch(e){ return String(a&&
    desktop `spec()` returns "" and this line adds nothing at all. */
 function baseMessages(){
   var A = agent();
-  var sys = MODES[mode].sys
+  var sys = aiBackend==="claude" ? claudeSystem(mode) : MODES[mode].sys
     + (notionOn ? NOTION_SPEC : "")
     + (schedOn ? SCHEDULE_SPEC : "")
     + (A ? A.spec() : "")
@@ -14774,6 +14923,9 @@ function baseMessages(){
        byte-identical to what it was. */
     + (A ? EXTRACT_SPEC : "")
     + "\n\n=== LIVE COMPASS CONTEXT ===\n" + snapshot(mode);
+  /* Claude's prompt is complete on its own: no desktop screen or file tools, which
+     only distracted it from his week. */
+  if(aiBackend==="claude") sys = claudeSystem(mode);
   var sl=history.slice(0,-1).slice(-12), rich=-1;
   for(var k=sl.length-1;k>=0;k--){ if(sl[k].role==="user" && sl[k].api){ rich=k; break; } }
   return [{role:"system", content:sys}].concat(sl.map(function(m,k){
