@@ -3596,6 +3596,98 @@ html:root:not(#z) body.workspace .ck-greet{text-align:left!important}
   html:root:not(#z) body.workspace .tgnav{background:var(--surface)!important;border:1px solid var(--border)!important;box-shadow:var(--shadow-lg)!important}
   html:root:not(#z) body.workspace .tgnav button[aria-selected="true"]{color:var(--ink)!important}
 }
+
+/* ══ Focus: sit a paper ══ */
+#s-focus .fsetcol{display:flex;flex-direction:column;gap:16px;min-width:0}
+#s-focus .fsetcol>.card{margin:0!important}
+.fexcard{padding:22px 24px 20px!important;min-width:0}
+.fex-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.fex-k{display:block;font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+.fexcard h2{font-size:26px!important;line-height:1.05!important;margin:0!important}
+.fex-len{text-align:right;flex:none}
+.fex-len b{display:block;font-family:var(--display);font-size:34px;font-weight:500;line-height:1;letter-spacing:-.02em;font-variation-settings:"wdth" 80;color:var(--ink)}
+.fex-len b small{font-size:.48em;color:var(--muted);margin:0 2px 0 1px}
+.fex-len span{font-size:11.5px;color:var(--muted)}
+.fex-lede{font-size:13px;color:var(--muted);line-height:1.5;margin:10px 0 0;max-width:60ch}
+.fexcard .lbl{display:block;margin:14px 0 7px!important}
+.fexcard .pills{display:flex;flex-wrap:wrap;gap:6px}
+.fexcard .pills button{padding:6px 12px!important;font-size:12px!important}
+.fexcard .pills button small{font-weight:500;opacity:.7;margin-left:2px;font-size:11px}
+.fex-row{display:grid;grid-template-columns:minmax(0,1.7fr) repeat(3,minmax(0,1fr));gap:0 10px;align-items:end}
+.fex-f{display:block;min-width:0}
+.fex-f .fld{width:100%;min-width:0}
+.fex-strip{display:flex;gap:3px;margin:18px 0 0;height:26px}
+.fex-strip i{display:flex;align-items:center;justify-content:center;border-radius:8px;min-width:0;overflow:hidden;font-style:normal}
+.fex-strip i.rd{border:1.5px dashed var(--axis);min-width:66px}
+.fex-strip i.wr{background:color-mix(in srgb,var(--accent) 78%,transparent)}
+.fex-strip i.l15{background:var(--warn);min-width:30px}
+.fex-strip em{font-style:normal;font-size:11px;font-weight:700;color:#fff;white-space:nowrap;padding:0 6px;overflow:hidden;text-overflow:ellipsis}
+.fex-strip i.rd em{color:var(--muted)}
+.fex-strip i.l15 em{color:#1d1300}
+.fex-go{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;margin-top:18px}
+.fex-go .primary{padding:12px 24px!important;font-size:15px!important}
+.fex-go .fset-end{font-size:14px;color:var(--ink-2)}.fex-go .fset-end b{color:var(--ink)}
+@media(max-width:760px){
+  .fexcard{padding:18px 16px!important}
+  .fexcard h2{font-size:22px!important}
+  .fex-len b{font-size:28px}
+  .fex-row{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .fex-row>.fex-f:first-child{grid-column:1/-1}
+  .fex-go .primary{flex:1}
+}
+/* the live card while sitting a paper */
+.fexam-bn{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:3px;max-width:420px;margin:0 auto 12px;padding:10px 16px;border-radius:14px;text-align:center;
+  background:color-mix(in srgb,currentColor 12%,transparent);color:inherit}
+.fexam-bn b{font-size:15px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;line-height:1.2}
+.fexam-bn span{font-size:12.5px;line-height:1.4;opacity:.92}
+.fexam-bn.read{background:#fff;color:#8f2236;box-shadow:0 8px 22px rgba(0,0,0,.18)}
+.fexam-bn.last{background:#ffb547;color:#2a1a00}
+.fLiveCard.isexam .fseg.rd{background:transparent!important;border:1.5px dashed currentColor!important;opacity:.85}
+@media(min-width:761px){ .fLiveCard.isexam .fexam-bn{margin-right:96px;margin-left:96px} }
+
+/* ══ Past papers: the mistake ledger ══ */
+#s-papers .pp-exam{margin:-4px 0 14px;font-size:13px;color:var(--ink-2);line-height:1.5}
+#s-papers .ml-box{margin-top:18px;padding-top:16px;border-top:1px solid var(--border)}
+#s-papers .ml-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:10px}
+#s-papers .ml-head h3{font-size:15px;font-weight:700;margin:0 0 3px;color:var(--ink)}
+#s-papers .ml-head p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.45;max-width:62ch}
+#s-papers .ml-count{flex:none;font-size:12px;font-weight:700;color:var(--ink-2);background:var(--surface-2);border-radius:999px;padding:5px 11px;white-space:nowrap}
+#s-papers .ml-rows{display:flex;flex-direction:column;gap:8px}
+#s-papers .ml-row{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1.3fr) 86px 38px;gap:8px;align-items:center}
+#s-papers .ml-row .fld{width:100%;min-width:0;padding:8px 10px;font-size:13.5px}
+#s-papers .ml-x{width:38px;height:38px;padding:0!important;font-size:18px;line-height:1;display:grid;place-items:center;color:var(--muted)!important}
+#s-papers .ml-add{margin-top:10px}
+#s-papers .ml-src{margin:10px 0 0;font-size:12px;color:var(--muted)}
+@media(max-width:760px){
+  #s-papers .ml-head{flex-direction:column}
+  #s-papers .ml-row{grid-template-columns:minmax(0,1fr) 76px 38px;padding:10px;border-radius:12px;background:var(--surface-2)}
+  #s-papers .ml-row .ml-topic{grid-column:1/-1}
+}
+#s-papers .ml-card .pp-gridhd{margin-bottom:12px}
+#s-papers .ml-sub{font-size:12px;color:var(--muted)}
+#s-papers .ml-bar{display:flex;gap:3px;height:14px;border-radius:999px;overflow:hidden}
+#s-papers .ml-bar i{display:block;min-width:4px}
+#s-papers .ml-legend{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+#s-papers .ml-lg{display:grid;grid-template-columns:10px minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:8px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--surface-2)}
+#s-papers .ml-lg i{width:10px;height:10px;border-radius:3px;grid-row:1}
+#s-papers .ml-lg span{font-size:12px;font-weight:600;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#s-papers .ml-lg b{font-size:16px;font-weight:700;color:var(--ink);grid-row:1/3;grid-column:3}
+#s-papers .ml-lg em{grid-column:2;font-style:normal;font-size:11.5px;color:var(--muted)}
+#s-papers .ml-lg.none{opacity:.55}
+#s-papers .ml-h{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:18px 0 8px}
+#s-papers .ml-tops{display:flex;flex-direction:column;gap:7px}
+#s-papers .ml-top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 40px;gap:12px;align-items:center}
+#s-papers .ml-tn{font-size:13px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#s-papers .ml-tb{display:block;height:10px;border-radius:999px;background:var(--surface-2);overflow:hidden}
+#s-papers .ml-tb>span{display:flex;height:100%;gap:2px;border-radius:999px;overflow:hidden}
+#s-papers .ml-tb i{display:block}
+#s-papers .ml-top b{font-size:13px;text-align:right;color:var(--ink-2)}
+#s-papers .ml-foot{margin:14px 0 0;font-size:12px;color:var(--muted)}
+@media(max-width:760px){
+  #s-papers .ml-legend{grid-template-columns:1fr 1fr}
+  #s-papers .ml-lg span{white-space:normal;line-height:1.25}
+  #s-papers .ml-top{grid-template-columns:minmax(0,1fr) 72px 34px;gap:8px}
+}
 </style>
 </head>
 <body class="workspace">
@@ -4881,8 +4973,19 @@ var F_ALERTS={
     notes:[[587,.3],[784,.3],[988,.75]] },      /* rising: stand up */
   done:{ t:"Session complete",
     b:"That is the whole thing done. Stop while you are ahead.",
+    notes:[[523,.26],[659,.26],[784,.26],[1047,.9]] },
+  /* Sitting a paper: the three moments an invigilator would call out. */
+  examWrite:{ t:"Reading time is over",
+    b:"Pens up. You may start writing.",
+    notes:[[587,.3],[784,.3],[988,.75]] },
+  exam15:{ t:"15 minutes left",
+    b:"Finish the question you are on, then check your answers.",
+    notes:[[880,.32],[880,.7]] },
+  examEnd:{ t:"Pens down",
+    b:"Time is up. Log your score and where the marks went.",
     notes:[[523,.26],[659,.26],[784,.26],[1047,.9]] }
 };
+var fNote15T=null, f15Cued=false;
 
 function fAudioCtx(){
   if(fAudio) return fAudio;
@@ -4933,6 +5036,8 @@ function fCancelCue(){
   fCued.forEach(function(o){ try{ o.stop(0); }catch(e){} try{ o.disconnect(); }catch(e){} });
   fCued=[];
   if(fNoteT){ clearTimeout(fNoteT); fNoteT=null; }
+  if(fNote15T){ clearTimeout(fNote15T); fNote15T=null; }
+  f15Cued=false;
 }
 /* What happens at the end of the segment now running. */
 function fNextKind(){
@@ -4940,7 +5045,13 @@ function fNextKind(){
   var w=fWhere(fPos());
   if(w.k==="end") return null;
   var last = w.i+1 >= S.timer.seg.length;
+  if(S.timer.exam) return last ? "examEnd" : "examWrite";
   return last ? "done" : (w.k==="f" ? "blockEnd" : "breakEnd");
+}
+/* The kind announced when the clock has just crossed into segment w. */
+function fCrossKind(w){
+  if(S.timer && S.timer.exam) return "examWrite";
+  return w.k==="b" ? "blockEnd" : "breakEnd";
 }
 function fCue(){
   fCancelCue();
@@ -4958,6 +5069,15 @@ function fCue(){
   }
   /* Backup for the notification only — the sound is already on the audio clock. */
   if(F.notify) fNoteT=setTimeout(function(){ fAnnounce(kind, true); }, left*1000+150);
+  /* A paper also gets the invigilator's "15 minutes left", scheduled the same way. */
+  var ex=S.timer.exam, to15=fLeftTotal()-900;
+  if(ex && !ex.w15 && to15>0){
+    if(F.sound && fPrimed){
+      var c2=fAudioCtx();
+      if(c2){ fCued=fCued.concat(fPlayPattern(c2, c2.currentTime+to15, "exam15")); f15Cued=true; }
+    }
+    if(F.notify) fNote15T=setTimeout(function(){ fAnnounce("exam15", true); }, to15*1000+150);
+  }
 }
 /* Fired by the tick when it sees a boundary, and by the backup timeout above.
    Either can be first, so it de-duplicates on the segment it is announcing. */
@@ -5246,9 +5366,9 @@ function fMapHTML(seg, curIdx, curPct){
     var done = curIdx!=null && i<curIdx;
     var cur  = curIdx!=null && i===curIdx;
     var pct  = done ? 100 : (cur ? Math.max(0,Math.min(100,curPct*100)) : 0);
-    return '<i class="fseg '+(g.k==="b"?"br":"fo")+(cur?" cur":"")+(done?" was":"")+'"'
+    return '<i class="fseg '+(g.k==="b"?"br":"fo")+(g.rd?" rd":"")+(cur?" cur":"")+(done?" was":"")+'"'
       + ' style="flex:'+g.s+' 1 0"'
-      + ' title="'+(g.k==="b"?"Break":"Deep work")+' \u00b7 '+mins+' min">'
+      + ' title="'+(g.k==="b"?"Break":g.rd?"Reading time":"Deep work")+' \u00b7 '+mins+' min">'
       + '<span class="fill" data-fseg="'+i+'" style="width:'+pct+'%"></span>'
       + (g.k==="f" ? '<em>'+mins+'</em>' : '')
       + '</i>';
@@ -5320,7 +5440,10 @@ function fBroadcast(on){
    Focus tab skipped the one check that matters. Both go through here now, and
    both remember the answer for the rest of the day. */
 function fStartGated(totalMin, label, sub, skip, link, tasks){
-  if(T().gate.phone){ fStart(totalMin, label, sub, skip, link, tasks); return; }
+  fGate(function(){ fStart(totalMin, label, sub, skip, link, tasks); });
+}
+function fGate(go){
+  if(T().gate.phone){ go(); return; }
   openModal('<h2>Phone in another room?</h2>'
     +'<div class="md">Not face down. Not in your pocket. A phone in sight costs measurable working memory even switched off (Ward et al., 2017).</div>'
     +'<div class="row"><button class="primary" id="gYes">It\'s in another room now</button>'
@@ -5328,12 +5451,160 @@ function fStartGated(totalMin, label, sub, skip, link, tasks){
     function(root){
       on(root.querySelector("#gYes"),"click",function(){
         T().gate.phone=true; touch(); closeModal(); renderGate();
-        fStart(totalMin, label, sub, skip, link, tasks);
+        go();
       });
       on(root.querySelector("#gNo"),"click",function(){
-        closeModal(); fStart(totalMin, label, sub, skip, link, tasks);
+        closeModal(); go();
       });
     });
+}
+
+/* ══════════ SIT A PAPER ══════════
+   IB exam conditions on the same clock: five minutes of reading time with
+   pens down, then the paper's real length, the invigilator's "15 minutes
+   left", and at pens down the Past papers form opens for the score and the
+   lost marks. The session is an ordinary S.timer with two focus segments,
+   the first marked rd (reading), and S.timer.exam naming the paper. Music
+   doesn't follow it: exam conditions are quiet. */
+var F_EXAM_READ=5;
+/* Minutes of writing per paper, from the IB subject guides his exams follow
+   (sciences first assessed 2025). Reading time is extra on every paper. */
+var F_EXAM_LEN=[
+  [/math/i,              {HL:{1:120,2:120,3:60}, SL:{1:90,2:90}}],
+  [/phys/i,              {HL:{1:120,2:150},      SL:{1:90,2:90}}],
+  [/chem/i,              {HL:{1:120,2:150},      SL:{1:90,2:90}}],
+  [/econ/i,              {HL:{1:75,2:105,3:105}, SL:{1:75,2:105}}],
+  [/dan|lang\w* b\b/i,   {HL:{1:90,2:120},       SL:{1:75,2:105}}],
+  [/pers|farsi|lit/i,    {HL:{1:135,2:105},      SL:{1:75,2:105}}]
+];
+function fExamSub(id){ return S.subjects.filter(function(x){ return x && x.id===id; })[0]||null; }
+function fExamLevel(su){ return /\bHL\b/.test((su.name||"")+" "+(su.level||"")) ? "HL" : "SL"; }
+function fExamTable(su){
+  for(var i=0;i<F_EXAM_LEN.length;i++) if(F_EXAM_LEN[i][0].test(su.name||"")) return F_EXAM_LEN[i][1][fExamLevel(su)];
+  return {1:90,2:90};
+}
+function fExamPapers(su){ return Object.keys(fExamTable(su)); }
+function fExamMins(su, paper){ return fExamTable(su)[paper] || 90; }
+function fExamSeg(len){ return [{k:"f", s:F_EXAM_READ*60, rd:1}, {k:"f", s:len*60}]; }
+/* Past sessions, newest first: May's papers are out by July, November's by the new year. */
+function fExamSessions(){
+  var d=new Date(), cur=d.getMonth()>=6 ? {ses:"May",year:d.getFullYear()} : {ses:"Nov",year:d.getFullYear()-1}, out=[];
+  while(cur.year>=2014){ out.push(cur); cur = cur.ses==="Nov" ? {ses:"May",year:cur.year} : {ses:"Nov",year:cur.year-1}; }
+  return out;
+}
+/* The newest session of this paper he hasn't logged yet. */
+function fExamNext(sub, paper){
+  var done=(S.papers||[]).filter(function(p){ return p && p.sub===sub && String(p.paper)===String(paper); });
+  var L=fExamSessions();
+  for(var i=0;i<L.length;i++){
+    var s=L[i]; if(!done.some(function(p){ return p.ses===s.ses && +p.year===s.year; })) return s;
+  }
+  return L[0];
+}
+function fExamCfg(){
+  var F=fCfg(); if(!F.exam || typeof F.exam!=="object") F.exam={};
+  var e=F.exam;
+  if(!fExamSub(e.sub)){ var s0=S.subjects.filter(function(x){ return x && x.id; })[0]; e.sub=s0?s0.id:null; e.paper="1"; e.ses=null; }
+  var su=fExamSub(e.sub); if(!su) return e;
+  if(fExamPapers(su).indexOf(String(e.paper))<0){ e.paper=fExamPapers(su)[0]; e.ses=null; }
+  if(!e.ses || !e.year){ var nx=fExamNext(e.sub, e.paper); e.ses=nx.ses; e.year=nx.year; }
+  if(typeof e.tz!=="string") e.tz="";
+  return e;
+}
+function fExamReading(w){ var t=S.timer; return !!(t && t.exam && w && t.seg[w.i] && t.seg[w.i].rd); }
+function fExamPhase(w){ var t=S.timer; if(!t || !t.exam) return ""; return fExamReading(w) ? "read" : (fLeftTotal()<=900 ? "last" : "write"); }
+function fStateLabel(t, w){
+  if(!t.on) return "Paused";
+  if(t.exam){ var ph=fExamPhase(w); return ph==="read" ? "Reading time" : ph==="last" ? "Last 15 min" : "Writing"; }
+  return w.k==="b" ? "Break" : "Block "+fBlockNo(w.i)+" / "+fBlocks(t.seg);
+}
+function fExamBanner(w){
+  var ph=fExamPhase(w); if(!ph) return "";
+  var txt = ph==="read" ? '<b>Pens down</b><span>Reading time. Read every question and plan, but don’t write yet.</span>'
+    : ph==="last" ? '<b>15 minutes left</b><span>Finish the question you are on, then check your answers.</span>'
+    : '<b>Pens up</b><span>Write. No notes, no breaks, phone away, exactly as on the day.</span>';
+  return '<div class="fexam-bn '+ph+'" data-fexph="'+ph+'" role="status">'+txt+'</div>';
+}
+function fExamLabel(su, e){ return su.name+" · Paper "+e.paper+" · "+e.ses+" "+e.year+(e.tz?" "+e.tz:""); }
+
+function fExamHTML(){
+  var e=fExamCfg(), su=fExamSub(e.sub); if(!su) return '';
+  var len=fExamMins(su, e.paper), sess=fExamSessions(), years=[];
+  sess.forEach(function(s){ if(years.indexOf(s.year)<0) years.push(s.year); });
+  if(years.indexOf(+e.year)<0) years.unshift(+e.year);
+  if(years[0]<new Date().getFullYear()) years.unshift(new Date().getFullYear());
+  var opt=function(list,v){ return list.map(function(a){ var val=Array.isArray(a)?a[0]:a, lab=Array.isArray(a)?a[1]:a;
+    return '<option value="'+esc(val)+'"'+(String(val)===String(v)?' selected':'')+'>'+esc(lab)+'</option>'; }).join(''); };
+  var w15=Math.max(0, len-15);
+  return '<div class="card fexcard" data-fexam-setup="1">'
+    + '<div class="fex-head"><div><span class="fex-k">Exam conditions</span><h2>Sit a paper</h2></div>'
+    +   '<div class="fex-len"><b>'+fDurHTML(len)+'</b><span>+ '+F_EXAM_READ+' min reading</span></div></div>'
+    + '<p class="fex-lede">Five minutes of reading time with pens down, then the paper’s real length. A chime when writing starts and at 15 minutes left. At pens down, the score and mistakes form opens.</p>'
+    + '<span class="lbl">Subject</span>'
+    + '<div class="pills fex-subs">'+S.subjects.filter(function(x){ return x && x.id; }).map(function(x){
+        return '<button type="button" data-fexsub="'+esc(x.id)+'" aria-pressed="'+(x.id===e.sub)+'">'+esc(x.name)+'</button>'; }).join('')+'</div>'
+    + '<div class="fex-row">'
+    +   '<div class="fex-f"><span class="lbl">Paper</span><div class="pills">'+fExamPapers(su).map(function(p){
+          return '<button type="button" data-fexpaper="'+p+'" aria-pressed="'+(String(p)===String(e.paper))+'" aria-label="Paper '+p+', '+fHrs(fExamMins(su,p))+'">P'+p+' <small>· '+fHrs(fExamMins(su,p))+'</small></button>'; }).join('')+'</div></div>'
+    +   '<label class="fex-f"><span class="lbl">Session</span><select class="fld sm" data-fexf="ses">'+opt(["May","Nov"],e.ses)+'</select></label>'
+    +   '<label class="fex-f"><span class="lbl">Year</span><select class="fld sm" data-fexf="year">'+opt(years,e.year)+'</select></label>'
+    +   '<label class="fex-f"><span class="lbl">Timezone</span><select class="fld sm" data-fexf="tz">'+opt([["","—"],"TZ0","TZ1","TZ2"],e.tz)+'</select></label>'
+    + '</div>'
+    + '<div class="fex-strip" aria-hidden="true">'
+    +   '<i class="rd" style="flex:'+F_EXAM_READ+' 1 0"><em>Read '+F_EXAM_READ+'m</em></i>'
+    +   '<i class="wr" style="flex:'+w15+' 1 0"><em>Write '+fHrs(len)+'</em></i>'
+    +   (len>15 ? '<i class="l15" style="flex:15 1 0"><em>15</em></i>' : '')
+    + '</div>'
+    + '<div class="fex-go"><button class="primary" data-fexgo="1">Start the paper</button>'
+    +   '<span class="fset-end">Pens down at <b>'+fEta((F_EXAM_READ+len)*60)+'</b></span></div>'
+    + '</div>';
+}
+function fBindExam(root){
+  var box=root.querySelector("[data-fexam-setup]"); if(!box) return;
+  var e=fExamCfg();
+  each("[data-fexsub]",box,function(b){ on(b,"click",function(){ e.sub=b.dataset.fexsub; e.paper="1"; e.ses=null; touch(); fPaint(true); }); });
+  each("[data-fexpaper]",box,function(b){ on(b,"click",function(){ e.paper=b.dataset.fexpaper; e.ses=null; touch(); fPaint(true); }); });
+  each("[data-fexf]",box,function(s){ on(s,"change",function(){
+    e[s.dataset.fexf] = s.dataset.fexf==="year" ? +s.value : s.value; touch(); s.blur(); fPaint(true); }); });
+  on(box.querySelector("[data-fexgo]"),"click",fStartExam);
+}
+function fStartExam(){
+  var e=fExamCfg(), su=fExamSub(e.sub); if(!su) return;
+  var F=fCfg(), len=fExamMins(su, e.paper), label=fExamLabel(su, e);
+  fAudioPrime();                       /* while we still have the gesture */
+  if(F.notify) fAskNotify();
+  fGate(function(){
+    if(fLive()) fStop();
+    S.timer={ v:2, on:true, startAt:Date.now(), paused:0, pausedAt:null,
+      seg:fExamSeg(len), logged:0, label:label, sub:su.id, planMin:len+F_EXAM_READ,
+      link:null, tasks:null, cur:0, cut:null,
+      exam:{sub:su.id, paper:String(e.paper), ses:e.ses, year:+e.year, tz:e.tz||"", len:len*60, w15:false} };
+    fPickLink=null; fPickLinks=[];
+    fSaid=null; fLastSeg=null; touch(); fLoop(); fCue(); fPaint(true); renderToday();
+  });
+}
+/* "Start writing" during reading time; "Finish paper" while writing. The
+   minutes actually written go on the form, not the paper's full length. */
+function fExamFinish(){
+  var t=S.timer; if(!fLive() || !t.exam) return;
+  var w=fWhere(fPos());
+  if(w.k==="end") return;
+  if(fExamReading(w)){ fSkip(); return; }
+  var ex=t.exam;
+  fHarvest();
+  var mins=Math.floor((w.len-w.left-fCut(w.i))/60);
+  if(mins>0) fRecord(mins, t.label, t.sub);
+  S.timer={v:2, on:false, seg:null};
+  fCancelCue(); fSaid=null; fLastSeg=null;
+  touch(); fLoop(); fPaint(true); renderToday();
+  fExamHand(ex, Math.max(1, Math.round((w.len-w.left)/60)));
+}
+/* The Past papers script opens its form from this; it may not be listening
+   yet on a fresh load, so the paper is also left on window for it to find. */
+function fExamHand(ex, mins){
+  var o={sub:ex.sub, paper:ex.paper, ses:ex.ses, year:ex.year, tz:ex.tz||"", mins:mins};
+  window.CompassExamDone=o;
+  try{ document.dispatchEvent(new CustomEvent("compass:examdone",{detail:o})); }catch(e){}
 }
 function fPause(){
   var t=S.timer; if(!fLive()||!t.on) return;
@@ -5438,12 +5709,13 @@ function fTick(){
   var logged=fHarvest();
   var w=fWhere(fPos());
   if(w.k==="end"){
-    var endLink=S.timer.link;
-    fAnnounce("done", true);
+    var endLink=S.timer.link, endExam=S.timer.exam;
+    fAnnounce(endExam ? "examEnd" : "done", true);
     S.timer={v:2, on:false, seg:null};
     fCancelCue(); fLastSeg=null;
     touch(); fLoop(); fPaint(true); renderToday();
-    if(endLink) fOfferTick(endLink);
+    if(endExam) fExamHand(endExam, Math.round(endExam.len/60));
+    else if(endLink) fOfferTick(endLink);
     return;
   }
   var crossed = was!==null && was!==w.i;
@@ -5452,8 +5724,15 @@ function fTick(){
     /* Only for a boundary we were actually here for. Coming back to the tab
        after an hour away replays the schedule to log what finished, and
        announcing those would be a chime for something that ended long ago. */
-    if(w.len-w.left < 90) fAnnounce(w.k==="b" ? "blockEnd" : "breakEnd", true);
+    if(w.len-w.left < 90) fAnnounce(fCrossKind(w), true);
     fSaid=null; fCue();                  /* arm the one after it */
+  }
+  /* Fifteen minutes left in a paper: say it once, and redraw the banner. */
+  var ex=S.timer.exam;
+  if(ex && !ex.w15 && !fExamReading(w) && fLeftTotal()<=900){
+    ex.w15=true;
+    if(fLeftTotal()>840) fAnnounce("exam15", f15Cued);
+    touch(); fPaint(true); return;
   }
   if(logged || crossed) { touch(); renderToday(); }
   fPaint();
@@ -5464,7 +5743,13 @@ function fRestore(){
   if(fLive()){
     if(fHarvest()) touch();
     var w=fWhere(fPos());
-    if(w.k==="end"){ S.timer={v:2, on:false, seg:null}; touch(); }
+    if(w.k==="end"){
+      /* A paper that ran out while Compass was closed still gets its score
+         form, as long as it finished today. */
+      var ex=S.timer.exam, endAt=S.timer.startAt+(S.timer.paused||0)+fSpanSecs(S.timer.seg)*1000;
+      S.timer={v:2, on:false, seg:null}; touch();
+      if(ex && Date.now()-endAt < 12*3600e3) setTimeout(function(){ fExamHand(ex, Math.round(ex.len/60)); }, 0);
+    }
   }
   fLoop(); fCue(); fPaint(true);
   /* Nothing can make a sound until the page has been touched once, so the first
@@ -5770,8 +6055,11 @@ function fTickLive(){
     var lf=card.querySelector("[data-fleft]"); if(lf) lf.textContent=fHrs(Math.round(fLeftTotal()/60));
     var en=card.querySelector("[data-fends]"); if(en) en.textContent=t.on?fEta(fLeftTotal()):"\u2014";
     var st=card.querySelector("[data-fstate]");
-    if(st) st.textContent = !t.on ? "Paused"
-      : (w.k==="b" ? "Break" : "Block "+fBlockNo(w.i)+" / "+fBlocks(t.seg));
+    if(st) st.textContent = fStateLabel(t, w);
+    /* A paper's banner changes inside a segment (15 minutes left), so it is
+       checked here rather than waiting for the next segment's full redraw. */
+    var bn=card.querySelector("[data-fexph]");
+    if(bn && bn.getAttribute("data-fexph")!==fExamPhase(w)) fresh=false;
     card.classList.toggle("ispaused", !t.on);
   });
   return fresh;
@@ -5988,13 +6276,15 @@ function fLiveHTML(compact){
   /* Both cards can be in the document at once, so the ring gradient needs an id
      each rather than one they would fight over. */
   var gid='fg-'+(compact?'c':'f'), tone=onBreak?"--d6":"--accent";
+  var exam=t.exam, reading=fExamReading(w);
   return '<div class="'+(compact?'fSessionBox':'card')+' fLiveCard'
-    +   (onBreak?' onbreak':'')+(paused?' ispaused':'')+'" data-seg="'+w.i+'">'
+    +   (onBreak?' onbreak':'')+(paused?' ispaused':'')+(exam?' isexam':'')+'" data-seg="'+w.i+'">'
+    + fExamBanner(w)
     + fClockHTML()
     + '<div class="gauge fring '+(compact?'fmid':'fbig')+'" style="--tone:var('+tone+')">'
     +   fRingSVG(1-pct, gid)
     +   '<div class="num">'
-    +     '<span class="fr-state" data-fstate="1">'+(paused?"Paused":onBreak?"Break":"Block "+no+" / "+blocks)+'</span>'
+    +     '<span class="fr-state" data-fstate="1">'+fStateLabel(t, w)+'</span>'
     +     '<b role="timer" aria-live="off">'+mm+':'+String(ss).padStart(2,"0")+'</b>'
     +     '<span class="fr-of">of '+Math.round(w.len/60)+' min</span></div>'
     + '</div>'
@@ -6002,7 +6292,10 @@ function fLiveHTML(compact){
     +   '<div class="fwhat">'+esc(t.label||"Deep work")+'</div>'
     +   (t.tasks ? '<div class="flinked">Task '+(t.cur+1)+' of '+t.tasks.length+(fLinkObj(t.link)&&fLinkObj(t.link).focused?' \u00b7 '+fHrs(fLinkObj(t.link).focused)+' focused on it so far':'')+'</div>'
         : fLinkObj(t.link) ? '<div class="flinked">From your week'+(fLinkObj(t.link).focused?' \u00b7 '+fHrs(fLinkObj(t.link).focused)+' focused on it so far':'')+'</div>' : '')
-    +   '<div class="fsub">'+(onBreak
+    +   '<div class="fsub">'+(exam
+          ? (reading ? "Underline the command terms and pick your order of attack."
+                     : "When you drift, come back without commentary.")
+          : onBreak
           ? "Off screens. Walk, stretch, look out of a window — scrolling isn’t a break."
           : "When you drift, come back without commentary.")+'</div>'
     + '</div>'
@@ -6015,8 +6308,8 @@ function fLiveHTML(compact){
     + '</div>'
     + '<div class="row fbtns">'
     +   '<button class="primary sm" data-fpause="1">'+(t.on?"Pause":"Resume")+'</button>'
-    +   '<button class="ghost sm" data-fnext="1">'+(onBreak?"Skip break":"End block")+'</button>'
-    +   '<button class="ghost sm" data-fend="1">Stop</button>'
+    +   '<button class="ghost sm" data-fnext="1">'+(exam?(reading?"Start writing":"Finish paper"):onBreak?"Skip break":"End block")+'</button>'
+    +   '<button class="ghost sm" data-fend="1">'+(exam?"Abandon":"Stop")+'</button>'
     + '</div></div>';
 }
 /* The session's task list, on the live card. Tap a task to switch to it; the
@@ -6037,7 +6330,7 @@ function fTasksHTML(t){
 
 function fBindLive(root){
   on(root.querySelector("[data-fpause]"),"click",function(){ S.timer.on?fPause():fResume(); });
-  on(root.querySelector("[data-fnext]"),"click",function(){ fSkip(); fPaint(true); });
+  on(root.querySelector("[data-fnext]"),"click",function(){ if(S.timer && S.timer.exam) fExamFinish(); else fSkip(); fPaint(true); });
   on(root.querySelector("[data-fend]"),"click",function(){ fStop(); });
   each("[data-ftask]",root,function(b){ on(b,"click",function(){ fSwitchTask(+b.dataset.ftask, false); }); });
   on(root.querySelector("[data-ftick]"),"click",function(){ fSwitchTask(fNextOpen(), true); });
@@ -6112,8 +6405,12 @@ function fPaintSetup(){
   var sec=$("#fMain"); if(!sec) return;          // #lofiMount beside it is not ours to repaint
   var lab=sec.querySelector("[data-flabel]");
   if(lab && document.activeElement===lab) return;      // he's mid-sentence; leave it alone
-  sec.innerHTML = fSetupHTML(false) + '<div id="fStats"></div>';
-  fBindSetup(sec);
+  var ae=document.activeElement;
+  if(ae && ae.tagName==="SELECT" && ae.closest && ae.closest("[data-fexam-setup]")) return;   // a picker is open
+  /* One column holds the session card and "Sit a paper", so the page grid
+     keeps a single setup area. */
+  sec.innerHTML = '<div class="fsetcol">' + fSetupHTML(false) + fExamHTML() + '</div><div id="fStats"></div>';
+  fBindSetup(sec); fBindExam(sec);
 }
 
 function fPaintLive(){
@@ -17332,6 +17629,8 @@ document.addEventListener("visibilitychange",function(){ if(!document.hidden && 
 
 window.CompassNotion={sync:function(){ return sync(true); },planSyl:planSyl,deadlines:deadlines,render:paint,linked:linked,
   picker:picker,section:section,todo:todo,adoptTask:adoptTask,tick:tick,
+  /* For the past-paper mistake ledger: which Revision topic is which chapter, and a chapter's name. */
+  revMap:function(){ return linked()?revMap():{}; },chLabel:chLabel,
   syl:function(){ var n=B.get().notion; return n&&n.syl||{}; },status:function(){ return {busy:busy,pulledAt:L.pulledAt||null,err:L.err||""}; }};
 })();
 }, {once:true});
@@ -17837,13 +18136,125 @@ function esc(x){ return String(x==null?"":x).replace(/[&<>"']/g,function(c){ ret
 function subs(){ return (B.get().subjects||[]).filter(function(x){ return x && x.id; }); }
 function subOf(id){ return subs().filter(function(x){ return x.id===id; })[0]; }
 function papersFor(su){ return su && /math/i.test(su.name) && /HL/.test(su.name+" "+(su.level||"")) ? 3 : 2; }
-var YEARS=[]; for(var y=2026;y>=2014;y--) YEARS.push(y);
+var YEARS=[]; for(var y=Math.max(2026,new Date().getFullYear());y>=2014;y--) YEARS.push(y);
 var BOUND=[[7,72],[6,60],[5,48],[4,37],[3,26],[2,14]];
 function pct(p){ return p.max>0 ? Math.round(p.score/p.max*100) : null; }
 function gradeOf(pc){ if(pc==null) return null; for(var i=0;i<BOUND.length;i++) if(pc>=BOUND[i][1]) return BOUND[i][0]; return 1; }
 function tone(pc){ return pc==null?"":pc>=60?"hi":pc>=40?"mid":"lo"; }
 function today(){ var d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
 var sel=null, form=null;     // the subject shown in the grid; the open form (or null)
+
+/* ── the mistake ledger ──
+   Each paper can carry p.miss: lost marks tagged against a syllabus topic
+   with why they went, [{k, t, kind, m}]. k is "n:<chapter id>" for a chapter
+   of his live Notion syllabus (S.notion.syl) or "r:<topic id>" for a Revision
+   topic, the fallback for subjects Notion doesn't cover; t keeps the name so
+   the breakdown survives a syllabus change. A topic tagged as a content gap
+   drops one Leitner box in S.rev and is due today; p.gapDone remembers which
+   topics this paper already sent, so editing the paper never drops them twice.
+   The Notion link then writes the new box to that chapter's Confidence. */
+var KINDS=[["gap","Content gap","--crit"],["cmd","Command-term misread","--warn"],["alg","Algebra / careless","--d5"],["time","Time pressure","--d6"]];
+function kindOf(k){ return KINDS.filter(function(x){ return x[0]===k; })[0]||KINDS[0]; }
+function ncode(name){ var n=String(name||"").toLowerCase();
+  if(/math/.test(n)) return "ma"; if(/chem/.test(n)) return "ke"; if(/phys/.test(n)) return "fy"; if(/econ/.test(n)) return "eo"; return null; }
+function chName(c){ var CN=window.CompassNotion; try{ if(CN && CN.chLabel) return CN.chLabel(c); }catch(e){} return c.t; }
+function topicsFor(subId){
+  var su=subOf(subId), st=B.get(); if(!su) return {src:"rev",list:[]};
+  var k=ncode(su.name), v=k && st.notion && st.notion.syl && st.notion.syl[k];
+  if(v && v.ch && v.ch.length) return {src:"notion", list:v.ch.map(function(c){ return {k:"n:"+c.id, t:chName(c)}; })};
+  return {src:"rev", list:(st.rev||[]).filter(function(r){ return r && r.s===subId; }).map(function(r){ return {k:"r:"+r.id, t:String(r.t||"")}; })};
+}
+function lostOf(f){ var sc=parseFloat(f.score), mx=parseFloat(f.max); return mx>0 && sc>=0 && sc<=mx ? mx-sc : null; }
+function fmtM(m){ return String(Math.round(m*10)/10); }
+function countText(tagged, lost){
+  if(lost==null) return tagged ? fmtM(tagged)+' marks tagged' : 'Add score and out of first';
+  return fmtM(tagged)+' of '+fmtM(lost)+' lost marks tagged';
+}
+function ledgerHTML(f){
+  var T=topicsFor(f.sub), rows=f.miss||[], lost=lostOf(f);
+  var tagged=rows.reduce(function(a,r){ return a+(parseFloat(r.m)||0); },0);
+  var opt=function(list,v){ return list.map(function(a){ return '<option value="'+esc(a[0])+'"'+(String(a[0])===String(v)?' selected':'')+'>'+esc(a[1])+'</option>'; }).join(''); };
+  var base=[["","Whole paper (no one topic)"]].concat(T.list.map(function(x){ return [x.k,x.t]; }));
+  return '<div class="ml-box"><div class="ml-head"><div><h3>Where the marks went</h3>'
+    + '<p>Tag lost marks by topic and why. A content gap drops that topic one box in Revision and makes it due today.</p></div>'
+    + '<span class="ml-count" id="mlCount">'+countText(tagged,lost)+'</span></div>'
+    + '<div class="ml-rows">'+rows.map(function(r,i){
+        var list=base, known=list.some(function(a){ return a[0]===r.k; });
+        if(r.k && !known) list=list.concat([[r.k, r.t||"Earlier topic"]]);
+        return '<div class="ml-row" data-ml-i="'+i+'">'
+          + '<select class="fld ml-topic" data-ml="k" aria-label="Topic">'+opt(list,r.k)+'</select>'
+          + '<select class="fld ml-kind" data-ml="kind" aria-label="Why the marks went">'+opt(KINDS,r.kind||"gap")+'</select>'
+          + '<input class="fld ml-m" data-ml="m" type="number" min="0" step="0.5" inputmode="decimal" value="'+esc(r.m)+'" placeholder="Marks" aria-label="Marks lost">'
+          + '<button type="button" class="ghost ml-x" data-ml-del="'+i+'" aria-label="Remove this row">×</button></div>';
+      }).join('')+'</div>'
+    + '<button type="button" class="ghost sm ml-add" data-ml-add="1">+ Add lost marks</button>'
+    + (T.src==="rev" && ncode((subOf(f.sub)||{}).name) ? '<p class="ml-src">Topics from Revision. Once Notion is linked in Connections, your syllabus chapters show here instead.</p>' : '')
+    + '</div>';
+}
+function readMiss(){
+  var out=[]; ROOT.querySelectorAll("#ppForm .ml-row").forEach(function(row){
+    var o={}; row.querySelectorAll("[data-ml]").forEach(function(e){ o[e.dataset.ml]=e.value; }); out.push(o); });
+  return out;
+}
+function syncForm(){ if(!form) return; var v=readForm(); Object.keys(v).forEach(function(k){ form[k]=v[k]; }); form.miss=readMiss(); }
+/* The Revision topic behind a ledger topic. A Notion chapter with no topic
+   in Revision yet is added to it, named as the chapter so the link pairs them. */
+function revFor(key, subId, label){
+  var st=B.get(); if(!Array.isArray(st.rev)) st.rev=[];
+  if(key.indexOf("r:")===0) return st.rev.filter(function(x){ return x.id===key.slice(2); })[0]||null;
+  if(key.indexOf("n:")!==0) return null;
+  var cid=key.slice(2), CN=window.CompassNotion, map=(CN && CN.revMap) ? CN.revMap() : {};
+  for(var rid in map) if(map[rid] && map[rid].id===cid){ var hit=st.rev.filter(function(x){ return x.id===rid; })[0]; if(hit) return hit; }
+  var r={id:"rp"+Date.now().toString(36)+Math.random().toString(36).slice(2,5), s:subId, t:String(label||"Topic").slice(0,120), box:1, next:null, reps:0};
+  st.rev.push(r); return r;
+}
+/* If the box didn't move (it was already in box 1), tell the Notion link it
+   changed anyway, so the chapter's Confidence is still set to Weak. */
+function nudgeNotion(r){
+  var CN=window.CompassNotion, n=B.get().notion;
+  if(!CN || !CN.revMap || !n || !n.rev || !n.rev.box) return;
+  if(!CN.revMap()[r.id]) return;
+  if(n.rev.box[r.id]===undefined || n.rev.box[r.id]===r.box) n.rev.box[r.id]=0;
+}
+function applyGaps(rec){
+  var done=rec.gapDone=Array.isArray(rec.gapDone)?rec.gapDone:[], sent=[], keys=[];
+  (rec.miss||[]).forEach(function(m){ if(m.kind==="gap" && m.k && keys.indexOf(m.k)<0) keys.push(m.k); });
+  keys.forEach(function(k){
+    if(done.indexOf(k)>=0) return;
+    var lab=(rec.miss.filter(function(m){ return m.k===k; })[0]||{}).t;
+    var r=revFor(k, rec.sub, lab); if(!r) return;
+    r.box=Math.max(1,(r.box||1)-1); r.reps=Math.max(1,r.reps||0); r.next=today();
+    nudgeNotion(r); done.push(k); sent.push(r.t);
+  });
+  return sent;
+}
+function ledgerStats(subId){
+  var P=S().papers.filter(function(p){ return p.sub===subId && Array.isArray(p.miss) && p.miss.length; });
+  var by={}, tops={}, total=0, lost=0;
+  P.forEach(function(p){ lost+=Math.max(0,(+p.max||0)-(+p.score||0));
+    p.miss.forEach(function(r){ var m=+r.m||0; if(!(m>0)) return; total+=m; by[r.kind]=(by[r.kind]||0)+m;
+      if(!r.k) return; var o=tops[r.k]||(tops[r.k]={t:r.t||"Topic",m:0,kd:{}}); o.m+=m; o.kd[r.kind]=(o.kd[r.kind]||0)+m; if(r.t) o.t=r.t; }); });
+  return {n:P.length, by:by, total:total, lost:lost, tops:Object.keys(tops).map(function(k){ return tops[k]; }).sort(function(a,b){ return b.m-a.m; })};
+}
+function marksHTML(){
+  var su=subOf(sel); if(!su) return '';
+  var L=ledgerStats(su.id);
+  var head='<div class="pp-gridhd"><h2>Where my marks go</h2><span class="ml-sub">'+esc(su.name)+(L.n?' · '+L.n+' paper'+(L.n===1?'':'s'):'')+'</span></div>';
+  if(!L.total) return '<div class="card ml-card">'+head+'<p class="pp-empty">When you log a paper, tag the marks you lost by topic and why. This then shows where '+esc(su.name)+' marks go: content you haven’t learned, misread command terms, careless slips or running out of time.</p></div>';
+  var bar=KINDS.map(function(k){ var m=L.by[k[0]]||0; return m?'<i style="flex:'+m+' 1 0;background:var('+k[2]+')" title="'+esc(k[1])+': '+fmtM(m)+'"></i>':''; }).join('');
+  var leg=KINDS.map(function(k){ var m=L.by[k[0]]||0;
+    return '<div class="ml-lg'+(m?'':' none')+'"><i style="background:var('+k[2]+')"></i><span>'+esc(k[1])+'</span><b>'+fmtM(m)+'</b><em>'+Math.round(m/L.total*100)+'%</em></div>'; }).join('');
+  var top=L.tops.slice(0,6), mx=top.length?top[0].m:1;
+  var rows=top.map(function(o){
+    return '<div class="ml-top"><span class="ml-tn" title="'+esc(o.t)+'">'+esc(o.t)+'</span>'
+      + '<span class="ml-tb"><span style="width:'+Math.max(4,o.m/mx*100)+'%">'+KINDS.map(function(k){ var m=o.kd[k[0]]||0; return m?'<i style="flex:'+m+' 1 0;background:var('+k[2]+')"></i>':''; }).join('')+'</span></span>'
+      + '<b>'+fmtM(o.m)+'</b></div>'; }).join('');
+  return '<div class="card ml-card">'+head
+    + '<div class="ml-bar" role="img" aria-label="Lost marks by reason">'+bar+'</div>'
+    + '<div class="ml-legend">'+leg+'</div>'
+    + (rows?'<h3 class="ml-h">Topics that cost the most</h3><div class="ml-tops">'+rows+'</div>':'')
+    + '<p class="ml-foot">'+fmtM(L.total)+' of '+fmtM(L.lost)+' lost marks tagged across these papers. Content gaps go straight to Revision.</p></div>';
+}
 
 function stats(id){
   var L=S().papers.filter(function(p){ return p.sub===id && pct(p)!=null; }).sort(function(a,b){ return (a.date||"")<(b.date||"")?-1:1; });
@@ -17892,7 +18303,8 @@ function formHTML(){
   if(!form) return '';
   var f=form, opt=function(arr,v){ return arr.map(function(a){ var val=Array.isArray(a)?a[0]:a, lab=Array.isArray(a)?a[1]:a;
     return '<option value="'+esc(val)+'"'+(String(val)===String(v)?' selected':'')+'>'+esc(lab)+'</option>'; }).join(''); };
-  return '<div class="card pp-form" id="ppForm"><h2>'+(f.id?'Edit paper':'Log a paper')+'</h2>'
+  return '<div class="card pp-form" id="ppForm"><h2>'+(f.id?'Edit paper':f.exam?'Pens down. How did it go?':'Log a paper')+'</h2>'
+    + (f.exam&&!f.id?'<p class="pp-exam">You sat it under exam conditions: '+esc(f.mins)+' min of writing. Mark it against the markscheme, then add the score and where the marks went.</p>':'')
     + '<div class="pp-fields">'
     +   '<label>Subject<select class="fld" data-f="sub">'+opt(subs().map(function(x){ return [x.id,x.name]; }),f.sub)+'</select></label>'
     +   '<label>Session<select class="fld" data-f="ses">'+opt(["May","Nov"],f.ses)+'</select></label>'
@@ -17904,7 +18316,7 @@ function formHTML(){
     +   '<label>Minutes<input class="fld" data-f="mins" type="number" min="0" step="1" value="'+esc(f.mins)+'" placeholder="e.g. 120"></label>'
     +   '<label>Date<input class="fld" data-f="date" type="date" value="'+esc(f.date)+'"></label>'
     +   '<label class="pp-wide">What went wrong, what to revisit<input class="fld" data-f="note" value="'+esc(f.note)+'" placeholder="e.g. lost marks on Q7 (integration by parts), ran out of time"></label>'
-    + '</div><div class="pp-err" id="ppErr" hidden></div>'
+    + '</div>' + ledgerHTML(f) + '<div class="pp-err" id="ppErr" hidden></div>'
     + '<div class="pp-actions"><button class="primary" data-pp-save="1">Save</button><button class="ghost" data-pp-cancel="1">Cancel</button>'
     +   (f.id?'<button class="ghost pp-del" data-pp-del="'+esc(f.id)+'">Delete</button>':'')+'</div></div>';
 }
@@ -17941,35 +18353,85 @@ function predictHTML(){
 }
 ROOT.addEventListener("change",function(e){ var t=e.target;
   if(t.dataset.prSub){ var P=pred(); if(t.value) P.manual[t.dataset.prSub]=t.value; else delete P.manual[t.dataset.prSub]; B.touch(); render(); }
-  else if(t.dataset.prCore){ pred()[t.dataset.prCore]=t.value; B.touch(); render(); } });
-function render(){
+  else if(t.dataset.prCore){ pred()[t.dataset.prCore]=t.value; B.touch(); render(); }
+  /* Another subject means another syllabus: topics already picked no longer apply. */
+  else if(t.dataset.f==="sub" && form){ syncForm(); (form.miss||[]).forEach(function(r){ r.k=""; r.t=""; }); render(true); } });
+/* The tally under the ledger follows the typing, without redrawing the form. */
+ROOT.addEventListener("input",function(e){ var t=e.target;
+  if(!form || !(t.dataset.ml==="m" || t.dataset.f==="score" || t.dataset.f==="max")) return;
+  var c=document.getElementById("mlCount"); if(!c) return;
+  var v=readForm(), tagged=readMiss().reduce(function(a,r){ return a+(parseFloat(r.m)||0); },0);
+  c.textContent=countText(tagged, lostOf(v)); });
+function render(force){
   if(!ROOT.classList.contains("on")) return;
-  if(form && ROOT.contains(document.activeElement) && document.activeElement.closest("#ppForm")) return;
+  if(!force && form && ROOT.contains(document.activeElement) && document.activeElement.closest("#ppForm")) return;
   if(!sel || !subOf(sel)){ var f=subs()[0]; sel=f?f.id:null; }
   ROOT.innerHTML='<div class="pp-top">'+cardsHTML()+'<button class="primary pp-log" data-pp-log="1">+ Log a paper</button></div>'
-    + formHTML() + predictHTML() + gridHTML() + recentHTML()
+    + formHTML() + predictHTML() + marksHTML() + gridHTML() + recentHTML()
     + '<p class="pp-note">The ≈ grade is a rough guide from typical IB boundaries (7 ≈ 72%, 6 ≈ 60%, 5 ≈ 48%, 4 ≈ 37%), using your last five papers. Real boundaries change from paper to paper.</p>';
 }
-function openForm(o){ form=o; render(); var el=document.getElementById("ppForm"); if(el){ el.scrollIntoView({block:"nearest",behavior:"smooth"}); var sc=el.querySelector('[data-f="score"]'); if(sc) sc.focus(); } }
+function openForm(o){ form=o; render(true); var el=document.getElementById("ppForm"); if(el){ el.scrollIntoView({block:"nearest",behavior:"smooth"}); var sc=el.querySelector('[data-f="score"]'); if(sc) sc.focus({preventScroll:true}); } }
 function readForm(){ var o={}; ROOT.querySelectorAll("#ppForm [data-f]").forEach(function(e){ o[e.dataset.f]=e.value; }); return o; }
+function blankForm(o){ return Object.assign({ses:"May",year:2025,paper:"1",tz:"",score:"",max:"",mins:"",date:today(),note:"",miss:[]},o); }
 
 ROOT.addEventListener("click",function(e){
   var b=e.target.closest("button"); if(!b) return;
   if(b.dataset.ppSub){ sel=b.dataset.ppSub; render(); return; }
-  if(b.dataset.ppLog){ openForm({sub:sel,ses:"May",year:2025,paper:"1",tz:"",score:"",max:"",mins:"",date:today(),note:""}); return; }
-  if(b.dataset.ppNew){ var a=b.dataset.ppNew.split("|"); openForm({sub:a[0],year:+a[1],ses:a[2],paper:a[3],tz:"",score:"",max:"",mins:"",date:today(),note:""}); return; }
-  if(b.dataset.ppEdit){ var p=S().papers.filter(function(x){ return x.id===b.dataset.ppEdit; })[0]; if(p){ sel=p.sub; openForm(Object.assign({},p)); } return; }
+  if(b.dataset.ppLog){ openForm(blankForm({sub:sel})); return; }
+  if(b.dataset.ppNew){ var a=b.dataset.ppNew.split("|"); openForm(blankForm({sub:a[0],year:+a[1],ses:a[2],paper:a[3]})); return; }
+  if(b.dataset.ppEdit){ var p=S().papers.filter(function(x){ return x.id===b.dataset.ppEdit; })[0];
+    if(p){ sel=p.sub; var cp=Object.assign({},p); cp.miss=(p.miss||[]).map(function(r){ return Object.assign({},r); }); openForm(cp); } return; }
   if(b.dataset.ppCancel){ form=null; render(); return; }
   if(b.dataset.ppDel){ var st=S(); st.papers=st.papers.filter(function(x){ return x.id!==b.dataset.ppDel; }); form=null; B.touch(); render(); return; }
+  if(b.dataset.mlAdd){ syncForm(); form.miss.push({k:"",kind:"gap",m:""}); render(true);
+    var rs=ROOT.querySelectorAll("#ppForm .ml-row"), last=rs[rs.length-1]; if(last){ var tp=last.querySelector('[data-ml="k"]'); if(tp) tp.focus({preventScroll:true}); } return; }
+  if(b.dataset.mlDel!=null && b.dataset.mlDel!==""){ syncForm(); form.miss.splice(+b.dataset.mlDel,1); render(true); return; }
   if(b.dataset.ppSave){
     var v=readForm(), sc=parseFloat(v.score), mx=parseFloat(v.max), err=document.getElementById("ppErr");
-    if(!(mx>0) || !(sc>=0) || sc>mx){ err.hidden=false; err.textContent=!(mx>0)?"Add the maximum mark (Out of).":sc>mx?"The score is higher than the maximum.":"Add your score."; return; }
-    var st2=S(), rec={id:form.id||("pp"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)), sub:v.sub, ses:v.ses, year:+v.year, paper:String(v.paper),
+    var fail=function(m){ err.hidden=false; err.textContent=m; };
+    if(!(mx>0) || !(sc>=0) || sc>mx){ fail(!(mx>0)?"Add the maximum mark (Out of).":sc>mx?"The score is higher than the maximum.":"Add your score."); return; }
+    /* The ledger: rows left completely empty are ignored; anything else must be whole. */
+    var T=topicsFor(v.sub), names={}; T.list.forEach(function(x){ names[x.k]=x.t; });
+    (form.miss||[]).forEach(function(r){ if(r.k && r.t) names[r.k]=names[r.k]||r.t; });
+    var miss=readMiss().filter(function(r){ return r.k || String(r.m||"").trim(); }), tagged=0, bad="";
+    miss=miss.map(function(r){ var m=parseFloat(r.m);
+      if(!(m>0)) bad=bad||"Add how many marks each tagged row lost.";
+      else if(r.kind==="gap" && !r.k) bad=bad||"Pick the topic for each content gap, so Revision knows what to bring back.";
+      tagged+=m>0?m:0;
+      return {k:r.k||"", t:r.k?(names[r.k]||""):"", kind:kindOf(r.kind)[0], m:m}; });
+    if(!bad && tagged>mx-sc+1e-9) bad="That tags "+fmtM(tagged)+" marks, but only "+fmtM(mx-sc)+" were lost.";
+    if(bad){ fail(bad); return; }
+    var st2=S(), old=form.id?st2.papers.filter(function(x){ return x.id===form.id; })[0]:null;
+    var rec={id:form.id||("pp"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)), sub:v.sub, ses:v.ses, year:+v.year, paper:String(v.paper),
       tz:v.tz, score:sc, max:mx, mins:v.mins?Math.max(0,Math.round(+v.mins)):null, date:v.date||today(), note:String(v.note||"").slice(0,300)};
+    if(form.exam) rec.exam=true;
+    if(miss.length) rec.miss=miss;
+    if(old && Array.isArray(old.gapDone) && old.sub===rec.sub) rec.gapDone=old.gapDone.slice();
+    var sent=miss.length?applyGaps(rec):[];
+    if(rec.gapDone && !rec.gapDone.length) delete rec.gapDone;
     st2.papers=st2.papers.filter(function(x){ return x.id!==rec.id; }); st2.papers.push(rec);
-    sel=rec.sub; form=null; B.touch(); render(); return;
+    sel=rec.sub; form=null; B.touch();
+    if(sent.length){ try{ B.render(); }catch(e){} toast(sent); }
+    render(); return;
   }
 });
+/* Say what went to Revision, in the app's shared toast. */
+function toast(list){
+  var t=document.getElementById("pl-toast"); if(!t) return;
+  t.textContent=(list.length===1?"“"+list[0]+"” is":list.length+" topics are")+" due in Revision today, one box down.";
+  t.classList.remove("bad"); t.hidden=false; clearTimeout(toast.t); toast.t=setTimeout(function(){ t.hidden=true; },4200);
+}
+/* Pens down in Focus: open the form for that paper. Focus leaves it on window
+   too, in case the paper ended before this script was listening. */
+function takeExam(){
+  var o=window.CompassExamDone; if(!o) return; window.CompassExamDone=null;
+  if(!subOf(o.sub)) return;
+  if(window.CompassSetTab) window.CompassSetTab("papers");
+  sel=o.sub;
+  openForm(blankForm({sub:o.sub, ses:o.ses||"May", year:+o.year||2025, paper:String(o.paper||"1"), tz:o.tz||"", mins:o.mins||"", exam:true}));
+}
+document.addEventListener("compass:examdone", function(){ setTimeout(takeExam,0); });
+setTimeout(takeExam,0);
 new MutationObserver(function(){ render(); }).observe(ROOT,{attributes:true,attributeFilter:["class"]});
 var _r=B.render; B.render=function(){ var r=_r.apply(this,arguments); try{ render(); }catch(e){} return r; };
 render();
