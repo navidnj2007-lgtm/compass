@@ -1633,6 +1633,7 @@ body[data-page=plan] #workspacePageHeading{display:none}
 .pl-b.pl-proj{background:color-mix(in srgb,var(--c) 26%,var(--surface));box-shadow:inset 0 0 0 1.5px var(--c)}
 .pl-b.pl-hw{background:var(--surface);border:1px dashed var(--c)}
 .pl-b.pl-done{opacity:.45}.pl-b.pl-done .pl-bt{text-decoration:line-through}
+.pl-lx-auto{display:block;margin-top:3px;font-size:.74rem;color:var(--good)}
 /* one-tap tick on every plan block; Notion-linked blocks say so */
 .pl-b .pl-tk{position:absolute;top:3px;right:3px;width:15px;height:15px;border-radius:50%;box-sizing:border-box;border:1.5px solid color-mix(in srgb,var(--c) 75%,var(--ink));display:grid;place-items:center;color:transparent;z-index:2;opacity:.7;transition:opacity .12s,background .12s}
 .pl-b .pl-tk svg{width:9px;height:9px}
@@ -15657,16 +15658,55 @@ function lectioSub(team){var t=" "+String(team||"").toLowerCase()+" ";
   return"gen";}
 function lectioImport(raw){var j;
   try{j=JSON.parse(decodeURIComponent(escape(atob(String(raw).trim()))));}catch(e){j=null;}
-  if(!j||j.v!==1||!Array.isArray(j.lessons)||!j.from||!j.to){toast("That Lectio data was incomplete. Tap the bookmark on Lectio again.",true);return false;}
+  return lectioApply(j,{});}
+/* Takes the parsed data, from the bookmark (lectioImport) or from the extension via the worker (lectioPull). */
+function lectioApply(j,opt){opt=opt||{};
+  if(!j||j.v!==1||!Array.isArray(j.lessons)||!j.from||!j.to){if(!opt.auto)toast("That Lectio data was incomplete. Tap the bookmark on Lectio again.",true);return false;}
   var clip=function(x,n){return String(x||"").slice(0,n);},okD=function(d){return/^\d{4}-\d{2}-\d{2}$/.test(d);},okT=function(t){return/^\d{2}:\d{2}$/.test(t);};
   var lessons=j.lessons.filter(function(x){return x&&okD(x.d)&&okT(x.s)&&okT(x.e);}).slice(0,600).map(function(x){
     return{d:x.d,s:x.s,e:x.e,sub:lectioSub(x.team||x.topic),team:clip(x.team,60),topic:clip(x.topic,120),room:clip(x.room,40),hw:clip(x.hw,600),
       status:x.status==="cancelled"?"cancelled":x.status==="changed"?"changed":""};});
   var tasks=(Array.isArray(j.tasks)?j.tasks:[]).filter(function(x){return x&&x.t;}).slice(0,200).map(function(x){
     return{d:/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(x.d)?x.d:"",t:clip((x.team?x.team+": ":"")+x.t,160),s:lectioSub(x.team),done:!!x.done};});
-  B.get().lectio={at:new Date().toISOString(),from:j.from,to:j.to,lessons:lessons,tasks:tasks};
+  B.get().lectio={at:opt.pushed||new Date().toISOString(),pushed:opt.pushed||null,src:opt.auto?"extension":"bookmark",from:j.from,to:j.to,lessons:lessons,tasks:tasks};
   var open=tasks.filter(function(x){return!x.done;}).length;
-  commit("Lectio updated: "+lessons.length+" lessons, "+open+" open hand-in"+(open===1?"":"s"));return true;}
+  commit((opt.auto?"Lectio updated by itself: ":"Lectio updated: ")+lessons.length+" lessons, "+open+" open hand-in"+(open===1?"":"s"));return true;}
+
+/* ── Lectio, by itself: the Compass for Lectio Chrome extension ──
+   The extension reads Lectio whenever he opens it in Chrome and sends it to the
+   worker (/lectio). Every Compass pulls it from there (lectio.get) on open and
+   every ten minutes, so the phone, the desktop app and the widgets all follow.
+   Pairing: the extension says hello on this page; Compass answers with the
+   worker address and the write-only Lectio key (lectio.token). */
+var LXK="compass_lectio_ext",lxBusy=false;
+function lxCfg(){try{var c=JSON.parse(localStorage.getItem("compass_ai_cfg")||"null");return c&&c.url&&c.secret?c:null;}catch(e){return null;}}
+function lxExt(){try{return JSON.parse(localStorage.getItem(LXK)||"null");}catch(e){return null;}}
+function lxCall(p){var c=lxCfg();if(!c)return Promise.reject(new Error("no sync"));
+  return fetch(c.url,{method:"POST",headers:{"Content-Type":"application/json","X-Compass-Secret":c.secret},body:JSON.stringify(p)})
+    .then(function(r){return r.json().catch(function(){return{};}).then(function(j){if(r.status!==200)throw new Error((j&&j.error)||("worker "+r.status));return j;});});}
+function lectioPull(){
+  if(lxBusy||!lxCfg())return Promise.resolve(false);lxBusy=true;
+  return lxCall({action:"lectio.get"}).then(function(r){lxBusy=false;
+    if(!r||!r.at||!r.data)return false;
+    var L=B.get().lectio;
+    if(L&&L.pushed===r.at)return false;
+    if(L&&L.at&&new Date(L.at)>new Date(r.at))return false;
+    var ok=lectioApply(r.data,{auto:true,pushed:r.at});if(ok)renderLectio();return ok;
+  }).catch(function(){lxBusy=false;return false;});}
+window.addEventListener("message",function(e){
+  if(e.source!==window||!e.data||typeof e.data.type!=="string")return;
+  if(e.data.type==="compass-lectio-hello"){
+    var was=lxExt()||{},info={version:String(e.data.version||"").slice(0,12),paired:!!e.data.paired,last:e.data.last&&typeof e.data.last==="object"?{at:+e.data.last.at||0,ok:!!e.data.last.ok}:null,seen:Date.now()};
+    try{localStorage.setItem(LXK,JSON.stringify(info));}catch(x){}
+    var c=lxCfg();
+    if(c)lxCall({action:"lectio.token"}).then(function(r){if(r&&r.token)window.postMessage({type:"compass-lectio-pair",url:c.url,token:r.token},location.origin);}).catch(function(){});
+    if(!was.seen)toast("Compass for Lectio is installed. Open Lectio once and your week updates by itself.");
+    renderLectio();return;}
+  if(e.data.type==="compass-lectio-paired"){var i=lxExt()||{};i.paired=!!e.data.ok;try{localStorage.setItem(LXK,JSON.stringify(i));}catch(x){}renderLectio();}
+});
+setTimeout(lectioPull,6000);
+setInterval(function(){if(!document.hidden)lectioPull();},10*60000);
+document.addEventListener("visibilitychange",function(){if(!document.hidden)lectioPull();});
 var LECTIO_PENDING=/^#lectio=/.test(location.hash)?location.hash.slice(8):null;
 if(LECTIO_PENDING) try{history.replaceState(null,"",location.pathname+location.search);}catch(e){}
 function lectioPending(){if(!LECTIO_PENDING)return;var raw=decodeURIComponent(LECTIO_PENDING);LECTIO_PENDING=null;
@@ -15744,7 +15784,9 @@ function renderLectio(){var el=$("#pl-lectio");if(!el)return;var L=B.get().lecti
   if(L&&L.at){var h=Math.round((Date.now()-new Date(L.at))/36e5);ago=h<1?"just now":h<24?h+" h ago":Math.round(h/24)+" days ago";}
   var bm=desk?'<button class="pl-btn pl-pill" id="pl-lx-copy" type="button">Copy bookmark</button>'
     :'<a class="pl-btn pl-pill pl-lx-bm" href="'+esc(lectioBookmarklet(lxDest()))+'" title="Drag me to your bookmarks bar" draggable="true">Send to Compass</a>';
-  el.innerHTML='<div class="pl-lx-main"><b>Lectio</b><span>'+(L?'Updated '+esc(ago)+' · '+L.lessons.length+' lessons from '+esc(L.from)+' to '+esc(L.to)+' · '+(L.tasks||[]).filter(function(x){return!x.done;}).length+' open hand-ins':'Not connected yet. Your lessons here are the built-in list.')+'</span></div>'
+  var ext=lxExt(),auto=ext&&ext.paired&&Date.now()-(ext.seen||0)<45*864e5;
+  el.innerHTML='<div class="pl-lx-main"><b>Lectio</b><span>'+(L?'Updated '+esc(ago)+(L.src==="extension"?' by itself':'')+' · '+L.lessons.length+' lessons from '+esc(L.from)+' to '+esc(L.to)+' · '+(L.tasks||[]).filter(function(x){return!x.done;}).length+' open hand-ins':'Not connected yet. Your lessons here are the built-in list.')+'</span>'
+    +(auto?'<span class="pl-lx-auto">Updates by itself: the Compass for Lectio extension sends your timetable whenever you open Lectio in Chrome.</span>':'')+'</div>'
     +'<div class="pl-lx-act"><button class="pl-btn pl-primary pl-pill" id="pl-lx-pastebtn" type="button">Paste from Lectio</button>'+bm
     +'<button class="pl-btn pl-pill" id="pl-lx-help" type="button">How to set it up</button>'
     +(L?'<button class="pl-btn pl-pill pl-danger" id="pl-lx-clear" type="button">Disconnect</button>':'')+'</div>'
@@ -15753,7 +15795,11 @@ function renderLectio(){var el=$("#pl-lectio");if(!el)return;var L=B.get().lecti
          +'<li>In Chrome, press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>O</kbd> (Bookmark manager), click <b>⋮</b> at the top right, then <b>Add new bookmark</b>.</li>'
          +'<li>Name it <b>Send to Compass</b>, click in <b>URL</b>, press <kbd>Ctrl</kbd>+<kbd>V</kbd>, and <b>Save</b>. Press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd> if you don’t see the bookmarks bar.</li>'
        :'<li>Drag the <b>Send to Compass</b> button to your bookmarks bar. (On iPhone: bookmark any page in Safari, then edit it and paste the copied bookmark over its address.)</li>')
-    +'</ol><p class="pl-lx-h"><b>Every time</b> you want to update:</p><ol>'
+    +'</ol><p class="pl-lx-h"><b>Or let it update by itself</b> (Chrome on a computer):</p><ol>'
+    +'<li>Open <code>chrome://extensions</code>, switch on <b>Developer mode</b> (top right), press <b>Load unpacked</b> and pick the <b>Compass for Lectio</b> folder (on your PC: <code>%LOCALAPPDATA%\\Programs\\Compass for Lectio</code>, or the <code>extension</code> folder of the Compass repo).</li>'
+    +'<li>Open Compass in that Chrome once. It connects by itself, with no passwords to type.</li>'
+    +'<li>From then on, opening Lectio sends your timetable and hand-ins to every Compass.</li>'
+    +'</ol><p class="pl-lx-h"><b>Every time</b> you want to update by hand:</p><ol>'
     +'<li>In Chrome, open Lectio, log in with MitID and go to <b>Skema</b>.</li>'
     +'<li>Click the <b>Send to Compass</b> bookmark. A box says how many lessons it read and copies them.</li>'
     +(desk?'<li>Come back here and press <b>Paste from Lectio</b>.</li>':'<li>Compass opens with them. If it doesn’t, press <b>Paste from Lectio</b> here.</li>')+'</ol>'
@@ -17103,10 +17149,13 @@ function tiles(){
     :has?"Syllabus, deadlines and tasks, both ways. Last synced "+esc(ago(L.pulledAt))+"."
     :"Your Notion integration is connected. Sync once to bring your syllabus and deadlines in.";
   out.push(tile("notion","Notion",nTone,nState,nText,'<button class="cx-act" data-cx="sync"'+(busy||!cfg()?" disabled":"")+'>'+(busy?'<span class="cx-spin"></span>Syncing…':"Sync now")+'</button>'));
-  var Lc=S.lectio, lAt=Lc&&Lc.at?new Date(Lc.at):null, lOk=Lc&&Lc.to&&Lc.to>=today();
-  out.push(tile("lectio","Lectio",lOk?"--good":Lc?"--warn":"--muted",lOk?"Live":Lc?"Old":"Off",
-    Lc?("Timetable and hand-ins up to "+esc(fmtDay(Lc.to))+(lAt?", imported "+esc(ago(lAt.getTime())):"")+"."+(lOk?"":" Tap your Lectio bookmark to refresh."))
-      :"Tap your Lectio bookmark while logged in to bring your timetable in.",
+  var Lc=S.lectio, lAt=Lc&&Lc.at?new Date(Lc.at):null, lOk=Lc&&Lc.to&&Lc.to>=today(), lx=null;
+  try{ lx=JSON.parse(localStorage.getItem("compass_lectio_ext")||"null"); }catch(e){}
+  var lAuto=!!(lx&&lx.paired&&Date.now()-(lx.seen||0)<45*864e5);
+  out.push(tile("lectio","Lectio",lOk?"--good":Lc?"--warn":"--muted",lOk?(lAuto?"Auto":"Live"):Lc?"Old":"Off",
+    Lc?("Timetable and hand-ins up to "+esc(fmtDay(Lc.to))+(lAt?", "+(Lc.src==="extension"?"sent by the extension ":"imported ")+esc(ago(lAt.getTime())):"")+"."
+        +(lAuto?" Updates by itself whenever you open Lectio in Chrome.":(lOk?"":" Open Lectio to refresh it.")))
+      :"Open Lectio in Chrome with the Compass for Lectio extension, or tap your Lectio bookmark, to bring your timetable in.",
     '<button class="cx-act" data-cx="plan">Open week</button>'));
   var H=window.CompassHealth, hd=H&&H.days?Object.keys(H.days()||{}).sort():[], hl=hd[hd.length-1];
   out.push(tile("health","Apple Health",hl&&daysTo(hl)>=-2?"--good":hl?"--warn":"--muted",hl&&daysTo(hl)>=-2?"Live":hl?"Waiting":"Off",

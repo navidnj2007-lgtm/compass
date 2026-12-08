@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Compass for Lectio</title>
+<style>
+  body{margin:0;width:300px;font:13px/1.45 system-ui,"Segoe UI",sans-serif;background:#141416;color:#f1f1f4}
+  .wrap{padding:16px}
+  .hd{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .hd img{width:28px;height:28px;border-radius:7px}
+  .hd b{font-size:14px}
+  .hd small{display:block;color:#9a9aa3;font-size:11px}
+  .card{padding:12px;border-radius:12px;background:#1d1d21;border:1px solid rgba(255,255,255,.07);margin-bottom:12px}
+  .row{display:flex;align-items:center;gap:8px;font-weight:600}
+  .dot{width:8px;height:8px;border-radius:50%;background:#6b6b75;flex:none}
+  .dot.ok{background:#3ddc97}.dot.bad{background:#ff7a4d}
+  .sub{color:#a9a9b3;margin-top:5px;font-size:12px}
+  .btns{display:flex;gap:8px}
+  button{flex:1;padding:9px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.12);background:#25252a;color:#f1f1f4;font:600 12.5px system-ui,"Segoe UI",sans-serif;cursor:pointer}
+  button.pri{background:#2f74ff;border-color:#2f74ff}
+  button:disabled{opacity:.6;cursor:default}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd"><img src="icons/48.png" alt=""><div><b>Compass for Lectio</b><small id="ver"></small></div></div>
+  <div class="card"><div class="row"><i class="dot" id="pdot"></i><span id="ptxt">…</span></div><div class="sub" id="psub"></div></div>
+  <div class="card"><div class="row"><i class="dot" id="ldot"></i><span id="ltxt">…</span></div><div class="sub" id="lsub"></div></div>
+  <div class="btns"><button class="pri" id="now">Update now</button><button id="compass">Open Compass</button></div>
+</div>
+<script src="popup.js"></script>
+</body>
+</html>

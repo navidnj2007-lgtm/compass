@@ -7,6 +7,7 @@
  *   • a Notion proxy, so the assistant can read and write Navid's notes
  *   • /health, where an iPhone Shortcut drops Apple Watch data (own key)
  *   • a weekday morning briefing to Telegram, on a cron trigger
+ *   • /lectio, where the Compass for Lectio Chrome extension drops his timetable
  *
  * Every credential lives here, never in the browser or the public repo.
  *
@@ -758,6 +759,62 @@ async function relayChat(env, ctx, body, messages, stream, allowed, origin) {
   });
 }
 
+/* ── Lectio (the Compass for Lectio Chrome extension) ─────────────────
+ * Lectio sits behind MitID, so nothing here can log in. The extension runs in
+ * his own logged-in Chrome: whenever he opens Lectio it reads four weeks of
+ * timetable and his hand-ins and POSTs them to /lectio. Every Compass then
+ * picks them up with lectio.get. The extension's key only writes this one
+ * record. It is derived from APP_SECRET (HMAC), so there is no new secret to
+ * set up: Compass, which knows the passphrase, asks for it with lectio.token
+ * and hands it to the extension when he opens Compass in the same Chrome. */
+const LECTIO_KV = "compass:lectio";
+const LECTIO_MAX_BODY = 600000;
+
+async function lectioToken(env) {
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey("raw", enc.encode(String(env.APP_SECRET || "")), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const sig = await crypto.subtle.sign("HMAC", key, enc.encode("compass-lectio-push-v1"));
+  return [...new Uint8Array(sig)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+/** The shape the bookmarklet and the extension both send, bounded. */
+function lectioClean(d) {
+  if (!d || d.v !== 1 || !Array.isArray(d.lessons) || !/^\d{4}-\d{2}-\d{2}$/.test(d.from || "") || !/^\d{4}-\d{2}-\d{2}$/.test(d.to || "")) return null;
+  const s = (x, n) => String(x == null ? "" : x).slice(0, n);
+  const lessons = d.lessons.filter((x) => x && /^\d{4}-\d{2}-\d{2}$/.test(x.d) && /^\d{2}:\d{2}$/.test(x.s) && /^\d{2}:\d{2}$/.test(x.e)).slice(0, 800)
+    .map((x) => ({ d: x.d, s: x.s, e: x.e, team: s(x.team, 80), topic: s(x.topic, 160), room: s(x.room, 60), hw: s(x.hw, 800), status: x.status === "cancelled" || x.status === "changed" ? x.status : "" }));
+  const tasks = (Array.isArray(d.tasks) ? d.tasks : []).filter((x) => x && x.t).slice(0, 300)
+    .map((x) => ({ team: s(x.team, 80), t: s(x.t, 200), d: /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(x.d || "") ? x.d : "", done: !!x.done }));
+  return { v: 1, from: d.from, to: d.to, lessons, tasks };
+}
+
+async function handleLectioPush(request, env) {
+  const h = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...cors("*") };
+  const out = (o, st) => new Response(JSON.stringify(o), { status: st || 200, headers: h });
+  if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors("*") });
+  if (request.method !== "POST") return out({ error: "Use POST." }, 405);
+  if (!env.APP_SECRET || !env.SYNC) return out({ error: "The worker isn't set up for sync yet." }, 503);
+  const text = await request.text();
+  if (text.length > LECTIO_MAX_BODY) return out({ error: "That is more Lectio data than expected." }, 413);
+  let body;
+  try { body = JSON.parse(text); } catch { return out({ error: "Body must be JSON." }, 400); }
+  if (!sameSecret(String(body.token || ""), await lectioToken(env))) return out({ error: "Wrong Lectio key. Open Compass in this Chrome once to pair the extension again." }, 401);
+  const data = lectioClean(body.data);
+  if (!data) return out({ error: "That didn't look like Lectio data." }, 400);
+  if (!data.lessons.length) return out({ error: "No lessons were read, so nothing was saved." }, 422);
+  const rec = { at: new Date().toISOString(), agent: String(body.agent || "").slice(0, 40), data };
+  await env.SYNC.put(LECTIO_KV, JSON.stringify(rec));
+  return out({ ok: true, at: rec.at, lessons: data.lessons.length, tasks: data.tasks.length });
+}
+
+async function handleLectio(env, body, allowed) {
+  if (!env.SYNC) return fail(503, "Sync isn't set up — the KV binding is missing.", allowed);
+  if (body.action === "lectio.token") return json({ token: await lectioToken(env) }, 200, allowed);
+  const raw = await env.SYNC.get(LECTIO_KV);
+  if (!raw) return json({ at: null }, 200, allowed);
+  try { return json(JSON.parse(raw), 200, allowed); } catch { return json({ at: null }, 200, allowed); }
+}
+
 /* ── sync ───────────────────────────────────────────────────────────── */
 
 async function handleSync(env, body, allowed) {
@@ -1276,7 +1333,9 @@ export default {
 
 
   async fetch(request, env, ctx) {
-    if (new URL(request.url).pathname.replace(/\/+$/, "") === "/health") return handleHealthPush(request, env);
+    const route = new URL(request.url).pathname.replace(/\/+$/, "");
+    if (route === "/health") return handleHealthPush(request, env);
+    if (route === "/lectio") return handleLectioPush(request, env);
     const origin = request.headers.get("Origin") || "";
     /* `allowed` is what gets echoed in Access-Control-Allow-Origin and passed to
        every helper below, exactly as before — but it now reflects which of the
@@ -1308,6 +1367,7 @@ export default {
     if (act === "health.get" || act === "health.clear") return handleHealth(env, body, allowed);
     if (act === "relay.take" || act === "relay.part" || act === "relay.done") return handleRelay(env, body, allowed);
     if (act === "briefing.preview" || act === "briefing.send") return handleBriefing(env, body, allowed);
+    if (act === "lectio.get" || act === "lectio.token") return handleLectio(env, body, allowed);
 
     if (act === "capabilities") {
       /* `vision` says whether a separate vision model is configured, which is what
@@ -1322,6 +1382,7 @@ export default {
         health: !!env.HEALTH_KEY,
         briefing: await briefingCaps(env),
         ai: useRelay(env) ? "claude" : "qwen",
+        lectio: env.SYNC ? await env.SYNC.get(LECTIO_KV).then((r) => (r ? JSON.parse(r).at : null)).catch(() => null) : null,
         claude: useRelay(env) ? await relayAgent(env).catch(() => null) : null,
         model: env.QWEN_MODEL || DEFAULTS.model,
         vision: !!(typeof env.VISION_MODEL === "string" && env.VISION_MODEL.length),
