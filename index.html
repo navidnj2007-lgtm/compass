@@ -8,9 +8,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Compass">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#f4f4f5" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0d0d0f" media="(prefers-color-scheme: dark)">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"%3E%3Cdefs%3E%3ClinearGradient id="tile" x1="0" y1="0" x2="1" y2="1"%3E%3Cstop offset="0" stop-color="#1b1f26"/%3E%3Cstop offset="1" stop-color="#08090b"/%3E%3C/linearGradient%3E%3ClinearGradient id="north" x1="0" y1="1" x2="1" y2="0"%3E%3Cstop offset="0" stop-color="#e2303f"/%3E%3Cstop offset="1" stop-color="#ff5c69"/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width="512" height="512" rx="112" fill="url%28#tile%29"/%3E%3Crect x="3" y="3" width="506" height="506" rx="109" fill="none" stroke="#ffffff" stroke-opacity=".06" stroke-width="6"/%3E%3Cpath d="M396.95 204.70 A150 150 0 1 1 307.30 115.05" fill="none" stroke="#e9ecf0" stroke-width="34" stroke-linecap="round"/%3E%3Cpath d="M171.1 340.9 L232 232 L280 280 Z" fill="#e9ecf0" fill-opacity=".38"/%3E%3Cpath d="M390.3 121.7 L232 232 L256 256 Z" fill="#ff6b77"/%3E%3Cpath d="M390.3 121.7 L256 256 L280 280 Z" fill="url%28#north%29"/%3E%3Ccircle cx="256" cy="256" r="15" fill="#08090b" stroke="#e9ecf0" stroke-width="7"/%3E%3C/svg%3E">
+<meta name="theme-color" content="#eef6f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#04131c" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"%3E%3Cdefs%3E%3ClinearGradient id="tile" x1="0" y1="0" x2="1" y2="1"%3E%3Cstop offset="0" stop-color="#0c2c3d"/%3E%3Cstop offset="1" stop-color="#04131c"/%3E%3C/linearGradient%3E%3ClinearGradient id="north" x1="0" y1="1" x2="1" y2="0"%3E%3Cstop offset="0" stop-color="#1d637a"/%3E%3Cstop offset="1" stop-color="#5fa2b8"/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width="512" height="512" rx="112" fill="url%28#tile%29"/%3E%3Crect x="3" y="3" width="506" height="506" rx="109" fill="none" stroke="#ffffff" stroke-opacity=".06" stroke-width="6"/%3E%3Cpath d="M396.95 204.70 A150 150 0 1 1 307.30 115.05" fill="none" stroke="#e9ecf0" stroke-width="34" stroke-linecap="round"/%3E%3Cpath d="M171.1 340.9 L232 232 L280 280 Z" fill="#e9ecf0" fill-opacity=".38"/%3E%3Cpath d="M390.3 121.7 L232 232 L256 256 Z" fill="#5fa2b8"/%3E%3Cpath d="M390.3 121.7 L256 256 L280 280 Z" fill="url%28#north%29"/%3E%3Ccircle cx="256" cy="256" r="15" fill="#04131c" stroke="#e9ecf0" stroke-width="7"/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -3151,7 +3151,7 @@ input[type=range]{accent-color:var(--orange)}
 :root[data-theme=dark] .pl-seg{background:rgba(255,255,255,.07)!important}
 :root[data-theme=dark] .subnav button{background:rgba(255,255,255,.08)}
 :root[data-theme=dark] .ck-chk{background:rgba(0,0,0,.22)!important}
-:root[data-theme=dark] .ck-now{box-shadow:0 18px 44px rgba(255,68,51,.22)!important}
+:root[data-theme=dark] .ck-now{box-shadow:0 18px 44px rgba(29,99,122,.32)!important}
 :root[data-theme=dark] body.workspace .workspace-sidebar{box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.04)!important}
 :root[data-theme=dark] body.workspace .card,:root[data-theme=dark] .ck-card,:root[data-theme=dark] .pl-panel,:root[data-theme=dark] .pl-weekwrap,:root[data-theme=dark] .askshell,:root[data-theme=dark] .fdial{box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.04)!important}
 body.workspace a.workspace-brand{color:var(--ink)!important}
@@ -3375,39 +3375,39 @@ body.workspace a.workspace-brand{color:var(--ink)!important}
 #s-papers .pr-sel{grid-row:1/3;grid-column:2;width:auto;min-width:110px;padding:6px 8px;font-size:13px}
 #s-papers .pr-note{margin:12px 0 0;font-size:12.5px;color:var(--muted)}
 
-/* ═══ Compass v6 · Workspace ═════════════════════════════════════════════
+/* ═══ Compass v6 · Workspace (v7 colours: black + dark blue, Dec 2026) ═════════════════════════════════════════════
    A calm, dense workspace: near-black (or white) surfaces, 1px borders, Inter,
    outlined buttons, blue for the one thing to press, and one colour per
    subject. An icon rail + a section sidebar on the left, a search bar on top,
    a profile panel on the right of Today. Loaded last, so it wins.        */
 :root,:root[data-theme=dark],:root[data-theme=light]{
   color-scheme:dark;
-  --plane:#0d0d0f;--surface:#141417;--surface-2:#1b1b1f;--surface-3:#26262b;--border:#232328;--line:#2f2f35;
-  --ink:#ececef;--ink-2:#b4b4bc;--muted:#85858f;--grid:#232328;--axis:#3a3a41;
+  --plane:#04131c;--surface:#071b27;--surface-2:#0a2433;--surface-3:#0f3042;--border:#112a3a;--line:#173548;
+  --ink:#e3f3f7;--ink-2:#a9c6d1;--muted:#7095a4;--grid:#0f2737;--axis:#2b5165;
   --on-sky:var(--ink);--on-sky-2:var(--muted);
   --sky-a:var(--plane);--sky-b:var(--plane);--sky-c:var(--plane);--sky-d:var(--plane);--cloud:transparent;
-  --blue:#4f6bff;--green:#3fb950;--yellow:#e3b341;--orange:#b8344b;--coral:#f0544f;--teal:#39c5cf;--purple:#a371f7;--amber:#f0883e;--navy:#0d0d0f;
-  --accent:#b8344b;--accent-ink:#ffffff;--accent-soft:rgba(184,52,75,.16);--hi:#e8687e;--volt:#b8344b;
-  --good:#3fb950;--warn:#e3b341;--serious:#f0883e;--crit:#f0544f;--ok-text:#56d364;--pos:#3fb950;--neg:#f0544f;--track:#232328;
-  --d1:#b8344b;--d2:#e3b341;--d3:#3fb950;--d4:#f0883e;--d5:#a371f7;--d6:#39c5cf;
-  --ma:#4f6bff;--ke:#3fb950;--fy:#f0883e;--da:#e3b341;--eo:#a371f7;--fa:#f778ba;--th:#39c5cf;--gen:#6e6e78;
-  --s0:#17171a;--s1:#2e161b;--s2:#4d1c27;--s3:#7a2638;--s4:#b8344b;--s5:#e8687e;
-  --st-d:#3fb950;--st-i:#e3b341;--st-r:#b8344b;--st-t:#26262b;--st-l:#1b1b1f;--char:#26262b;
-  --pl-sum-bg:#1b1b1f;--pl-sum-line:#2f2f35;--pl-sum-lbl:#e8687e;--pl-tip:#56d364;--pl-tip-line:#1f3b29;
+  --blue:#5fa2b8;--green:#3fb950;--yellow:#e3b341;--orange:#2b7a93;--coral:#f0544f;--teal:#39c5cf;--purple:#a371f7;--amber:#f0883e;--navy:#04131c;
+  --accent:#1d637a;--accent-ink:#ffffff;--accent-soft:rgba(95,162,184,.16);--hi:#5fa2b8;--volt:#1d637a;
+  --good:#3fb950;--warn:#e3b341;--serious:#f0883e;--crit:#f0544f;--ok-text:#56d364;--pos:#3fb950;--neg:#f0544f;--track:#112a3a;
+  --d1:#5fa2b8;--d2:#e3b341;--d3:#3fb950;--d4:#f0883e;--d5:#a371f7;--d6:#39c5cf;
+  --ma:#4f6bff;--ke:#3fb950;--fy:#f0883e;--da:#e3b341;--eo:#a371f7;--fa:#f778ba;--th:#39c5cf;--gen:#5f8193;
+  --s0:#061822;--s1:#092635;--s2:#113f54;--s3:#1d637a;--s4:#3d86a0;--s5:#5fa2b8;
+  --st-d:#3fb950;--st-i:#e3b341;--st-r:#2b7a93;--st-t:#0f3042;--st-l:#0a2433;--char:#0f3042;
+  --pl-sum-bg:#0a2433;--pl-sum-line:#173548;--pl-sum-lbl:#5fa2b8;--pl-tip:#56d364;--pl-tip-line:#1f3b29;
   --pl-bad-bg:#3a1517;--pl-good-bg:#10301f;--pl-warn-bg:#3a2f0c;
   --sans:"Inter",ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;--display:var(--sans);--mono:var(--sans);
-  --r:14px;--r-sm:8px;--shadow:none;--shadow-lg:0 24px 70px rgba(0,0,0,.6);
-  --tile:#18181c;--tile-gap:#141417;--block-ink:#141417;--sidebar:268px;
+  --r:14px;--r-sm:8px;--shadow:none;--shadow-lg:0 24px 70px rgba(1,8,12,.65);
+  --tile:#081e2b;--tile-gap:#071b27;--block-ink:#04131c;--sidebar:268px;
   --hatch:repeating-linear-gradient(135deg,var(--surface-2) 0 5px,var(--surface-3) 5px 6px);
 }
 :root[data-theme=light]{
   color-scheme:light;--on-sky:var(--ink);--on-sky-2:var(--muted);
-  --plane:#f4f4f5;--surface:#ffffff;--surface-2:#f4f4f6;--surface-3:#e7e7ea;--border:#e4e4e7;--line:#d9d9de;
-  --ink:#18181b;--ink-2:#3f3f46;--muted:#71717a;--grid:#e4e4e7;--axis:#c4c4cc;
-  --accent:#b8344b;--orange:#b8344b;--hi:#a42c41;--accent-soft:rgba(184,52,75,.1);--ok-text:#1a7f37;
-  --s0:#f4f4f6;--track:#e7e7ea;--char:#e7e7ea;--st-t:#e7e7ea;--st-l:#f4f4f6;
-  --pl-sum-bg:#f4f4f6;--pl-sum-line:#e4e4e7;--pl-bad-bg:#fde8e8;--pl-good-bg:#e6f6ea;--pl-warn-bg:#fdf3d6;--pl-tip-line:#bfe5c8;
-  --tile:#f7f7f9;--tile-gap:#ffffff;--shadow-lg:0 24px 60px rgba(0,0,0,.14);
+  --plane:#eef6f9;--surface:#ffffff;--surface-2:#f3f9fb;--surface-3:#e3f3f7;--border:#d5e6ec;--line:#c4dbe3;
+  --ink:#04131c;--ink-2:#113f54;--muted:#4f7282;--grid:#dceaf0;--axis:#a9c6d1;
+  --accent:#1d637a;--orange:#1d637a;--hi:#113f54;--accent-soft:rgba(29,99,122,.1);--blue:#1d637a;--navy:#04131c;--volt:#1d637a;--d1:#1d637a;--s1:#e3f3f7;--s2:#b9dce7;--s3:#7fb8cb;--s4:#1d637a;--s5:#113f54;--st-r:#1d637a;--pl-sum-lbl:#1d637a;--ok-text:#1a7f37;
+  --s0:#f3f9fb;--track:#e3f3f7;--char:#e3f3f7;--st-t:#e3f3f7;--st-l:#f3f9fb;
+  --pl-sum-bg:#f3f9fb;--pl-sum-line:#d5e6ec;--pl-bad-bg:#fde8e8;--pl-good-bg:#e6f6ea;--pl-warn-bg:#fdf3d6;--pl-tip-line:#bfe5c8;
+  --tile:#f6fafc;--tile-gap:#ffffff;--shadow-lg:0 24px 60px rgba(4,19,28,.14);
 }
 pre,code,kbd,samp{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace!important}
 
@@ -3434,7 +3434,7 @@ html:root:not(#z) body.workspace #tabs{flex:1;display:grid!important;grid-templa
 .rail-b:hover{background:var(--surface-2);color:var(--ink)}
 .rail-b.on{background:var(--surface-3);color:var(--ink)}
 .rail-gap{flex:1}
-.rail-me{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:12px;color:#fff;background:linear-gradient(135deg,#e8687e,#8f2236);margin-top:4px}
+.rail-me{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:12px;color:#fff;background:linear-gradient(135deg,#5fa2b8,#113f54);margin-top:4px}
 .side-list{display:flex;flex-direction:column;gap:4px;padding:14px 12px 14px;min-width:0;overflow-y:auto}
 .side-top{display:flex;align-items:center;justify-content:space-between;padding:2px 6px 8px}
 .side-top b{font-size:15px;font-weight:600;color:var(--ink)}
@@ -3477,7 +3477,7 @@ html:root:not(#z) body.workspace :is(.ghost,.ck-btn,.pl-btn,.pl-chip,#saveBtn,.t
   border-radius:8px!important;font-weight:500!important;box-shadow:none!important}
 html:root:not(#z) body.workspace :is(.ghost,.ck-btn,.pl-btn,.pl-chip,#saveBtn,.ta-btn):hover{background:var(--surface-2)!important}
 html:root:not(#z) body.workspace .hbtns :is(.ghost,#saveBtn){height:32px;padding:0 12px!important;font-size:13px!important;background:var(--surface)!important;color:var(--ink)!important}
-html:root[data-theme=dark]:not(#z) body.workspace .hbtns #saveBtn,html:root:not([data-theme]):not(#z) body.workspace .hbtns #saveBtn{background:#f4f4f5!important;color:#111113!important;border-color:#f4f4f5!important}
+html:root[data-theme=dark]:not(#z) body.workspace .hbtns #saveBtn,html:root:not([data-theme]):not(#z) body.workspace .hbtns #saveBtn{background:#e3f3f7!important;color:#04131c!important;border-color:#e3f3f7!important}
 html:root:not(#z) body.workspace :is(.primary,.ck-primary,.pl-btn.pl-primary,.today-primary,.ghost.on,.ta-primary){background:var(--accent)!important;color:#fff!important;border:1px solid var(--accent)!important;border-radius:8px!important}
 html:root:not(#z) body.workspace :is(.pills button,.pl-seg button,.subnav button,.ck-seg button){border-radius:7px!important}
 html:root:not(#z) body.workspace .pills button{background:var(--surface)!important;border:1px solid var(--line)!important;color:var(--ink-2)!important}
@@ -3542,12 +3542,12 @@ html:root:not(#z) body.workspace #s-today.on{position:relative}
 #todayAside{display:flex;flex-direction:column;gap:12px}
 .ta-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden}
 .ta-prof{padding:0 16px 16px;position:relative}
-.ta-banner{position:relative;height:78px;margin:0 -16px;background:linear-gradient(120deg,#f6c7cf 0%,#e8687e 38%,#b8344b 68%,#f3b2bd 100%)}
+.ta-banner{position:relative;height:78px;margin:0 -16px;background:linear-gradient(120deg,#092635 0%,#113f54 34%,#1d637a 68%,#5fa2b8 100%)}
 .ta-edit{position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:8px;border:0;display:grid;place-items:center;cursor:pointer;
   background:rgba(255,255,255,.75);color:#3a3a46}
 .ta-edit:hover{background:#fff}.ta-edit svg{width:15px;height:15px}
 .ta-avatar{position:relative;z-index:1;width:64px;height:64px;border-radius:50%;margin:-32px 0 10px;display:grid;place-items:center;font:700 22px/1 var(--sans);color:#fff;
-  background:linear-gradient(135deg,#e8687e,#8f2236);box-shadow:0 0 0 4px var(--surface)}
+  background:linear-gradient(135deg,#5fa2b8,#113f54);box-shadow:0 0 0 4px var(--surface)}
 .ta-name{display:flex;align-items:center;gap:7px;font-size:18px;font-weight:600;color:var(--ink);min-width:0}
 .ta-nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ta-line{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
@@ -3568,8 +3568,8 @@ html:root:not(#z) body.workspace #s-today.on{position:relative}
 .ta-prog{padding:14px 16px}
 .ta-prog-h{display:flex;justify-content:space-between;font-size:13px;color:var(--ink-2)}.ta-prog-h b{color:var(--ink);font-weight:600}
 .ta-bar{position:relative;height:6px;border-radius:6px;margin:12px 0 8px;background:repeating-linear-gradient(90deg,var(--surface-3) 0 2px,transparent 2px 5px)}
-.ta-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:linear-gradient(90deg,#f3b2bd,#e8687e,#b8344b)}
-.ta-bar em{position:absolute;top:-4px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px #b8344b}
+.ta-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:linear-gradient(90deg,#113f54,#1d637a,#5fa2b8)}
+.ta-bar em{position:absolute;top:-4px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px #1d637a}
 .ta-prog-f{font-size:12px;color:var(--muted)}
 .ta-up{padding:4px 2px}
 .ta-up h3{font-size:14px!important;margin:4px 0 10px;color:var(--ink)}
@@ -3585,13 +3585,13 @@ html:root:not(#z) body.workspace #s-today.on{position:relative}
 .ta-sum h3{font-size:16px!important;margin:0 0 6px;color:var(--ink)}
 .ta-sum p{font-size:13px;color:var(--ink-2);margin:0 0 14px;line-height:1.5}
 .ta-sum-a{display:flex;gap:8px}
-.ta-primary{background:#f4f4f5!important;color:#111113!important;border:1px solid #f4f4f5!important;border-radius:8px!important}
+.ta-primary{background:#e3f3f7!important;color:#04131c!important;border:1px solid #e3f3f7!important;border-radius:8px!important}
 :root[data-theme=light] .ta-primary{background:var(--accent)!important;color:#fff!important;border-color:var(--accent)!important}
 
 /* ── Focus: the session card's time panel in blue ── */
 html:root:not(#z) body.workspace :is(#s-focus,#s-today) .fset-time,html:root:not(#z) body.workspace :is(#fMain,#todayTimer)>.fLiveCard,html:root:not(#z) body.workspace :is(#fMain,#todayTimer)>.card:not(.fset){
-  background:linear-gradient(160deg,#c43a52,#8f2236)!important;box-shadow:none!important}
-html:root:not(#z) body.workspace :is(#s-focus,#s-today) .fset .fpre button[aria-pressed="true"]{color:#8f2236!important}
+  background:linear-gradient(160deg,#1d637a,#0e3446)!important;box-shadow:none!important}
+html:root:not(#z) body.workspace :is(#s-focus,#s-today) .fset .fpre button[aria-pressed="true"]{color:#113f54!important}
 html:root:not(#z) body.workspace #s-focus #fStats>.card:nth-child(1){background:transparent!important;border:0!important}
 html:root:not(#z) body.workspace #s-focus .frow>*{border-color:var(--border)!important}
 
@@ -3680,12 +3680,12 @@ html:root:not(#z) body.workspace .ck-greet{text-align:left!important}
   background:color-mix(in srgb,currentColor 12%,transparent);color:inherit}
 .fexam-bn b{font-size:15px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;line-height:1.2}
 .fexam-bn span{font-size:12.5px;line-height:1.4;opacity:.92}
-.fexam-bn.read{background:#fff;color:#8f2236;box-shadow:0 8px 22px rgba(0,0,0,.18)}
+.fexam-bn.read{background:#fff;color:#113f54;box-shadow:0 8px 22px rgba(0,0,0,.18)}
 .fexam-bn.last{background:#ffb547;color:#2a1a00}
 .fLiveCard.isexam .fseg.rd{background:transparent!important;border:1.5px dashed currentColor!important;opacity:.85}
 @media(min-width:761px){ .fLiveCard.isexam .fexam-bn{margin-right:96px;margin-left:96px} }
 /* --accent is white inside the live card, which made Pause white on white */
-html:root:not(#z) body.workspace :is(#fMain,#todayTimer)>.fLiveCard .primary{color:#8f2236!important;-webkit-text-fill-color:#8f2236}
+html:root:not(#z) body.workspace :is(#fMain,#todayTimer)>.fLiveCard .primary{color:#113f54!important;-webkit-text-fill-color:#113f54}
 
 /* ══ Past papers: the mistake ledger ══ */
 #s-papers .pp-exam{margin:-4px 0 14px;font-size:13px;color:var(--ink-2);line-height:1.5}
@@ -3751,7 +3751,7 @@ html:root:not(#z) body.workspace :is(#fMain,#todayTimer)>.fLiveCard .primary{col
   --a-glow:0 18px 40px -18px rgba(0,0,0,.55);
   font-family:var(--a-font);font-feature-settings:"ss01" 0;
 }
-:root[data-theme=light] #s-ask{--a-user:color-mix(in srgb,var(--accent) 9%,#fff);--a-user-line:color-mix(in srgb,var(--accent) 22%,var(--border));--a-glow:0 14px 34px -16px rgba(24,24,27,.22)}
+:root[data-theme=light] #s-ask{--a-user:color-mix(in srgb,var(--accent) 9%,#fff);--a-user-line:color-mix(in srgb,var(--accent) 22%,var(--border));--a-glow:0 14px 34px -16px rgba(4,19,28,.22)}
 html:root:not(#z) #s-ask :is(button,input,select,textarea,h1,h2,h3,h4,h5){font-family:var(--a-font)!important}
 html:root:not(#z) #s-ask :is(code,pre,kbd,.mono){font-family:var(--a-mono)!important}
 
@@ -3975,6 +3975,7 @@ html:root:not(#z) #s-ask .plusmenu{bottom:46px;left:0;border-radius:16px;padding
 html:root:not(#z) #s-ask .askmodes{position:absolute;left:44px;bottom:50px;z-index:45;display:none;flex-direction:column;gap:2px;
   width:min(330px,calc(100% - 20px));padding:6px;margin:0;border:1px solid var(--border)!important;border-radius:18px;background:var(--surface);
   box-shadow:var(--shadow-lg);overflow:visible}
+html:root:not(#z) #s-ask .cstat.cssync{margin-top:8px}
 html:root:not(#z) #s-ask .askmodes.on{display:flex;animation:askPop .16s cubic-bezier(.2,.8,.2,1)}
 @keyframes askPop{from{opacity:0;transform:translateY(6px) scale(.98)}to{opacity:1;transform:none}}
 html:root:not(#z) #s-ask .askmodes button{display:grid;grid-template-columns:30px minmax(0,1fr) 18px;align-items:center;gap:10px;width:100%;text-align:left;
@@ -4108,7 +4109,7 @@ html:root:not(#z) #s-ask .sheet .sact .primary{background:var(--accent)!importan
 <script id="state-data" type="application/json">null</script>
 <a class="skip-link" href="#workspaceMain">Skip to content</a>
 <aside class="workspace-sidebar" aria-label="Workspace sidebar">
-  <a class="workspace-brand" href="#today" aria-label="Compass overview"><span class="brand-symbol"><svg aria-hidden="true" width="40" height="40" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="cmpTile" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b1f26"/><stop offset="1" stop-color="#08090b"/></linearGradient><linearGradient id="cmpNorth" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#e2303f"/><stop offset="1" stop-color="#ff5c69"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#cmpTile)"/><rect x="3" y="3" width="506" height="506" rx="109" fill="none" stroke="#ffffff" stroke-opacity=".06" stroke-width="6"/><path d="M396.95 204.70 A150 150 0 1 1 307.30 115.05" fill="none" stroke="#e9ecf0" stroke-width="34" stroke-linecap="round"/><path d="M171.1 340.9 L232 232 L280 280 Z" fill="#e9ecf0" fill-opacity=".38"/><path d="M390.3 121.7 L232 232 L256 256 Z" fill="#ff6b77"/><path d="M390.3 121.7 L256 256 L280 280 Z" fill="url(#cmpNorth)"/><circle cx="256" cy="256" r="15" fill="#08090b" stroke="#e9ecf0" stroke-width="7"/></svg></span><span>compass<small>PERSONAL WORKSPACE</small></span></a>
+  <a class="workspace-brand" href="#today" aria-label="Compass overview"><span class="brand-symbol"><svg aria-hidden="true" width="40" height="40" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="cmpTile" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0c2c3d"/><stop offset="1" stop-color="#04131c"/></linearGradient><linearGradient id="cmpNorth" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#1d637a"/><stop offset="1" stop-color="#5fa2b8"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#cmpTile)"/><rect x="3" y="3" width="506" height="506" rx="109" fill="none" stroke="#ffffff" stroke-opacity=".06" stroke-width="6"/><path d="M396.95 204.70 A150 150 0 1 1 307.30 115.05" fill="none" stroke="#e9ecf0" stroke-width="34" stroke-linecap="round"/><path d="M171.1 340.9 L232 232 L280 280 Z" fill="#e9ecf0" fill-opacity=".38"/><path d="M390.3 121.7 L232 232 L256 256 Z" fill="#5fa2b8"/><path d="M390.3 121.7 L256 256 L280 280 Z" fill="url(#cmpNorth)"/><circle cx="256" cy="256" r="15" fill="#04131c" stroke="#e9ecf0" stroke-width="7"/></svg></span><span>compass<small>PERSONAL WORKSPACE</small></span></a>
   <button class="workspace-search" id="workspaceSearch"><span>⌕ &nbsp; Find a page</span><kbd>Ctrl K</kbd></button>
   <nav aria-label="Main navigation"><div class="tabs" role="tablist" aria-label="Workspace pages" aria-orientation="vertical" id="tabs"></div></nav>
   <div class="sidebar-bottom"><div class="sidebar-tip"><span class="tip-icon">↗</span><b>A little clarity goes a long way.</b><p>Make a plan. Find your focus. Leave room to breathe.</p><button id="sidebarPlan">Plan your day <span>→</span></button></div><div class="workspace-account"><span class="account-avatar">C</span><div>My workspace<small>Personal · Local first</small></div></div></div>
@@ -10093,8 +10094,8 @@ document.addEventListener("click",function(e){
 function applyChrome(){
   if(!IN_TG) return;
   var dark = document.documentElement.getAttribute("data-theme")==="dark";
-  var plane = dark ? "#08090b" : "#f2f3f5";
-  var bar   = dark ? "#0f1114" : "#ffffff";
+  var plane = dark ? "#04131c" : "#eef6f9";
+  var bar   = dark ? "#071b27" : "#ffffff";
   try{ TG.setBackgroundColor(plane); }catch(e){}
   try{ TG.setHeaderColor(plane); }catch(e){}
   try{ TG.setBottomBarColor(bar); }catch(e){}
@@ -14530,7 +14531,8 @@ function chatRecord(c){
           messages:c.messages.slice(-keep).map(slimMsg)};
 }
 
-function saveChats(){
+function saveChats(){ saveChatsLocal(); csMark(); }
+function saveChatsLocal(){
   /* IndexedDB first, and only the conversation that changed. Rewriting every
      conversation on every keystroke was a localStorage necessity, not a design. */
   if(idb){
@@ -14644,7 +14646,7 @@ function dropChat(id){
   chats = chats.filter(function(c){ return c.id!==id; });
   /* Deleting from the store as well, not just from memory: a conversation that came
      back after being deleted would be worse than one that could not be deleted. */
-  dropChatRecord(id);
+  dropChatRecord(id); csGone(id);
   if(was){ cur=null; if(chats.length){ cur=chats[0]; history=cur.messages; mode=cur.mode; } else newChat(true); }
   saveChats(); render();
 }
@@ -14660,6 +14662,269 @@ function touchChat(){
   if(!cur.title) cur.title=titleFor(cur);
   chats = chats.filter(function(c){ return c!==cur; }); chats.unshift(cur);
   saveChats();
+}
+
+/* ── one history on every device ────────────────────────────────────────
+   Conversations used to live only in this browser's IndexedDB, so the phone and
+   the laptop each had their own. Now every conversation also goes up to the
+   worker (chats.put, one D1 row per chat) and each device pulls what changed
+   since it last looked (chats.get). Edits are per conversation and never ask:
+   the newer copy wins, and turns added on another device since this one last
+   saw the chat are merged in, on the server and here. Deleting leaves a
+   tombstone so the delete reaches every device. Nothing here touches the main
+   Compass sync, so chatting can never cause a "Use theirs / Keep mine" clash. */
+var CSYNC_KEY = "compass_ai_chats_sync";
+var csync = (function(){
+  var o = null;
+  try{ o = JSON.parse(localStorage.getItem(CSYNC_KEY)||"null"); }catch(e){}
+  o = (o && typeof o === "object") ? o : {};
+  return {since:+o.since||0, base:o.base||{}, dirty:o.dirty||{}, gone:o.gone||{}, seeded:!!o.seeded, last:+o.last||0};
+})();
+var csSig = {}, csTimer = null, csBusy = false, csAgain = false, csPulling = null, csPullAt = 0, csOffUntil = 0, csErr = "";
+
+function csSave(){
+  try{ localStorage.setItem(CSYNC_KEY, JSON.stringify({since:csync.since, base:csync.base, dirty:csync.dirty,
+    gone:csync.gone, seeded:csync.seeded, last:csync.last})); }catch(e){}
+}
+function csOn(){ return ready() && Date.now() > csOffUntil; }
+function chatById(id){ for(var i=0;i<chats.length;i++) if(chats[i].id===id) return chats[i]; return null; }
+function csMsgKey(m){ return (m && m.role)+"|"+((m && m.at)||0); }
+function csSigOf(c){
+  var n = 0;
+  for(var i=0;i<c.messages.length;i++){
+    var m = c.messages[i];
+    n += String(m.content||"").length + (m.result?7:0) + (m.undone?13:0) + (m.err?3:0) + (m.acts?1:0);
+  }
+  return c.messages.length+"|"+n+"|"+(c.title||"")+"|"+(c.mode||"")+"|"+(c.at||0);
+}
+function csRecord(c){
+  var r = chatRecord(c);
+  r.messages = r.messages.slice(-300).map(function(m){
+    if(!m.chips) return m;
+    var o = {}; for(var k in m) o[k] = m[k];
+    o.chips = m.chips.map(function(x){ return {name:x.name, thumb:(x.thumb && String(x.thumb).length < 60000) ? x.thumb : null}; });
+    return o;
+  });
+  r.base = csync.base[c.id] || 0;
+  return r;
+}
+
+/* Called from saveChats: note which conversation really changed. */
+function csMark(){
+  var c = cur;
+  if(!c || !c.messages.length) return;
+  var sg = csSigOf(c);
+  if(csSig[c.id] === sg) return;
+  csSig[c.id] = sg;
+  csync.dirty[c.id] = 1; csSave(); csSchedule(2500);
+}
+function csGone(id){
+  delete csync.dirty[id]; delete csSig[id];
+  if(csync.base[id] != null || csync.seeded){ csync.gone[id] = Date.now(); }
+  csSave(); csSchedule(800);
+}
+function csSchedule(ms){
+  if(csTimer) clearTimeout(csTimer);
+  csTimer = setTimeout(csPush, ms == null ? 2500 : ms);
+}
+function csCall(payload){
+  return fetch(cfg.url, {method:"POST",
+    headers:{"Content-Type":"application/json","X-Compass-Secret":cfg.secret},
+    body:JSON.stringify(payload)
+  }).then(function(r){
+    return r.json().catch(function(){ return {}; }).then(function(j){ return {status:r.status, body:j||{}}; });
+  });
+}
+/* An older worker answers chats.* with an error: stay quiet and try again later. */
+function csDown(r){
+  csErr = r && r.status===401 ? "auth" : "old";
+  csOffUntil = Date.now() + 10*60000; csPaint();
+}
+
+function csPush(){
+  csTimer = null;
+  if(!csOn()) return Promise.resolve(false);
+  if(busy || editIx != null){ csSchedule(3000); return Promise.resolve(false); }
+  if(csBusy){ csAgain = true; return Promise.resolve(false); }
+  var ids = Object.keys(csync.dirty), goneIds = Object.keys(csync.gone);
+  var batch = [], size = 0, sent = {};
+  for(var i=0;i<ids.length;i++){
+    var c = chatById(ids[i]);
+    if(!c || !c.messages.length){ delete csync.dirty[ids[i]]; continue; }
+    var rec = csRecord(c), n = JSON.stringify(rec).length;
+    if(batch.length && (size + n > 900000 || batch.length >= 40)) break;
+    batch.push(rec); size += n; sent[c.id] = csSigOf(c);
+  }
+  var gone = goneIds.slice(0, 150).map(function(id){ return {id:id, at:csync.gone[id]}; });
+  if(!batch.length && !gone.length){ csSave(); return Promise.resolve(true); }
+  csBusy = true;
+  return csCall({action:"chats.put", chats:batch, gone:gone}).then(function(r){
+    csBusy = false;
+    if(r.status !== 200 || !r.body.ok){ csDown(r); return false; }
+    csErr = "";
+    var full = false;
+    (r.body.results||[]).forEach(function(x){
+      if(x.kept){ delete csync.gone[x.id]; full = true; return; }
+      if(x.gone != null){
+        if(csync.gone[x.id]){ delete csync.gone[x.id]; delete csync.base[x.id]; }
+        else csDrop(x.id, x.gone);
+        return;
+      }
+      csync.base[x.id] = x.at;
+      var c = chatById(x.id);
+      if(!c || csSigOf(c) === sent[x.id]) delete csync.dirty[x.id];
+    });
+    if(full) csync.since = 0;
+    csync.last = Date.now(); csSave(); csPaint();
+    var more = Object.keys(csync.dirty).length || Object.keys(csync.gone).length;
+    return csPull(true).then(function(){
+      if(more || csAgain){ csAgain = false; csSchedule(600); }
+      return true;
+    });
+  }).catch(function(){ csBusy = false; csErr = "net"; csPaint(); return false; });
+}
+
+/* Remove a conversation another device deleted. */
+function csDrop(id, when){
+  var c = chatById(id);
+  delete csync.base[id]; delete csSig[id];
+  if(!c) return false;
+  if(csync.dirty[id] && (c.at||0) > when) return false;   // changed here after the delete: it goes back up
+  if(c === cur && busy) return false;
+  delete csync.dirty[id];
+  chats = chats.filter(function(x){ return x !== c; });
+  dropChatRecord(id);
+  if(c === cur){
+    cur = chats[0] || null;
+    if(cur){ history = cur.messages; mode = cur.mode; } else newChat(true);
+  }
+  return true;
+}
+
+/* Bring one conversation from the server into this device. */
+function csAdopt(rec){
+  var local = chatById(rec.id);
+  var msgs = (rec.messages||[]).filter(function(m){ return m && (m.role==="user"||m.role==="assistant"); });
+  if(local){
+    var known = {}, k;
+    local.messages.forEach(function(m){ known[csMsgKey(m)] = m; });
+    var news = false;
+    for(var i=0;i<msgs.length;i++){ if(!known[csMsgKey(msgs[i])]){ news = true; break; } }
+    if(!news && (rec.at||0) <= (local.at||0) && !(rec.title && rec.title !== local.title && (rec.at||0) === (local.at||0))) {
+      csync.base[rec.id] = Math.max(csync.base[rec.id]||0, rec.at||0);
+      return false;
+    }
+    if(csync.dirty[rec.id]){
+      /* Both sides moved: keep theirs, add what this device said since it last
+         synced, and leave it marked so the union goes back up. */
+      var b = csync.base[rec.id] || 0, theirs = {};
+      msgs.forEach(function(m){ theirs[csMsgKey(m)] = 1; });
+      var extra = local.messages.filter(function(m){ return (m.at||0) > b && !theirs[csMsgKey(m)]; });
+      msgs = msgs.concat(extra).sort(function(x,y){ return (x.at||0)-(y.at||0); });
+    }
+    /* Keep the objects this device already has (they carry pictures and step
+       details that never travel), updated with anything newer from the other side. */
+    var newer = (rec.at||0) >= (local.at||0);
+    msgs = msgs.map(function(m){
+      var mine = known[csMsgKey(m)];
+      if(!mine) return m;
+      if(newer){ for(k in m){ if(k !== "chips") mine[k] = m[k]; } if(m.undone==null) delete mine.undone; }
+      return mine;
+    });
+    local.messages.length = 0;
+    Array.prototype.push.apply(local.messages, msgs);
+    if(rec.title) local.title = rec.title;
+    if(newer && MODES[rec.mode]) local.mode = rec.mode;
+    local.at = Math.max(local.at||0, rec.at||0);
+    if(local === cur){ history = cur.messages; mode = cur.mode; }
+  } else {
+    local = {id:rec.id, title:rec.title||"", mode:MODES[rec.mode]?rec.mode:"advise", at:rec.at||0, messages:msgs};
+    chats.push(local);
+  }
+  csync.base[rec.id] = rec.at || 0;
+  csSig[rec.id] = csSigOf(local);
+  return local;
+}
+
+function csPull(quiet){
+  if(!csOn()) return Promise.resolve(false);
+  if(csPulling) return csPulling;
+  var since = Math.max(0, (csync.since||0) - 5000), maxU = csync.since||0, holdU = Infinity;
+  var touched = [], dropped = false;
+  function page(cursor){
+    return csCall({action:"chats.get", since:since, cursor:cursor||null}).then(function(r){
+      if(r.status !== 200 || !Array.isArray(r.body.rows)){ csDown(r); return false; }
+      r.body.rows.forEach(function(row){
+        if(row.u > maxU) maxU = row.u;
+        if(row.gone){ if(csDrop(row.id, row.gone)) dropped = true; return; }
+        var rec = null; try{ rec = JSON.parse(row.body); }catch(e){}
+        if(!rec || !rec.id) return;
+        /* Never swap out the conversation he is looking at mid-reply or mid-edit;
+           it is fetched again on the next pull. */
+        if(cur && rec.id === cur.id && (busy || editIx != null)){ holdU = Math.min(holdU, row.u); return; }
+        var c = csAdopt(rec);
+        if(c) touched.push(c);
+      });
+      return r.body.next ? page(r.body.next) : true;
+    });
+  }
+  csPulling = page(null).then(function(ok){
+    csPulling = null; csPullAt = Date.now();
+    if(!ok) return false;
+    csErr = "";
+    csync.since = holdU < Infinity ? Math.min(maxU, holdU - 1) : maxU;
+    csync.last = Date.now();
+    if(touched.length || dropped){
+      chats.sort(function(a,b){ return (b.at||0)-(a.at||0); });
+      if(!cur) cur = chats[0] || blankChat();
+      var store = idb ? idbTx("readwrite") : null;
+      if(store){ touched.forEach(function(c){ try{ store.put(chatRecord(c)); }catch(e){} }); }
+      else saveChatsLocal();
+      render();
+    }
+    if(!csync.seeded){
+      /* First time on this device: send up everything only it has. */
+      chats.forEach(function(c){ if(c.messages.length && csync.base[c.id] == null) csync.dirty[c.id] = 1; });
+      csync.seeded = true;
+      if(Object.keys(csync.dirty).length) csSchedule(400);
+    }
+    csSave(); csPaint();
+    return touched.length > 0 || dropped;
+  }).catch(function(){ csPulling = null; csErr = "net"; csPaint(); return false; });
+  return csPulling;
+}
+
+function csPaint(){
+  var el = document.getElementById("askCSync");
+  if(!el) return;
+  if(!ready()){ el.innerHTML = ""; el.hidden = true; return; }
+  el.hidden = false;
+  var waiting = Object.keys(csync.dirty).length + Object.keys(csync.gone).length;
+  var head = "History on all your devices", sub;
+  if(csErr === "old") sub = "Waiting for the worker update that stores chats.";
+  else if(csErr === "auth") sub = "The passphrase was rejected, so chats stay on this device.";
+  else if(csErr === "net") sub = "Offline. Chats will go up when you’re back.";
+  else if(!csync.last) sub = "Checking…";
+  else sub = (waiting ? "Sending "+waiting+" chat"+(waiting>1?"s":"")+" · " : "Up to date · ") + "checked "+relTime(csync.last);
+  el.innerHTML = '<span class="dot'+(csErr?' off':'')+'"></span><span><b>'+head+'</b><br>'+esc(sub)+'</span>';
+}
+
+function csStart(){
+  chats.forEach(function(c){ csSig[c.id] = csSigOf(c); });
+  csPull(true).then(function(){ if(Object.keys(csync.dirty).length || Object.keys(csync.gone).length) csSchedule(500); });
+  setInterval(function(){
+    if(document.hidden || !csOn()) return;
+    var onAsk = document.body.getAttribute("data-page") === "ask";
+    if(Date.now() - csPullAt > (onAsk ? 15000 : 60000)) csPull(true);
+  }, 5000);
+  document.addEventListener("visibilitychange", function(){
+    if(document.hidden){ if(Object.keys(csync.dirty).length || Object.keys(csync.gone).length) csPush(); return; }
+    if(Date.now() - csPullAt > 4000) csPull(true);
+  });
+  window.addEventListener("focus", function(){ if(Date.now() - csPullAt > 4000) csPull(true); });
+  window.CompassChats = { pull:function(){ return csPull(false); }, push:csPush,
+    state:function(){ return {since:csync.since, dirty:Object.keys(csync.dirty).length, gone:Object.keys(csync.gone).length,
+      seeded:csync.seeded, last:csync.last, err:csErr, chats:chats.length}; } };
 }
 
 /* ── small formatters ───────────────────────────── */
@@ -15242,6 +15507,7 @@ function render(){
       : cs ? '<span class="dot'+(cs.on?'':' off')+'"></span><span><b>'+modelLabel()+'</b><br>'+esc(cs.text)+'</span>'
       : '<span class="dot"></span><span><b>Connected</b><br>Replies come from '+modelLabel()+'.</span>';
   }
+  csPaint();
 
   /* Which protocol is in use, and why, in the place where it can be changed.
      Shown because a silent protocol decision is one nobody can debug: a false positive
@@ -15819,7 +16085,7 @@ function boot(){
      repaint when IndexedDB has answered. Before this the parse was synchronous and the
      wait was notional; now it is real, so it is done in that order rather than leaving
      the section blank while a database opens. */
-  loadChats().then(function(){ render(); });
+  loadChats().then(function(){ render(); csStart(); });
 
   sec.innerHTML = ''
   + '<div class="askshell" id="askShell">'
@@ -15892,7 +16158,7 @@ function boot(){
   +     '<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="askSetupH">'
   +       '<div class="shd"><h2 id="askSetupH">Assistant settings</h2>'
   +         '<button class="iconbtn" id="askSetupX" type="button" aria-label="Close settings">'+ICO.close+'</button></div>'
-  +       '<div class="sgrp"><h4>Status</h4><div class="cstat" id="askCStat"></div></div>'
+  +       '<div class="sgrp"><h4>Status</h4><div class="cstat" id="askCStat"></div><div class="cstat cssync" id="askCSync" hidden></div></div>'
   +       '<div class="sgrp"><h4>Connection</h4>'
   +         '<p class="sdesc">Your Worker address and the passphrase you set as <b>APP_SECRET</b> in Cloudflare. '
   +         'Both stay on this device; they are never written into the app file or the backup.</p>'
@@ -17395,7 +17661,7 @@ function deadCard(){
   var list=deadlines().slice(0,6);
   var rows=list.map(function(x){
     var dd=x.at!=null?daysLeft(x.at):null;
-    var tone=dd==null?"--gen":dd<=7?"--orange":dd<=21?"--yellow":"--green";
+    var tone=dd==null?"--gen":dd<=7?"--coral":dd<=21?"--yellow":"--accent";
     var when=x.at!=null?new Date(x.at).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"}):esc(x.note||"no date");
     return '<li style="--tone:var('+tone+');--c:'+col(x.sub)+'"><span class="ck-dd">'+(dd==null?'?':dd<=0?'<b>Now</b>':'<b>'+dd+'</b><small>d</small>')+'</span>'
       + '<span class="ck-dt"><b>'+esc(x.t)+'</b><span><i></i>'+esc(short(x.sub))+' · '+when+(x.est?' · est.':'')+'</span></span></li>';

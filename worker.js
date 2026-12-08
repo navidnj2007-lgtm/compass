@@ -48,6 +48,8 @@
  *     RELAY           D1 database (compass_relay), optional. With it, the
  *                     assistant is answered by Claude Code on his PC (see the
  *                     Claude relay below); AI_BACKEND=qwen goes back to QWEN_*.
+ *                     It also holds the assistant's conversations (table
+ *                     `chats`), so every device shows the same history.
  */
 
 const LIMITS = {
@@ -859,6 +861,107 @@ async function handleSync(env, body, allowed) {
   return json({ ok: true, rev: record.rev, updatedAt: record.updatedAt }, 200, allowed);
 }
 
+/* ── assistant conversations, the same on every device ─────────────────
+ * One row per conversation in the relay's D1 database. `u` is when the row
+ * last changed here, so a device asks only for what moved since it last
+ * looked. A delete leaves a tombstone (`gone` = when), so deleting on the
+ * phone removes the chat from the laptop too instead of the laptop sending
+ * it back. Merging is per conversation: the newer copy wins, but messages
+ * another device added after this one last saw the chat are kept, so using
+ * the assistant on two devices at once never loses a turn. */
+const CHATS = { maxBytes: 1500000, maxPut: 60, maxGone: 200, page: 60 };
+let chatsTable = false;
+
+function chatId(v) {
+  const id = String(v || "");
+  return /^[A-Za-z0-9_-]{1,64}$/.test(id) ? id : "";
+}
+function chatMsgKey(m) { return (m && m.role) + "|" + ((m && m.at) || 0); }
+
+/* Keep a conversation under D1's row limit: drop pictures first, then the
+   oldest turns. */
+function chatBody(rec) {
+  const size = (o) => new TextEncoder().encode(JSON.stringify(o)).length;
+  if (size(rec) <= CHATS.maxBytes) return JSON.stringify(rec);
+  rec.messages = rec.messages.map((m) => (m.chips ? { ...m, chips: m.chips.map((c) => ({ name: c && c.name, thumb: null })) } : m));
+  while (rec.messages.length > 2 && size(rec) > CHATS.maxBytes) rec.messages = rec.messages.slice(2);
+  return JSON.stringify(rec);
+}
+
+async function handleChats(env, body, allowed) {
+  if (!env.RELAY) return fail(503, "Chat history sync needs the D1 database bound as RELAY.", allowed);
+  const db = env.RELAY;
+  if (!chatsTable) {
+    await db.batch([
+      db.prepare("CREATE TABLE IF NOT EXISTS chats (id TEXT PRIMARY KEY, at INTEGER, u INTEGER, gone INTEGER, body TEXT)"),
+      db.prepare("CREATE INDEX IF NOT EXISTS chats_u ON chats (u, id)"),
+    ]);
+    chatsTable = true;
+  }
+
+  if (body.action === "chats.get") {
+    const since = Math.max(0, Number(body.since) || 0);
+    const cur = body.cursor && typeof body.cursor === "object" ? body.cursor : null;
+    const q = cur
+      ? db.prepare("SELECT id, at, u, gone, body FROM chats WHERE u > ? OR (u = ? AND id > ?) ORDER BY u, id LIMIT ?")
+          .bind(Number(cur.u) || 0, Number(cur.u) || 0, chatId(cur.id), CHATS.page)
+      : db.prepare("SELECT id, at, u, gone, body FROM chats WHERE u > ? ORDER BY u, id LIMIT ?").bind(since, CHATS.page);
+    const rows = (await q.all()).results || [];
+    const last = rows[rows.length - 1];
+    return json({ now: Date.now(), rows, next: rows.length === CHATS.page ? { u: last.u, id: last.id } : null }, 200, allowed);
+  }
+
+  // chats.put — { chats:[{id,title,mode,at,base,messages}], gone:[{id,at}] }
+  const now = Date.now();
+  const put = (Array.isArray(body.chats) ? body.chats : []).slice(0, CHATS.maxPut).filter((c) => c && chatId(c.id));
+  const gone = (Array.isArray(body.gone) ? body.gone : []).slice(0, CHATS.maxGone).filter((g) => g && chatId(g.id));
+  const ids = put.map((c) => chatId(c.id)).concat(gone.map((g) => chatId(g.id)));
+  const have = {};
+  for (let i = 0; i < ids.length; i += 90) {
+    const part = ids.slice(i, i + 90);
+    const r = await db.prepare("SELECT id, at, gone, body FROM chats WHERE id IN (" + part.map(() => "?").join(",") + ")").bind(...part).all();
+    for (const row of r.results || []) have[row.id] = row;
+  }
+
+  const stmts = [], results = [];
+  for (const c of put) {
+    const id = chatId(c.id), at = Number(c.at) || 0, base = Number(c.base) || 0;
+    const row = have[id];
+    if (row && row.gone && row.gone >= at) { results.push({ id, gone: row.gone }); continue; }
+    let msgs = (Array.isArray(c.messages) ? c.messages : []).filter((m) => m && (m.role === "user" || m.role === "assistant"));
+    let title = String(c.title || "").slice(0, 300), merged = false;
+    if (row && row.body && !row.gone && (row.at || 0) > base) {
+      let old = null;
+      try { old = JSON.parse(row.body); } catch { old = null; }
+      if (old && Array.isArray(old.messages)) {
+        const mine = new Set(msgs.map(chatMsgKey));
+        const extra = old.messages.filter((m) => m && (m.at || 0) > base && !mine.has(chatMsgKey(m)));
+        if (extra.length) { msgs = msgs.concat(extra).sort((a, b) => (a.at || 0) - (b.at || 0)); merged = true; }
+        if (!title && old.title) title = old.title;
+      }
+    }
+    const finalAt = Math.max(at, row && !row.gone ? row.at || 0 : 0);
+    const rec = { id, title, mode: String(c.mode || "advise").slice(0, 24), at: finalAt, messages: msgs };
+    stmts.push(db.prepare("INSERT INTO chats (id, at, u, gone, body) VALUES (?, ?, ?, NULL, ?) ON CONFLICT(id) DO UPDATE SET at = excluded.at, u = excluded.u, gone = NULL, body = excluded.body")
+      .bind(id, finalAt, now, chatBody(rec)));
+    results.push({ id, at: finalAt, merged });
+  }
+  for (const g of gone) {
+    const id = chatId(g.id), when = Number(g.at) || now;
+    const row = have[id];
+    // Changed on another device after it was deleted here: that change wins.
+    if (row && !row.gone && (row.at || 0) > when) { results.push({ id, kept: true, at: row.at }); continue; }
+    stmts.push(db.prepare("INSERT INTO chats (id, at, u, gone, body) VALUES (?, ?, ?, ?, NULL) ON CONFLICT(id) DO UPDATE SET u = excluded.u, gone = excluded.gone, body = NULL")
+      .bind(id, when, now, when));
+    results.push({ id, gone: when });
+  }
+  if (stmts.length) await db.batch(stmts);
+  if (Math.random() < 0.02) {
+    await db.prepare("DELETE FROM chats WHERE gone IS NOT NULL AND u < ?").bind(now - 120 * 86400000).run();
+  }
+  return json({ ok: true, now, results }, 200, allowed);
+}
+
 /* ── Apple Health (via an iPhone Shortcut) ─────────────────────────────
  *
  * The Watch syncs into the Health app on the iPhone. A personal automation
@@ -1364,6 +1467,7 @@ export default {
     const act = body.action;
 
     if (act === "sync.get" || act === "sync.put") return handleSync(env, body, allowed);
+    if (act === "chats.get" || act === "chats.put") return handleChats(env, body, allowed);
     if (typeof act === "string" && act.indexOf("notion.") === 0) return handleNotion(env, body, allowed);
     if (act === "health.get" || act === "health.clear") return handleHealth(env, body, allowed);
     if (act === "relay.take" || act === "relay.part" || act === "relay.done") return handleRelay(env, body, allowed);
@@ -1379,6 +1483,7 @@ export default {
          qwen3.8-max accepts an image except by asking it. */
       return json({
         sync: !!env.SYNC,
+        chats: !!env.RELAY,
         notion: !!env.NOTION_TOKEN,
         health: !!env.HEALTH_KEY,
         briefing: await briefingCaps(env),
