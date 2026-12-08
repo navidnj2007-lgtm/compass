@@ -40,7 +40,8 @@
  *                     guesses. Leave it unset and everything behaves as before.
  *
  *   Trigger events (cron):
- *     0 5,6 * * 1-5   the morning briefing. UTC, so it covers both CET and CEST.
+ *     0 5,6 * * MON-FRI   the morning briefing. UTC, so it covers CET and CEST.
+ *                     (Use day names: Cloudflare counts 1 as Sunday.)
  *
  *   Bindings:
  *     SYNC            KV namespace (compass_sync) — holds one record
@@ -1073,7 +1074,7 @@ async function handleHealth(env, body, allowed) {
  * today, today's study blocks, Leitner topics due, and hand-ins due within
  * 72 hours, with a button that opens Compass.
  *
- * Cron trigger (Settings → Trigger events): 0 5,6 * * 1-5, in UTC. One of the
+ * Cron trigger (Settings → Trigger events): 0 5,6 * * MON-FRI, in UTC. One of the
  * two runs is 07:00 in Copenhagen whether or not it's summer time; the other
  * sees the wrong local hour and does nothing. compass:briefing in KV records
  * the last send, so he never gets it twice in a day.
