@@ -13216,7 +13216,7 @@ function probeNativeTools(){
       "Call compass_actions with actions set to a single action whose do is \"query.tasks\". "+
       "This is a capability check. Do not reply with prose."}],
     stream: false,
-    model: cfg.model || undefined,
+    model: modelFor(),
     max_tokens: 120,
     tools: actionToolSchema(),
     /* "required" rather than "auto": the question is whether the provider can produce a
@@ -14708,7 +14708,7 @@ async function runTurn(){
       steps: slot.ledger.steps,
       tokens: slot.ledger.tokens,
       ms: Date.now() - slot.ledger.at,
-      model: cfg.model || "",
+      model: aiBackend==="claude" ? (modelFor()||"Claude") : (cfg.model || ""),
       vision: !!(visionOn && slot.usedVision),
       proto: NATIVE_TOOLS ? "tools" : "block"
     };
