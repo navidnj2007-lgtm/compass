@@ -16,6 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..700&family=DM+Sans:opsz,wght@9..40,400..700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Geist+Mono:wght@400..600&family=Vazirmatn:wght@400..700&display=swap">
 
 <style>
 /* Design tokens — shared by every feature and both color themes. */
@@ -3729,6 +3730,377 @@ html:root:not(#z) body.workspace :is(#fMain,#todayTimer)>.fLiveCard .primary{col
   #s-papers .ml-lg span{white-space:normal;line-height:1.25}
   #s-papers .ml-top{grid-template-columns:minmax(0,1fr) 72px 34px;gap:8px}
 }
+</style>
+<style id="compass-assistant-css">
+/* ═══ ASSISTANT — v2 ═══════════════════════════════════════════════════════
+   One layer for everything the assistant draws, loaded last so it wins over the
+   older chat rules above. English is set in Geist (Geist Mono for code); Persian
+   blocks are marked lang="fa" by md() and set in Vazirmatn, right to left, with
+   Persian list numbers and a taller line. The shell fills the screen: a chat list
+   beside the conversation on a wide screen, a drawer on a narrow one; settings
+   open as a panel over the chat rather than pushing it down the page. */
+#s-ask{
+  --a-font:"Geist","Vazirmatn",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --a-fa:"Vazirmatn","Geist",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
+  --a-mono:"Geist Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --a-col:768px;
+  --a-rail:272px;
+  --a-user:color-mix(in srgb,var(--accent) 16%,var(--surface-2));
+  --a-user-line:color-mix(in srgb,var(--accent) 26%,var(--border));
+  --a-soft:color-mix(in srgb,var(--surface-2) 55%,var(--surface));
+  --a-glow:0 18px 40px -18px rgba(0,0,0,.55);
+  font-family:var(--a-font);font-feature-settings:"ss01" 0;
+}
+:root[data-theme=light] #s-ask{--a-user:color-mix(in srgb,var(--accent) 9%,#fff);--a-user-line:color-mix(in srgb,var(--accent) 22%,var(--border));--a-glow:0 14px 34px -16px rgba(24,24,27,.22)}
+html:root:not(#z) #s-ask :is(button,input,select,textarea,h1,h2,h3,h4,h5){font-family:var(--a-font)!important}
+html:root:not(#z) #s-ask :is(code,pre,kbd,.mono){font-family:var(--a-mono)!important}
+
+/* ── page: the chat takes the screen ── */
+html:root:not(#z) body[data-page="ask"] #workspacePageHeading{display:none!important}
+html:root:not(#z) body[data-page="ask"] .wrap{padding-bottom:0!important}
+html:root:not(#z) body[data-page="ask"] .tgsync{bottom:150px!important}
+
+/* ── shell ── */
+html:root:not(#z) #s-ask .askshell{
+  display:grid!important;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);
+  position:relative;margin:10px 0 0!important;
+  height:calc(100dvh - 78px)!important;min-height:440px!important;max-height:none!important;
+  background:var(--surface)!important;border:1px solid var(--border)!important;border-radius:20px!important;
+  box-shadow:none!important;overflow:hidden}
+#s-ask .askmain{position:relative;display:flex;flex-direction:column;min-width:0;min-height:0}
+@media(min-width:1050px){
+  html:root:not(#z) #s-ask .askshell{grid-template-columns:var(--a-rail) minmax(0,1fr)}
+  html:root:not(#z) #s-ask .askshell.norail{grid-template-columns:minmax(0,1fr)}
+  #s-ask .askshell.norail .askdrawer{display:none!important}
+}
+@media(max-width:1000px){
+  html:root:not(#z) body[data-page="ask"] .wrap{padding-bottom:0!important}
+  html:root:not(#z) #s-ask .askshell{margin:8px 0 0!important;border-radius:18px!important;
+    height:calc(100dvh - 90px - 8px - 81px - env(safe-area-inset-bottom,0px))!important;min-height:380px!important}
+  html:root:not(#z) body[data-page="ask"] .tgsync{bottom:calc(200px + env(safe-area-inset-bottom,0px))!important}
+}
+
+/* ── header ── */
+html:root:not(#z) #s-ask .askhead{flex:none;display:flex;align-items:center;gap:4px;height:58px;padding:0 12px 0 14px!important;
+  border-bottom:1px solid var(--border);background:var(--surface)}
+#s-ask .askhead .ttl{flex:1;min-width:0;padding:0 6px}
+#s-ask .askhead .ttl b{display:block;font-size:15px;font-weight:600;letter-spacing:-.012em;color:var(--ink);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;unicode-bidi:plaintext;text-align:left}
+#s-ask .askhead .ttl i{display:flex;align-items:center;gap:6px;margin-top:2px;font-style:normal;font-size:12px;color:var(--muted);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#s-ask .askhead .ttl i .dot{flex:none;width:7px;height:7px;border-radius:50%;margin:0;background:var(--good);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--good) 22%,transparent)}
+#s-ask .askhead .ttl i .dot.off{background:var(--muted);box-shadow:none}
+#s-ask .askhead .ttl i .sep{opacity:.5}
+#s-ask .iconbtn{width:36px;height:36px;border-radius:11px;color:var(--ink-2)}
+#s-ask .iconbtn:hover,#s-ask .iconbtn[aria-pressed="true"]{background:var(--surface-2);color:var(--ink)}
+#s-ask .iconbtn svg{width:18px;height:18px;stroke-width:1.8}
+@media(min-width:1050px){#s-ask #askHistory[aria-pressed="false"]{color:var(--muted)}}
+
+/* ── banners ── */
+html:root:not(#z) #s-ask .ask-connect{display:flex;align-items:center;gap:12px;margin:12px 16px 0;padding:11px 14px;border-radius:14px;
+  background:color-mix(in srgb,var(--warn) 10%,var(--surface-2));border:1px solid color-mix(in srgb,var(--warn) 28%,var(--border));
+  font-size:13px;color:var(--ink-2)}
+#s-ask .ask-connect span{flex:1}
+#s-ask .ask-connect button{flex:none;border-radius:999px;padding:7px 13px;font-size:12.5px;font-weight:600;background:var(--ink);color:var(--plane)}
+#s-ask #askPcBar:empty{display:none}
+#s-ask #askPcBar .pcbar{margin:10px 16px 0;border-radius:14px}
+
+/* ── log ── */
+html:root:not(#z) #s-ask .asklog{padding:30px 24px 26px!important;scroll-padding-bottom:24px}
+#s-ask .logwrap{min-height:0}
+#s-ask .turn{max-width:var(--a-col);margin:0 auto;padding:0 0 30px;gap:0}
+#s-ask .turn:last-child{padding-bottom:8px}
+#s-ask .turn.bot{display:block}
+#s-ask .tbody{min-width:0}
+
+/* his turns: a tinted bubble on the right */
+#s-ask .turn.user{display:flex;flex-direction:column;align-items:flex-end}
+#s-ask .turn.user .tbody{display:flex;flex-direction:column;align-items:flex-end;max-width:min(86%,620px)}
+html:root:not(#z) #s-ask .turn.user .bub{display:block;background:var(--a-user);border:1px solid var(--a-user-line);color:var(--ink);
+  border-radius:22px 22px 6px 22px;padding:11px 17px;font-size:15px;line-height:1.6;white-space:pre-wrap;max-width:100%}
+#s-ask .turn.user .mineatts{justify-content:flex-end;margin-bottom:8px}
+#s-ask .turn.user .mineatts img{width:96px;height:96px;border-radius:14px}
+#s-ask .turn.user #askEdit{width:min(620px,80vw);border-radius:16px;font-size:15px;line-height:1.55;padding:12px 14px}
+#s-ask .turn.user .row{justify-content:flex-end}
+#s-ask .tfoot{display:flex;align-items:center;gap:6px;margin-top:6px;min-height:28px}
+#s-ask .turn.user .tfoot{flex-direction:row-reverse}
+#s-ask .tfoot time{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums;padding:0 4px}
+
+/* Compass's turns: a header line, then the reply set as prose */
+#s-ask .turn.bot .tmeta{display:flex;align-items:center;gap:9px;margin:0 0 10px;font-size:13.5px;font-weight:600;color:var(--ink)}
+#s-ask .av.bot{width:26px;height:26px;border-radius:9px;margin:0;display:grid;place-items:center;color:#fff;
+  background:linear-gradient(140deg,var(--hi) 0%,var(--accent) 55%,color-mix(in srgb,var(--accent) 70%,#000) 100%);
+  box-shadow:0 4px 12px -4px color-mix(in srgb,var(--accent) 70%,transparent)}
+#s-ask .av.bot svg{width:15px;height:15px;stroke-width:2.1}
+#s-ask .turn.bot .tmeta .tag{font-size:10.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);
+  border:1px solid var(--border);background:var(--surface-2);border-radius:999px;padding:0 8px;line-height:19px}
+#s-ask .turn.bot .tmeta time{font-size:11.5px;font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums}
+
+/* ── the reply's typography ── */
+html:root:not(#z) #s-ask .bub{font-size:15.5px;line-height:1.72;color:var(--ink);letter-spacing:-.003em;font-family:var(--a-font)}
+#s-ask .bub>*+*{margin-top:0}
+#s-ask .bub p{margin:0 0 14px}
+html:root:not(#z) #s-ask .bub :is(h3,h4,h5){font-family:var(--a-font)!important;color:var(--ink);line-height:1.3!important;margin:26px 0 10px}
+html:root:not(#z) #s-ask .bub h3{font-size:19px!important;font-weight:650!important;letter-spacing:-.02em!important}
+html:root:not(#z) #s-ask .bub h4{font-size:16.5px!important;font-weight:650!important;letter-spacing:-.012em!important}
+html:root:not(#z) #s-ask .bub h5{font-size:12px!important;font-weight:650!important;letter-spacing:.07em!important;text-transform:uppercase;color:var(--muted)}
+#s-ask .bub>:first-child{margin-top:0}
+#s-ask .bub>:last-child{margin-bottom:0}
+#s-ask .bub :is(ul,ol){margin:0 0 14px;padding-inline-start:24px}
+#s-ask .bub li{margin:0 0 7px;padding-inline-start:4px}
+#s-ask .bub li::marker{color:var(--muted)}
+#s-ask .bub ol>li::marker{color:var(--hi);font-weight:650;font-variant-numeric:tabular-nums}
+#s-ask .bub :is(b,strong){font-weight:640;color:var(--ink)}
+#s-ask .bub a{color:var(--hi);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+#s-ask .bub hr{border:0;height:1px;margin:22px 0;background:linear-gradient(90deg,transparent,var(--axis),transparent)}
+html:root:not(#z) #s-ask .bub blockquote{margin:0 0 14px;padding:11px 16px;border:0;border-inline-start:3px solid var(--accent);
+  background:var(--accent-soft);border-start-end-radius:14px;border-end-end-radius:14px;color:var(--ink-2)}
+#s-ask .bub blockquote p{margin:0 0 6px}
+html:root:not(#z) #s-ask .bub code{font-size:.86em;padding:2px 6px;border-radius:6px;background:var(--surface-2);border:1px solid var(--border);color:var(--ink)}
+#s-ask .bub table{display:block;width:max-content;max-width:100%;overflow-x:auto;margin:4px 0 16px;font-size:14px;
+  border:1px solid var(--border);border-radius:14px;border-collapse:separate;border-spacing:0}
+#s-ask .bub :is(th,td){border:0;border-bottom:1px solid var(--border);padding:10px 16px;text-align:start;vertical-align:top}
+#s-ask .bub th{background:var(--surface-2);font-size:11.5px;font-weight:650;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+#s-ask .bub tbody tr:last-child td{border-bottom:0}
+#s-ask .bub tbody tr:hover td{background:color-mix(in srgb,var(--surface-2) 55%,transparent)}
+#s-ask .bub td{font-variant-numeric:tabular-nums}
+#s-ask .bub .katex{font-size:1.06em}
+#s-ask .bub .math[data-display="1"]{margin:6px 0 16px;padding:14px 12px;border-radius:14px;background:var(--a-soft);border:1px solid var(--border);text-align:center}
+#s-ask .bub .math[data-display="1"] .katex-display{margin:0;padding:0}
+#s-ask .bub>.katex-display{margin:6px 0 16px;padding:14px 12px;border-radius:14px;background:var(--a-soft);border:1px solid var(--border)}
+html:root:not(#z) #s-ask .bub .cb{display:block;gap:0;padding:0;margin:4px 0 16px;font-size:inherit;line-height:inherit;border-radius:14px;
+  border:1px solid var(--border);background:color-mix(in srgb,var(--plane) 60%,var(--surface-2));overflow:hidden}
+html:root:not(#z) #s-ask .bub .cb pre code{background:none;border:0;padding:0;font-size:inherit;border-radius:0}
+#s-ask .cb .cbh{background:transparent;border-bottom:1px solid var(--border);padding:6px 8px 6px 14px}
+#s-ask .cb .cbh span{font-family:var(--a-mono);font-size:11px;letter-spacing:.04em;text-transform:lowercase;font-weight:500}
+#s-ask .cb .cbh button{display:flex;align-items:center;gap:6px;white-space:nowrap;border-radius:8px;padding:3px 9px;font-size:12px}
+#s-ask .cb .cbh button svg{flex:none;width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#s-ask .cb pre{padding:14px 16px;font-size:13px;line-height:1.65}
+#s-ask .caret{width:8px;height:8px;border-radius:50%;vertical-align:.05em;margin-inline-start:4px;background:var(--accent);animation:askPulse 1s ease-in-out infinite}
+@keyframes askPulse{0%,100%{opacity:.35;transform:scale(.8)}50%{opacity:1;transform:scale(1)}}
+#s-ask .dots i{background:var(--accent)}
+#s-ask .bub.lookup{font-size:13.5px}
+
+/* ── Persian: Vazirmatn, right to left ── */
+html:root:not(#z) #s-ask :is(.bub[lang="fa"],.bub [lang="fa"]){font-family:var(--a-fa)!important;letter-spacing:0;line-height:1.95}
+html:root:not(#z) #s-ask .bub [lang="fa"] :is(b,strong,em,a){font-family:inherit}
+#s-ask .bub ol[dir="rtl"]{list-style-type:persian}
+#s-ask .bub ol[dir="rtl"]>li::marker{font-family:var(--a-fa)}
+#s-ask .bub [dir="rtl"] code{direction:ltr}
+#s-ask .turn.user .bub[lang="fa"]{line-height:1.85}
+html:root:not(#z) #s-ask .composer textarea:is([lang="fa"],:dir(rtl)){font-family:var(--a-fa)!important;line-height:1.8}
+#s-ask .chatrow .cn,#s-ask .shit .sh2{unicode-bidi:plaintext}
+#s-ask .chatrow .cn[lang="fa"],#s-ask .askhead .ttl b[lang="fa"]{font-family:var(--a-fa)!important;text-align:right}
+
+/* ── message actions ── */
+html:root:not(#z) #s-ask .tacts{display:flex;gap:2px;margin:0;opacity:0;transition:opacity .15s}
+#s-ask .turn:hover .tacts,#s-ask .turn:focus-within .tacts,#s-ask .turn:last-child .tacts{opacity:1}
+#s-ask .turn.bot .tacts{margin:10px 0 0 -8px}
+#s-ask .tacts button{display:flex;align-items:center;gap:6px;height:28px;padding:0 9px;border-radius:9px;font-size:12px;font-weight:500;color:var(--muted)}
+#s-ask .tacts button:hover{background:var(--surface-2);color:var(--ink)}
+#s-ask .tacts button svg{width:14px;height:14px}
+@media(hover:none){#s-ask .tacts{opacity:1}}
+
+/* ── action cards: what it changed, what it proposes ── */
+html:root:not(#z) #s-ask .acts{margin:16px 0 4px;border:1px solid var(--border);border-radius:16px;background:var(--a-soft);overflow:hidden}
+html:root:not(#z) #s-ask .acts .ah{display:flex;align-items:center;gap:9px;padding:11px 14px;background:transparent;border-bottom:1px solid var(--border);
+  font-size:12px;font-weight:650;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2)}
+#s-ask .acts .ahi{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--hi)}
+#s-ask .acts.done .ahi{background:color-mix(in srgb,var(--good) 18%,transparent);color:var(--ok-text)}
+#s-ask .acts .ahi svg{width:13px;height:13px;stroke-width:2.4}
+#s-ask .acts ul{padding:6px 14px 8px}
+#s-ask .acts li{gap:11px;padding:7px 0;font-size:14px;line-height:1.5;border-bottom:1px dashed var(--border)}
+#s-ask .acts li:last-child{border-bottom:0}
+html:root:not(#z) #s-ask .acts li .ai-v{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;margin-top:1px;font-size:11px;
+  background:color-mix(in srgb,var(--good) 16%,transparent);color:var(--ok-text)}
+#s-ask .acts:not(.done) li .ai-v{background:var(--surface-3);color:var(--ink-2)}
+#s-ask .acts li.del .ai-v,#s-ask .acts li.fail .ai-v{background:color-mix(in srgb,var(--crit) 16%,transparent);color:var(--crit)}
+html:root:not(#z) #s-ask .acts .af{display:flex;justify-content:flex-end;gap:8px;padding:10px 14px;border-top:1px solid var(--border)}
+html:root:not(#z) #s-ask .acts .af button{flex:none;min-width:84px;border-radius:999px!important;padding:7px 16px!important;font-size:13px!important;font-weight:600}
+html:root:not(#z) #s-ask .acts .af .primary{background:var(--accent)!important;color:#fff!important;border-color:var(--accent)!important}
+#s-ask .acts .note{padding:0 14px 12px}
+html:root:not(#z) #s-ask .acts.done .af{border-top:0;padding-top:2px}
+#s-ask .steps{margin:12px 0 6px;border-radius:16px;background:var(--a-soft)}
+#s-ask .steps .sh{background:transparent;font-size:12px;letter-spacing:.04em}
+#s-ask .ufoot{margin-top:10px;font-family:var(--a-mono);font-size:11px;color:var(--muted)}
+
+/* ── empty state ── */
+html:root:not(#z) #s-ask .askempty{max-width:var(--a-col);margin:0 auto;padding:clamp(18px,7vh,72px) 0 12px}
+#s-ask .askempty .ehead{display:flex;align-items:center;gap:10px;margin-bottom:22px}
+html:root:not(#z) #s-ask .askempty .eb{width:40px;height:40px;border-radius:13px;margin:0;color:#fff;
+  background:linear-gradient(140deg,var(--hi) 0%,var(--accent) 55%,color-mix(in srgb,var(--accent) 70%,#000) 100%);
+  box-shadow:0 10px 26px -8px color-mix(in srgb,var(--accent) 80%,transparent)}
+#s-ask .askempty .eb svg{width:22px;height:22px;stroke-width:2}
+#s-ask .askempty .ehi{font-size:13px;color:var(--muted);line-height:1.35}
+#s-ask .askempty .ehi b{display:block;font-size:14px;font-weight:600;color:var(--ink)}
+html:root:not(#z) #s-ask .askempty h3{font-size:clamp(28px,3.4vw,40px)!important;font-weight:650!important;letter-spacing:-.035em!important;
+  line-height:1.08!important;margin:0 0 12px;color:var(--ink)}
+html:root:not(#z) #s-ask .askempty p{font-size:15.5px;line-height:1.6;color:var(--ink-2);margin:0 0 26px;max-width:560px}
+#s-ask .sugg{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+html:root:not(#z) #s-ask .sugg button{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;
+  min-height:86px;padding:15px 52px 15px 16px!important;border-radius:16px!important;border:1px solid var(--border);background:var(--a-soft);
+  font-size:13px;line-height:1.45;color:var(--muted);transition:border-color .15s,background .15s,transform .15s}
+#s-ask .sugg button b{font-size:14.5px;font-weight:600;color:var(--ink);margin:0;letter-spacing:-.006em}
+#s-ask .sugg button .go{position:absolute;top:13px;right:13px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+  background:var(--surface-3);color:var(--ink-2);transition:background .15s,color .15s,transform .15s}
+#s-ask .sugg button .go svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#s-ask .sugg button:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--border));background:var(--surface-2);transform:translateY(-1px)}
+#s-ask .sugg button:hover .go{background:var(--accent);color:#fff;transform:rotate(0deg) scale(1.05)}
+
+/* ── composer ── */
+html:root:not(#z) #s-ask .askfoot{flex:none;padding:6px 20px 14px!important;border:0;background:linear-gradient(to bottom,transparent,var(--surface) 22px)}
+#s-ask .askfoot>*{max-width:var(--a-col);margin-inline:auto}
+html:root:not(#z) #s-ask .composer{display:flex;flex-direction:column;align-items:stretch;gap:2px;padding:10px 10px 9px 16px;
+  border:1px solid var(--border)!important;border-radius:22px!important;background:var(--surface-2)!important;box-shadow:var(--a-glow)!important;
+  transition:border-color .15s,box-shadow .15s}
+html:root:not(#z) #s-ask .composer:focus-within{border-color:color-mix(in srgb,var(--ink) 24%,var(--border))!important;
+  box-shadow:var(--a-glow)!important}
+html:root:not(#z) #s-ask .composer textarea{width:100%;font-size:15.5px!important;line-height:1.55;padding:6px 4px 4px 0!important;min-height:30px;max-height:220px;
+  background:transparent!important;border:0!important;outline:none!important;box-shadow:none!important;color:var(--ink)}
+html:root:not(#z) #s-ask .composer textarea:focus,html:root:not(#z) #s-ask .composer textarea:focus-visible{outline:none!important;box-shadow:none!important}
+#s-ask .ctools{display:flex;align-items:center;gap:6px;margin-left:-6px}
+#s-ask .ctools .grow{flex:1}
+#s-ask .plus{width:34px;height:34px;border-radius:50%;background:transparent;color:var(--ink-2)}
+#s-ask .plus:hover,#s-ask .plus[aria-expanded="true"]{background:var(--surface-3);color:var(--ink)}
+html:root:not(#z) #s-ask .plusmenu{bottom:46px;left:0;border-radius:16px;padding:6px;box-shadow:var(--shadow-lg);background:var(--surface);border:1px solid var(--border)}
+#s-ask .plusmenu button{border-radius:11px;font-size:13.5px}
+#s-ask .modechip{display:flex;align-items:center;gap:7px;height:34px;padding:0 10px 0 9px;border-radius:999px;border:1px solid var(--border);
+  background:var(--surface);color:var(--ink);font-size:13px;font-weight:600;transition:background .15s,border-color .15s}
+#s-ask .modechip:hover,#s-ask .modechip[aria-expanded="true"]{background:var(--surface-3)}
+#s-ask .modechip svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#s-ask .modechip .mi{color:var(--hi)}
+#s-ask .modechip .cv{width:13px;height:13px;color:var(--muted);transition:transform .15s}
+#s-ask .modechip[aria-expanded="true"] .cv{transform:rotate(180deg)}
+html:root:not(#z) #s-ask .askmodes{position:absolute;left:44px;bottom:50px;z-index:45;display:none;flex-direction:column;gap:2px;
+  width:min(330px,calc(100% - 20px));padding:6px;margin:0;border:1px solid var(--border)!important;border-radius:18px;background:var(--surface);
+  box-shadow:var(--shadow-lg);overflow:visible}
+html:root:not(#z) #s-ask .askmodes.on{display:flex;animation:askPop .16s cubic-bezier(.2,.8,.2,1)}
+@keyframes askPop{from{opacity:0;transform:translateY(6px) scale(.98)}to{opacity:1;transform:none}}
+html:root:not(#z) #s-ask .askmodes button{display:grid;grid-template-columns:30px minmax(0,1fr) 18px;align-items:center;gap:10px;width:100%;text-align:left;
+  padding:9px 10px!important;border:0!important;border-radius:12px!important;background:transparent!important;color:var(--ink)!important;white-space:normal}
+#s-ask .askmodes button:hover{background:var(--surface-2)!important}
+#s-ask .askmodes button[aria-pressed="true"]{background:var(--accent-soft)!important}
+#s-ask .askmodes .mi{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:var(--surface-2);color:var(--ink-2)}
+#s-ask .askmodes button[aria-pressed="true"] .mi{background:var(--accent);color:#fff}
+#s-ask .askmodes .mi svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#s-ask .askmodes .ml b{display:block;font-size:13.5px;font-weight:600}
+#s-ask .askmodes .ml small{display:block;font-size:12px;color:var(--muted);line-height:1.35;margin-top:1px}
+#s-ask .askmodes .ck{color:var(--hi);opacity:0}
+#s-ask .askmodes button[aria-pressed="true"] .ck{opacity:1}
+#s-ask .askmodes .ck svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#s-ask .askmodes .mh{padding:6px 10px 4px;font-size:11px;font-weight:650;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+html:root:not(#z) #s-ask .sendbtn{width:38px;height:38px;border-radius:50%!important;background:var(--accent)!important;color:#fff!important;
+  box-shadow:0 6px 16px -6px color-mix(in srgb,var(--accent) 80%,transparent);transition:transform .12s,opacity .15s,background .15s}
+#s-ask .sendbtn:not(:disabled):hover{transform:translateY(-1px)}
+html:root:not(#z) #s-ask .sendbtn:disabled{opacity:1;background:var(--surface-3)!important;color:var(--muted)!important;box-shadow:none}
+html:root:not(#z) #s-ask .sendbtn.stop{background:var(--ink)!important;color:var(--plane)!important}
+#s-ask .sendbtn svg{width:18px;height:18px;stroke-width:2.3}
+#s-ask #askCount{font-size:11px;color:var(--muted);padding:0 4px}
+html:root:not(#z) #s-ask .cfoot{justify-content:center;gap:14px;margin-top:9px;font-size:11.5px;color:var(--muted)}
+#s-ask .cfoot .kb{gap:12px}
+#s-ask .cfoot kbd{font-family:var(--a-mono)!important;font-size:10.5px;font-weight:500;padding:1px 5px;border-radius:5px}
+#s-ask #askDraftNote:empty{display:none}
+html:root:not(#z) #s-ask #askDraftNote{font-size:11.5px}
+#s-ask .palette{border-radius:16px;box-shadow:var(--shadow-lg);background:var(--surface);margin-bottom:8px}
+#s-ask .atts{margin-bottom:8px}
+#s-ask .att{border-radius:14px}
+html:root:not(#z) #s-ask .tobot{bottom:14px;padding:7px 14px;border-radius:999px;background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow-lg);color:var(--ink)}
+#s-ask .asktoast{top:12px;border-radius:999px;padding:8px 16px;font-size:12.5px}
+#s-ask.dropz .askshell{outline:2px dashed var(--accent);outline-offset:-6px}
+
+/* ── chat list: a rail on wide screens, a drawer on narrow ones ── */
+#s-ask .askdrawer .panel{display:flex;flex-direction:column;background:var(--surface)}
+#s-ask .askdrawer .dh{display:flex;align-items:center;gap:6px;height:58px;padding:0 10px 0 16px;border-bottom:1px solid var(--border)}
+#s-ask .askdrawer .dh b{flex:1;font-size:14px;font-weight:650;letter-spacing:-.01em;color:var(--ink)}
+#s-ask .askdrawer .dnew{display:flex;align-items:center;justify-content:center;gap:8px;margin:12px 12px 4px;height:40px;border-radius:12px;
+  background:var(--ink);color:var(--plane);font-size:13.5px;font-weight:600;transition:opacity .15s}
+#s-ask .askdrawer .dnew:hover{opacity:.88}
+#s-ask .askdrawer .dnew svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+#s-ask .askdrawer .dsearch{padding:8px 12px 6px}
+html:root:not(#z) #s-ask .askdrawer .dsearch input{width:100%;height:36px;border-radius:11px!important;padding:0 12px!important;font-size:13px;background:var(--surface-2)!important}
+#s-ask .askdrawer .dl{padding:4px 8px 10px}
+#s-ask .askdrawer .dlh{padding:12px 10px 6px;font-size:11px;font-weight:650;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+#s-ask .chatrow{position:relative;border-radius:12px;padding:2px 2px 2px 12px;margin:1px 0}
+#s-ask .chatrow:hover{background:var(--surface-2)}
+#s-ask .chatrow.on{background:var(--surface-2)}
+#s-ask .chatrow.on:before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:3px;background:var(--accent)}
+#s-ask .chatrow>button.pick{padding:8px 0}
+#s-ask .chatrow .cn{font-size:13.5px;font-weight:500;color:var(--ink)}
+#s-ask .chatrow .cm{font-size:11.5px;margin-top:2px}
+#s-ask .askdrawer .df{display:flex;gap:6px;padding:10px 12px;border-top:1px solid var(--border)}
+html:root:not(#z) #s-ask .askdrawer .df button{flex:1;height:32px;border-radius:10px!important;font-size:12px!important;padding:0 8px!important}
+#s-ask .askdrawer .dempty{padding:26px 14px}
+@media(min-width:1050px){
+  #s-ask .askdrawer{position:relative;inset:auto;z-index:1;display:block!important;min-width:0;border-right:1px solid var(--border);background:var(--surface)}
+  #s-ask .askdrawer .scrim,#s-ask .askdrawer [data-closedrawer]{display:none!important}
+  #s-ask .askdrawer .panel{position:absolute;inset:0;width:auto;border:0;animation:none;background:color-mix(in srgb,var(--plane) 35%,var(--surface))}
+}
+@media(max-width:1049px){
+  #s-ask .askdrawer{position:absolute;inset:0;z-index:50}
+  #s-ask .askdrawer .scrim{background:rgba(0,0,0,.45);backdrop-filter:blur(2px)}
+  #s-ask .askdrawer .panel{width:min(320px,88%);box-shadow:var(--shadow-lg);border-right:1px solid var(--border)}
+}
+
+/* ── settings: a panel over the chat ── */
+html:root:not(#z) #s-ask #askSetup{position:absolute;inset:0;z-index:60;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
+  background:rgba(0,0,0,.42)!important;box-shadow:none!important;backdrop-filter:blur(3px)}
+#s-ask .sheet{position:absolute;top:0;right:0;bottom:0;width:min(460px,100%);overflow-y:auto;background:var(--surface);border-left:1px solid var(--border);
+  box-shadow:var(--shadow-lg);padding:0 0 24px;animation:askSheet .2s cubic-bezier(.2,.8,.2,1)}
+@keyframes askSheet{from{transform:translateX(18px);opacity:.6}to{transform:none;opacity:1}}
+#s-ask .sheet .shd{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;height:58px;padding:0 10px 0 20px;background:var(--surface);border-bottom:1px solid var(--border)}
+html:root:not(#z) #s-ask .sheet .shd h2{flex:1;margin:0!important;font-size:16px!important;font-weight:650!important;letter-spacing:-.015em!important}
+#s-ask .sheet .sgrp{margin:18px 20px 0;padding:16px;border:1px solid var(--border);border-radius:16px;background:var(--a-soft)}
+#s-ask .sheet .sgrp>h4{margin:0 0 4px!important;font-size:13px!important;font-weight:650!important;letter-spacing:0!important;color:var(--ink)}
+#s-ask .sheet .sgrp>.sdesc{margin:0 0 12px;font-size:12.5px;line-height:1.5;color:var(--muted)}
+#s-ask .sheet .lbl{display:block;margin:12px 0 6px;font-size:12px;font-weight:600;color:var(--ink-2);letter-spacing:0!important;text-transform:none}
+#s-ask .sheet .sgrp>.lbl:first-of-type{margin-top:4px}
+html:root:not(#z) #s-ask .sheet :is(input.fld,select.fld){height:40px;border-radius:11px!important;font-size:13.5px}
+#s-ask .sheet .row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+#s-ask .sheet .sact{margin-top:14px}
+html:root:not(#z) #s-ask .sheet .sact button{border-radius:999px!important;padding:8px 16px!important;font-size:13px!important}
+html:root:not(#z) #s-ask .sheet .sact .primary{background:var(--accent)!important;border-color:var(--accent)!important;color:#fff!important}
+#s-ask .sheet #cfgMsg{flex-basis:100%;margin-top:4px}
+#s-ask .sheet .hint{font-size:12.5px;line-height:1.55}
+#s-ask .sheet .cstat{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:13px;background:var(--surface);border:1px solid var(--border);font-size:13px;color:var(--ink-2);line-height:1.45}
+#s-ask .sheet .cstat .dot{flex:none;width:9px;height:9px;border-radius:50%;background:var(--good);box-shadow:0 0 0 4px color-mix(in srgb,var(--good) 20%,transparent)}
+#s-ask .sheet .cstat .dot.off{background:var(--muted);box-shadow:none}
+#s-ask .sheet details{margin:18px 20px 0;border:1px solid var(--border);border-radius:16px;padding:0 16px}
+#s-ask .sheet details>summary{cursor:pointer;padding:14px 0;font-size:13px;font-weight:650;color:var(--ink);list-style:none}
+#s-ask .sheet details>summary::-webkit-details-marker{display:none}
+#s-ask .sheet details>summary:after{content:"+";float:right;color:var(--muted);font-weight:500}
+#s-ask .sheet details[open]>summary:after{content:"\2212"}
+#s-ask .sheet details[open]{padding-bottom:16px}
+#s-ask .sheet #askPcCtl:empty{display:none}
+#s-ask .sheet #askPcCtl{margin:18px 20px 0}
+
+/* ── narrow screens ── */
+@media(max-width:640px){
+  #s-ask{--a-col:100%}
+  html:root:not(#z) #s-ask .asklog{padding:20px 14px 18px!important}
+  html:root:not(#z) #s-ask .askhead{height:54px;padding:0 6px 0 8px!important}
+  #s-ask .turn{padding-bottom:24px}
+  html:root:not(#z) #s-ask .bub{font-size:15px;line-height:1.68}
+  html:root:not(#z) #s-ask .turn.user .bub{font-size:15px;padding:10px 15px}
+  #s-ask .turn.user .tbody{max-width:88%}
+  html:root:not(#z) #s-ask .askfoot{padding:4px 10px 10px!important}
+  html:root:not(#z) #s-ask .composer{border-radius:20px!important;padding:8px 8px 8px 14px}
+  #s-ask .cfoot .kb{display:none}
+  #s-ask .cfoot:not(:has(#askDraftNote:not(:empty))):not(:has(#askCount:not(:empty))){display:none}
+  #s-ask .sugg{grid-template-columns:1fr;gap:8px}
+  html:root:not(#z) #s-ask .sugg button{min-height:0;padding:13px 50px 13px 14px!important}
+  #s-ask .sugg button .go{top:50%;margin-top:-15px}
+  html:root:not(#z) #s-ask .askempty{padding-top:14px}
+  html:root:not(#z) #s-ask .askempty h3{font-size:28px!important}
+  html:root:not(#z) #s-ask .askempty p{font-size:14.5px;margin-bottom:18px}
+  #s-ask .askempty .ehead{margin-bottom:16px}
+  #s-ask .bub :is(th,td){padding:8px 12px}
+  html:root:not(#z) #s-ask .askmodes{left:8px;bottom:50px;width:calc(100% - 16px)}
+  #s-ask .modechip .ml{max-width:92px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  html:root:not(#z) #s-ask .ask-connect{margin:10px 10px 0;flex-wrap:wrap}
+  #s-ask .sheet .sgrp,#s-ask .sheet details{margin-inline:14px}
+}
+@media(prefers-reduced-motion:reduce){#s-ask *{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body class="workspace">
@@ -11024,8 +11396,21 @@ var ICO = {
   down:   svg('<path d="M12 5v14M6 13l6 6 6-6"/>'),
   cog:    svg('<circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v2.6M12 18.9v2.6M4.2 7l2.2 1.3M17.6 15.7l2.2 1.3M4.2 17l2.2-1.3M17.6 8.3l2.2-1.3"/>'),
   close:  svg('<path d="M6 6l12 12M18 6L6 18"/>'),
-  clock:  svg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>')
+  clock:  svg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>'),
+  compass:svg('<circle cx="12" cy="12" r="9"/><path d="M15.6 8.4l-2.3 4.9-4.9 2.3 2.3-4.9z"/>'),
+  side:   svg('<rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M9.5 4.5v15"/>'),
+  compose:svg('<path d="M12 4H6.5A2.5 2.5 0 0 0 4 6.5v11A2.5 2.5 0 0 0 6.5 20h11a2.5 2.5 0 0 0 2.5-2.5V12"/><path d="M17.6 3.6a2 2 0 0 1 2.8 2.8L12 14.8l-3.6.8.8-3.6z"/>'),
+  chev:   svg('<path d="M6 9l6 6 6-6"/>'),
+  ne:     svg('<path d="M7 17L17 7M9 7h8v8"/>'),
+  bulb:   svg('<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3z"/>'),
+  target: svg('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.3"/>'),
+  book:   svg('<path d="M4 5a2 2 0 0 1 2-2h5v17H6a2 2 0 0 0-2 2z"/><path d="M20 5a2 2 0 0 0-2-2h-5v17h5a2 2 0 0 1 2 2z"/>'),
+  zap:    svg('<path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/>'),
+  listck: svg('<path d="M10 6h10M10 12h10M10 18h10"/><path d="M3.5 6l1.5 1.5L7.5 5M3.5 12l1.5 1.5L7.5 11M3.5 18l1.5 1.5L7.5 17"/>')
 };
+var MICO = {advise:ICO.bulb, quiz:ICO.target, explain:ICO.book, stuck:ICO.zap, organise:ICO.listck};
+var CLAUDE_MODELS = [["claude-opus-5-5","Opus 5.5 \u00b7 most capable"],["claude-sonnet-5-5","Sonnet 5.5 \u00b7 fast and sharp"],
+                     ["claude-haiku-5-5","Haiku 5.5 \u00b7 quickest"],["claude-fable-5-2","Fable 5.2"]];
 
 /* ── provider noise ────────────────────────────────────
    The upstream proxy sometimes wraps replies in a <details> block holding
@@ -11181,9 +11566,29 @@ function inlineMd(l){
   return dropInline(l, ic);
 }
 
+/* ── Persian or English ─────────────────────────────
+   Each block of a reply is marked with its own direction, and Persian blocks with
+   lang="fa" so they are set in Vazirmatn. Letters are counted rather than trusting the
+   first one: a Persian sentence that opens with "Maths AA HL" is still Persian. In a
+   reply that is mostly Persian, a block with any Persian in it leans right to left. */
+var FA_RE=/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/g, LA_RE=/[A-Za-z\u00C0-\u024F]/g;
+function faShare(t){
+  t=String(t||"").replace(/&[a-z#0-9]+;/gi," ").replace(/\]\([^)]*\)/g,"]").replace(/https?:\/\/\S+/g," ");
+  var f=(t.match(FA_RE)||[]).length, l=(t.match(LA_RE)||[]).length;
+  return {fa:f, la:l, r: f+l ? f/(f+l) : 0};
+}
+function isFa(t){ var s=faShare(t); return s.fa>=2 && s.r>=0.4; }
+function bidiAttr(t, lean){
+  var s=faShare(t);
+  if(s.fa && (s.r>=0.4 || (lean && s.r>=0.12))) return ' dir="rtl" lang="fa"';
+  if(s.la) return ' dir="ltr"';
+  return lean ? ' dir="rtl" lang="fa"' : ' dir="auto"';
+}
+
 function md(src){
   var codes=[], maths=[];
   var s = liftMath(liftCode(scrub(src), codes), maths);
+  var lean = isFa(s);
   var lines = esc(String(s||"")).split("\n");
   var out=[], stack=[], i, m;
 
@@ -11197,16 +11602,16 @@ function md(src){
     while(stack.length && depth < stack[stack.length-1].depth) popList();
     var top = stack[stack.length-1];
     if(!top || depth > top.depth){
-      out.push(tag==="ol" ? "<ol>" : "<ul>");
+      out.push("<"+tag+bidiAttr(body,lean)+">");
       stack.push({tag:tag, depth:depth, li:false});
     } else if(top.tag !== tag){
       popList();
-      out.push(tag==="ol" ? "<ol>" : "<ul>");
+      out.push("<"+tag+bidiAttr(body,lean)+">");
       stack.push({tag:tag, depth:depth, li:false});
     }
     top = stack[stack.length-1];
     if(top.li) out.push("</li>");
-    out.push('<li dir="auto">'+inlineMd(body));
+    out.push('<li'+bidiAttr(body,lean)+'>'+inlineMd(body));
     top.li = true;
   }
   function isSep(l){ return /^[ \t]*\|?[ \t]*:?-{2,}:?[ \t]*(\|[ \t]*:?-{2,}:?[ \t]*)*\|?[ \t]*$/.test(l||""); }
@@ -11230,18 +11635,18 @@ function md(src){
     if((m=l.match(/^[ \t]{0,3}(#{1,6})[ \t]+(.*)$/))){
       closeLists();
       var lv = Math.min(5, Math.max(3, m[1].length + 2));
-      out.push("<h"+lv+' dir="auto">'+inlineMd(m[2].replace(/[ \t]+#+[ \t]*$/,""))+"</h"+lv+">");
+      out.push("<h"+lv+bidiAttr(m[2],lean)+">"+inlineMd(m[2].replace(/[ \t]+#+[ \t]*$/,""))+"</h"+lv+">");
       continue;
     }
 
     /* table: a pipe row followed by a separator row */
     if(l.indexOf("|")>=0 && isSep(lines[i+1])){
       closeLists();
-      var head=cells(l), body=[];
+      var head=cells(l), body=[], traw=l;
       i += 2;
-      for(; i<lines.length && lines[i].indexOf("|")>=0 && !/^[ \t]*$/.test(lines[i]); i++) body.push(cells(lines[i]));
+      for(; i<lines.length && lines[i].indexOf("|")>=0 && !/^[ \t]*$/.test(lines[i]); i++){ body.push(cells(lines[i])); traw+=" "+lines[i]; }
       i--;
-      out.push('<table><thead><tr>'
+      out.push('<table'+bidiAttr(traw,lean)+'><thead><tr>'
         + head.map(function(c){ return '<th dir="auto">'+c+"</th>"; }).join("")
         + '</tr></thead><tbody>'
         + body.map(function(r){
@@ -11261,9 +11666,9 @@ function md(src){
         q.push(lines[i].replace(/^[ \t]{0,3}&gt;[ \t]?/,""));
       }
       i--;
-      out.push("<blockquote>"
+      out.push("<blockquote"+bidiAttr(q.join(" "),lean)+">"
         + q.join("\n").split(/\n{2,}/).map(function(p){
-            return p.trim() ? '<p dir="auto">'+inlineMd(p.replace(/\n/g,"<br>"))+"</p>" : "";
+            return p.trim() ? '<p'+bidiAttr(p,lean)+'>'+inlineMd(p.replace(/\n/g,"<br>"))+"</p>" : "";
           }).join("")
         + "</blockquote>");
       continue;
@@ -11280,7 +11685,7 @@ function md(src){
     if(stack.length && /^[ \t]{2,}\S/.test(l)){ out.push(" "+inlineMd(l.trim())); continue; }
 
     closeLists();
-    out.push('<p dir="auto">'+inlineMd(l.trim())+"</p>");
+    out.push('<p'+bidiAttr(l,lean)+'>'+inlineMd(l.trim())+"</p>");
   }
   closeLists();
   return dropCode(dropMath(out.join(""), maths), codes);
@@ -12040,7 +12445,7 @@ function actsHTML(m,i){
   }).join("");
   var head, foot;
   if(!applied){
-    head = m.busy ? "Applying\u2026" : "Proposed changes \u00b7 "+m.acts.length;
+    head = m.busy ? "Applying\u2026" : "Needs your OK \u00b7 "+m.acts.length+" change"+(m.acts.length===1?"":"s");
     /* The buttons carry an explicit label as well as their text, because "Apply" on its
        own does not say what is being applied — and this is the one control in the
        application where being sure matters most. Enter cannot reach them from the
@@ -12054,7 +12459,7 @@ function actsHTML(m,i){
         + 'aria-label="Discard these proposed changes">Discard</button></div>';
   } else {
     var bad=m.result.filter(Boolean).length, good=m.acts.length-bad;
-    head="Applied \u00b7 "+good+" of "+m.acts.length;
+    head = bad ? "Applied \u00b7 "+good+" of "+m.acts.length : "Done \u00b7 "+good+" change"+(good===1?"":"s");
     foot=(m.undo ? '<div class="af"><button class="ghost sm" data-actundo="'+i+'" '
           + 'aria-label="Undo these changes">Undo</button></div>' : "")
        + (bad?'<div class="note">The ones marked \u00d7 didn\u2019t go through. Tell it which item you meant.</div>':'');
@@ -12063,7 +12468,7 @@ function actsHTML(m,i){
      enters it rather than reading a bare list of sentences. */
   return '<div class="acts'+(applied?" done":"")+'" role="group" aria-label="'
     + (applied ? "Changes Compass applied" : "Changes Compass is proposing")+'">'
-    + '<div class="ah">'+head+'</div><ul>'+rows+'</ul>'+foot+'</div>';
+    + '<div class="ah"><span class="ahi">'+(applied ? ICO.check : ICO.pencil)+'</span>'+head+'</div><ul>'+rows+'</ul>'+foot+'</div>';
 }
 
 
@@ -14349,46 +14754,56 @@ function toBottom(smooth){
   var b=$("#askToBot"); if(b) b.classList.remove("on");
 }
 
+function greeting(){
+  var h=new Date().getHours();
+  return h<5 ? "Still up" : h<12 ? "Good morning" : h<18 ? "Good afternoon" : "Good evening";
+}
 function emptyHTML(){
   var s=SUGGEST[mode]||[], u=MODEUI[mode]||[MODES[mode].label, MODES[mode].hint];
   return '<div class="askempty">'
-    + '<div class="eb">'+ICO.spark+'</div><div class="ask-label">YOUR PERSONAL WORKSPACE</div>'
+    + '<div class="ehead"><div class="eb">'+ICO.compass+'</div>'
+    +   '<div class="ehi"><b>'+esc(greeting())+', Navid</b>'
+    +     esc(MODES[mode].label)+' · '+(ready() ? modelLabel() : "not connected yet")+'</div></div>'
     + '<h3>'+esc(u[0])+'</h3>'
     + '<p>'+esc(u[1])+'</p>'
     + '<div class="sugg">'+s.map(function(x){
-        return '<button type="button" data-sugg="'+esc(x[0])+'"><b>'+esc(x[0])+'</b>'+esc(x[1])+'</button>';
+        return '<button type="button" data-sugg="'+esc(x[0])+'"><b>'+esc(x[0])+'</b>'+esc(x[1])
+          + '<span class="go" aria-hidden="true">'+ICO.ne+'</span></button>';
       }).join("")+'</div>'
     + '</div>';
 }
 
+/* His turn: a tinted bubble on the right, the time and the actions under it. */
 function userTurn(m,i){
   var editing = editIx===i;
   return '<div class="turn user" data-i="'+i+'">'
-    + '<div class="av user">N</div>'
     + '<div class="tbody">'
-    +   '<div class="tmeta">You'+(m.at?'<time>'+hhmm(m.at)+'</time>':'')+'</div>'
     +   mineAttsHTML(m.chips)
     +   (editing
           ? '<textarea class="fld" id="askEdit" rows="3" dir="auto">'+esc(m.content||"")+'</textarea>'
-            + '<div class="row" style="gap:7px;margin-top:7px">'
-            + '<button class="primary sm" data-savedit="'+i+'">Send again</button>'
-            + '<button class="ghost sm" data-canceledit="1">Cancel</button></div>'
-          : (m.content ? '<div class="bub" dir="auto">'+esc(m.content)+'</div>' : ''))
+            + '<div class="row" style="gap:7px;margin-top:8px">'
+            + '<button class="ghost sm" data-canceledit="1">Cancel</button>'
+            + '<button class="primary sm" data-savedit="'+i+'">Send again</button></div>'
+          : (m.content ? '<div class="bub"'+bidiAttr(m.content)+'>'+esc(m.content)+'</div>' : ''))
     +   (editing ? '' :
-          '<div class="tacts">'
-          + '<button type="button" data-copy="'+i+'">'+ICO.copy+'Copy</button>'
-          + (busy ? '' : '<button type="button" data-edit="'+i+'">'+ICO.pencil+'Edit</button>')
-          + '</div>')
+          '<div class="tfoot">'
+          + (m.at ? '<time>'+hhmm(m.at)+'</time>' : '')
+          + '<div class="tacts">'
+          +   '<button type="button" data-copy="'+i+'">'+ICO.copy+'Copy</button>'
+          +   (busy ? '' : '<button type="button" data-edit="'+i+'">'+ICO.pencil+'Edit</button>')
+          + '</div></div>')
     + '</div></div>';
 }
 
+/* Compass's turn: a header line with the mark, the mode and the time, then the reply
+   set as prose across the reading column. */
 function botTurn(m,i){
   var last = i===history.length-1;
   var streaming = busy && last;
   var body = (m.acts || m.body!=null) ? (m.body||"") : streamBody(m.content);
   var parts = "";
   if(body){
-    parts += '<div class="bub'+(m.err?" err":"")+'" data-body="1" dir="auto">'
+    parts += '<div class="bub'+(m.err?" err":"")+'" data-body="1">'
            + md(body) + (streaming && !m.reading ? '<span class="caret"></span>' : '') + '</div>';
   } else if(streaming && !m.reading){
     parts += '<div class="bub" data-body="1"><span class="dots"><i></i><i></i><i></i></span></div>';
@@ -14400,10 +14815,10 @@ function botTurn(m,i){
   if((m.steps && m.steps.length) || m.sdrop) parts += stepsHTML(m, i);
   else if(m.reading){
     parts += '<div class="bub lookup"><span class="dots"><i></i><i></i><i></i></span>'
-           + esc(typeof m.reading==="string" ? m.reading : "Looking that up\u2026") + '</div>';
+           + esc(typeof m.reading==="string" ? m.reading : "Looking that up…") + '</div>';
   }
   if(m.acts) parts += actsHTML(m,i);
-  if(m.undone) parts += '<div class="bub" style="color:var(--muted)"><em>Reverted \u2014 nothing was changed.</em></div>';
+  if(m.undone) parts += '<div class="bub" style="color:var(--muted)"><em>Reverted — nothing was changed.</em></div>';
 
   var acts="";
   if(!streaming && (body || m.content)){
@@ -14419,12 +14834,11 @@ function botTurn(m,i){
       + '</div>';
   }
   return '<div class="turn bot" data-i="'+i+'">'
-    + '<div class="av bot">'+ICO.bot+'</div>'
+    + '<div class="tmeta"><span class="av bot">'+ICO.compass+'</span>Compass'
+    +   (m.tag ? '<span class="tag">'+esc(m.tag)+'</span>' : '')
+    +   (m.at ? '<time>'+hhmm(m.at)+'</time>' : '')
+    + '</div>'
     + '<div class="tbody">'
-    +   '<div class="tmeta">Compass'
-    +     (m.tag ? '<span class="tag">'+esc(m.tag)+'</span>' : '')
-    +     (m.at?'<time>'+hhmm(m.at)+'</time>':'')
-    +   '</div>'
     +   parts + usageFooter(m) + acts
     + '</div></div>';
 }
@@ -14665,7 +15079,7 @@ function renderDrawer(){
     var meta=(MODES[c.mode]?MODES[c.mode].label:"Advise")+(c.at?" \u00b7 "+relTime(c.at):"");
     return '<div class="chatrow'+(c===cur?" on":"")+'">'
       + '<button class="pick" type="button" data-chat="'+esc(c.id)+'">'
-      +   '<span class="cn">'+esc(titleFor(c))+'</span>'
+      +   '<span class="cn" dir="auto"'+(isFa(titleFor(c))?' lang="fa"':'')+'>'+esc(titleFor(c))+'</span>'
       +   '<span class="cm">'+esc(meta)+'</span>'
       + '</button>'
       + '<button class="x" type="button" data-dropchat="'+esc(c.id)+'" aria-label="Delete this chat">'+ICO.trash+'</button>'
@@ -14771,32 +15185,63 @@ function persistDraft(){var box=$('#askInput');if(!box||!draftChatId)return;try{
 function restoreDraft(){var box=$('#askInput'),id=cur&&cur.messages.length?cur.id:'new';if(!box||draftChatId===id)return;persistDraft();draftChatId=id;try{box.value=localStorage.getItem('compass.draft.'+id)||'';}catch(e){box.value='';}grow(box);$('#askDraftNote').textContent=box.value?'Draft restored':'';}
 function render(){
   var conn = ready();
-  $("#askTitle").textContent = cur ? titleFor(cur) : "New chat";
+  var tt=$("#askTitle");
+  tt.textContent = cur ? titleFor(cur) : "New chat";
+  if(isFa(tt.textContent)) tt.setAttribute("lang","fa"); else tt.removeAttribute("lang");
+  var pcOff = aiBackend==="claude" && !(claudeAgent && claudeAgent.online);
   $("#askSub").innerHTML = conn
-    ? '<span class="dot"></span>'+esc(MODES[mode].label)
-      + " \u00b7 "+modelLabel()
-      + (notionOn ? " \u00b7 Notion" : "")
+    ? '<span class="dot'+(pcOff?' off':'')+'"></span>'+modelLabel()
+      + (pcOff ? '<span class="sep">\u00b7</span>PC offline' : '')
+      + (notionOn ? '<span class="sep">\u00b7</span>Notion' : '')
     : '<span class="dot off"></span>Not connected';
 
-  $("#askModes").innerHTML = Object.keys(MODES).map(function(k){
-    return '<button type="button" data-mode="'+k+'" aria-pressed="'+(mode===k)+'">'+esc(MODES[k].label)+'</button>';
+  $("#askModes").innerHTML = '<div class="mh">How should it help?</div>' + Object.keys(MODES).map(function(k){
+    return '<button type="button" data-mode="'+k+'" aria-pressed="'+(mode===k)+'">'
+      + '<span class="mi">'+(MICO[k]||ICO.spark)+'</span>'
+      + '<span class="ml"><b>'+esc(MODES[k].label)+'</b><small>'+esc(MODES[k].hint||"")+'</small></span>'
+      + '<span class="ck">'+ICO.check+'</span></button>';
   }).join("");
+  var mb=$("#askModeBtn");
+  if(mb) mb.innerHTML = '<span class="mi">'+(MICO[mode]||ICO.spark)+'</span><span class="ml">'+esc(MODES[mode].label)+'</span>'
+    + ICO.chev.replace("<svg ", '<svg class="cv" ');
+  var hb=$("#askHistory"), shl=$("#askShell");
+  if(hb && shl) hb.setAttribute("aria-pressed", String(window.matchMedia("(min-width:1050px)").matches ? !shl.classList.contains("norail") : !!drawerOn));
 
   $("#askSetup").style.display = showCfg ? "block" : "none";
   $("#askConnectNotice").style.display=conn?"none":"flex";
   restoreDraft();
   var cfgBtn=$("#askCfg");
   if(cfgBtn){ cfgBtn.setAttribute("aria-pressed", String(!!showCfg)); }
-  var h=$("#askSetupH"); if(h) h.textContent = conn ? "Connection settings" : "Connect your assistant";
+  var h=$("#askSetupH"); if(h) h.textContent = conn ? "Assistant settings" : "Connect the assistant";
   var fg=$("#cfgForget"); if(fg) fg.style.display = conn ? "" : "none";
   $("#askFoot").style.display = "";
   $("#cfgUrl").value = cfg.url || "";
   $("#cfgSecret").value = cfg.secret || "";
-  var sel=$("#cfgModel");
-  if(sel && cfg.model && !Array.prototype.some.call(sel.options,function(o){return o.value===cfg.model;})){
+  var sel=$("#cfgModel"), isClaude = aiBackend==="claude";
+  /* With Claude answering, the model list is Claude's own; the old provider's list,
+     its Load button and its tool-calling switch mean nothing then. */
+  if(sel && isClaude && !sel.dataset.claude){
+    sel.dataset.claude="1";
+    sel.innerHTML = '<option value="">Your Claude Code default</option>'
+      + CLAUDE_MODELS.map(function(x){ return '<option value="'+x[0]+'">'+esc(x[1])+'</option>'; }).join("");
+  }
+  var keep = cfg.model && (!isClaude || /^claude-/.test(cfg.model));
+  if(sel && keep && !Array.prototype.some.call(sel.options,function(o){return o.value===cfg.model;})){
     var o=document.createElement("option"); o.value=cfg.model; o.textContent=cfg.model; sel.appendChild(o);
   }
-  if(sel) sel.value = cfg.model || "";
+  if(sel) sel.value = keep ? cfg.model : "";
+  var ld=$("#cfgLoad"); if(ld) ld.style.display = isClaude ? "none" : "";
+  var adv=$("#askAdv"); if(adv) adv.style.display = isClaude ? "none" : "";
+  var mw=$("#cfgModelWhy");
+  if(mw) mw.textContent = isClaude ? "Which Claude answers. The default is whatever Claude Code on your PC is set to."
+                                   : "Which model the worker asks. Load the list to pick one.";
+  var cst=$("#askCStat");
+  if(cst){
+    var cs = window.CompassClaude && window.CompassClaude.status ? window.CompassClaude.status() : null;
+    cst.innerHTML = !conn ? '<span class="dot off"></span><span>Not connected yet. Fill in the connection below and press Save.</span>'
+      : cs ? '<span class="dot'+(cs.on?'':' off')+'"></span><span><b>'+modelLabel()+'</b><br>'+esc(cs.text)+'</span>'
+      : '<span class="dot"></span><span><b>Connected</b><br>Replies come from '+modelLabel()+'.</span>';
+  }
 
   /* Which protocol is in use, and why, in the place where it can be changed.
      Shown because a silent protocol decision is one nobody can debug: a false positive
@@ -15377,83 +15822,105 @@ function boot(){
   loadChats().then(function(){ render(); });
 
   sec.innerHTML = ''
-  + '<div class="card" id="askSetup" style="display:none">'
-  +   '<h2 id="askSetupH">Connect it first</h2>'
-  +   '<div class="hint">Paste your Worker address and the passphrase you set as <b>APP_SECRET</b> in Cloudflare. '
-  +   'Both stay on this device only — they are never written into the app file or the backup.</div>'
-  +   '<label class="lbl">Worker URL</label>'
-  +   '<input class="fld sm" id="cfgUrl" placeholder="https://compass-ai.yourname.workers.dev" autocomplete="off" spellcheck="false">'
-  +   '<label class="lbl" style="margin-top:11px">Passphrase</label>'
-  +   '<input class="fld sm" id="cfgSecret" type="password" placeholder="the APP_SECRET you chose" autocomplete="off">'
-  +   '<label class="lbl" style="margin-top:11px">Model</label>'
-  +   '<div class="row" style="gap:8px;flex-wrap:nowrap">'
-  +     '<select class="fld sm" id="cfgModel" style="flex:1"><option value="">Whatever the worker defaults to</option></select>'
-  +     '<button class="ghost sm" id="cfgLoad" style="flex:none">Load list</button>'
-  +   '</div>'
-  +   '<label class="lbl" style="margin-top:11px">Tool calling</label>'
-  +   '<select class="fld sm" id="cfgTools">'
-  +     '<option value="">Work it out automatically</option>'
-  +     '<option value="off">Never use it</option>'
-  +     '<option value="on">Always use it</option>'
-  +   '</select>'
-  +   '<div class="hint" id="cfgToolsWhy" style="margin-top:6px"></div>'
-  +   '<div class="row" style="margin-top:12px"><button class="primary sm" id="cfgSave">Save</button>'
-  +   '<button class="ghost sm" id="cfgTest">Test connection</button>'
-  +   '<button class="ghost sm" id="cfgForget" style="display:none">Forget</button>'
-  +   '<span id="cfgMsg" style="font-size:12px;color:var(--muted)"></span></div>'
-  +   '<div id="askPcCtl"></div>'
-  + '</div>'
+  + '<div class="askshell" id="askShell">'
 
-  + '<div class="askshell">'
-  +   '<div class="askhead">'
-  +     '<button class="iconbtn" id="askHistory" aria-label="Your conversations" title="Conversations">'+ICO.menu+'</button>'
-  +     '<div class="ttl"><b id="askTitle">New chat</b><i id="askSub"></i></div>'
-  +     '<button class="iconbtn" id="askClear" aria-label="New chat" title="New chat">'+ICO.plus+'</button>'
-  +     '<button class="iconbtn" id="askCfg" aria-label="Connection settings" title="Settings" aria-pressed="false">'+ICO.cog+'</button>'
-  +   '</div>'
-  +   '<div class="askmodes" id="askModes" role="group" aria-label="What kind of help"></div>'
-  +   '<div id="askPcBar"></div><div class="ask-connect" id="askConnectNotice"><span>Connect your AI provider to get replies. You can prepare a draft below.</span><button id="askConnectNow">Set up connection ↗</button></div>'
-  +   '<div class="logwrap">'
-  +     '<div id="askLog" class="asklog" role="log" aria-live="polite" aria-atomic="false"></div>'
-  +     '<button class="tobot" id="askToBot" type="button">'+ICO.down+'Jump to latest</button>'
-  +     '<div class="asktoast" id="askToast"></div>'
-  +     '<div class="sronly" id="askSay" role="status" aria-live="polite"></div>'
-  +   '</div>'
-  +   '<div class="askfoot" id="askFoot">'
-  +     '<div class="atts" id="askAtts" style="display:none"></div>'
-  +     '<div class="hint" id="askAttNote" style="display:none;margin:0 0 8px"></div>'
-  +     '<div class="palette" id="askPalette" role="listbox" aria-label="Commands"></div>'
-  +     '<div class="composer">'
-  +       '<button class="plus" id="askPlus" aria-label="Attach a file or photo" aria-expanded="false">'+ICO.clip+'</button>'
-  +       '<div class="plusmenu" id="askPlusMenu">'
-  +         '<button type="button" data-pick="camera">Take a photo<small>Point it at a question or your notes</small></button>'
-  +         '<button type="button" data-pick="image">Photo library<small>A screenshot or a picture you already have</small></button>'
-  +         '<button type="button" data-pick="file">Choose a file<small>PDF, Word, text, CSV</small></button>'
-  +         '<button type="button" data-pick="screen">Capture screen<small>Pick a window and send a still of it</small></button>'
-  +       '</div>'
-  +       '<textarea id="askInput" aria-label="Message Compass" rows="2" placeholder="Ask, explore, or make a plan…" '
-  +         'autocomplete="off" autocapitalize="sentences" dir="auto"></textarea>'
-  +       '<button class="sendbtn" id="askSend" aria-label="Send"></button>'
-  +     '</div>'
-  +     '<div class="cfoot">'
-  +       '<div class="kb"><span><kbd>Enter</kbd> send</span><span><kbd>Shift</kbd>+<kbd>Enter</kbd> new line</span>'
-  +       '<span><kbd>Esc</kbd> stop</span></div>'
-  +       '<span id="askDraftNote"></span><span id="askCount" class="mono"></span>'
-  +     '</div>'
-  +   '</div>'
+  /* the chat list: a rail beside the conversation on a wide screen, a drawer otherwise */
   +   '<div class="askdrawer" id="askDrawer">'
   +     '<div class="scrim" data-closedrawer="1"></div>'
   +     '<div class="panel">'
-  +       '<div class="dh"><b>Conversations</b>'
-  +         '<button class="iconbtn" data-closedrawer="1" aria-label="Close">'+ICO.close+'</button></div>'
+  +       '<div class="dh"><b>Chats</b>'
+  +         '<button class="iconbtn" data-closedrawer="1" type="button" aria-label="Close">'+ICO.close+'</button></div>'
+  +       '<button class="dnew" id="askNewFromDrawer" type="button">'+ICO.plus+'New chat</button>'
   +       '<div class="dsearch"><input class="fld sm" id="askFind" type="search" '
-  +         'placeholder="Search every conversation\u2026" autocomplete="off" spellcheck="false" '
+  +         'placeholder="Search every chat…" autocomplete="off" spellcheck="false" '
   +         'aria-label="Search every conversation"></div>'
   +       '<div class="dl" id="askChatList"></div>'
-  +       '<div class="df"><button class="ghost sm" id="askNewFromDrawer" style="width:100%;text-align:center">New chat</button>'
-  +         '<div class="row" style="gap:7px;margin-top:7px">'
-  +         '<button class="ghost sm" id="askExpMd" style="flex:1">Export .md</button>'
-  +         '<button class="ghost sm" id="askExpJson" style="flex:1">Export .json</button></div></div>'
+  +       '<div class="df">'
+  +         '<button class="ghost sm" id="askExpMd" type="button">Export .md</button>'
+  +         '<button class="ghost sm" id="askExpJson" type="button">Export .json</button></div>'
+  +     '</div>'
+  +   '</div>'
+
+  /* the conversation */
+  +   '<div class="askmain">'
+  +     '<div class="askhead">'
+  +       '<button class="iconbtn" id="askHistory" type="button" aria-label="Your conversations" title="Chats" aria-pressed="false">'+ICO.side+'</button>'
+  +       '<div class="ttl"><b id="askTitle" dir="auto">New chat</b><i id="askSub"></i></div>'
+  +       '<button class="iconbtn" id="askClear" type="button" aria-label="New chat" title="New chat">'+ICO.compose+'</button>'
+  +       '<button class="iconbtn" id="askCfg" type="button" aria-label="Assistant settings" title="Settings" aria-pressed="false">'+ICO.cog+'</button>'
+  +     '</div>'
+  +     '<div id="askPcBar"></div>'
+  +     '<div class="ask-connect" id="askConnectNotice"><span>Connect the assistant to get replies. You can write a draft meanwhile.</span>'
+  +       '<button id="askConnectNow" type="button">Connect</button></div>'
+  +     '<div class="logwrap">'
+  +       '<div id="askLog" class="asklog" role="log" aria-live="polite" aria-atomic="false"></div>'
+  +       '<button class="tobot" id="askToBot" type="button">'+ICO.down+'Latest</button>'
+  +       '<div class="asktoast" id="askToast"></div>'
+  +       '<div class="sronly" id="askSay" role="status" aria-live="polite"></div>'
+  +     '</div>'
+  +     '<div class="askfoot" id="askFoot">'
+  +       '<div class="atts" id="askAtts" style="display:none"></div>'
+  +       '<div class="hint" id="askAttNote" style="display:none;margin:0 0 8px"></div>'
+  +       '<div class="palette" id="askPalette" role="listbox" aria-label="Commands"></div>'
+  +       '<div class="composer">'
+  +         '<textarea id="askInput" aria-label="Message Compass" rows="1" placeholder="Ask anything, or tell it what to plan…" '
+  +           'autocomplete="off" autocapitalize="sentences" dir="auto"></textarea>'
+  +         '<div class="ctools">'
+  +           '<button class="plus" id="askPlus" type="button" aria-label="Attach a file or photo" aria-expanded="false">'+ICO.clip+'</button>'
+  +           '<div class="plusmenu" id="askPlusMenu">'
+  +             '<button type="button" data-pick="camera">Take a photo<small>Point it at a question or your notes</small></button>'
+  +             '<button type="button" data-pick="image">Photo library<small>A screenshot or a picture you already have</small></button>'
+  +             '<button type="button" data-pick="file">Choose a file<small>PDF, Word, text, CSV</small></button>'
+  +             '<button type="button" data-pick="screen">Capture screen<small>Pick a window and send a still of it</small></button>'
+  +           '</div>'
+  +           '<button class="modechip" id="askModeBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="askModes" title="How it should help"></button>'
+  +           '<div class="askmodes" id="askModes" role="group" aria-label="What kind of help"></div>'
+  +           '<span class="grow"></span><span id="askCount" class="mono"></span>'
+  +           '<button class="sendbtn" id="askSend" type="button" aria-label="Send"></button>'
+  +         '</div>'
+  +       '</div>'
+  +       '<div class="cfoot">'
+  +         '<div class="kb"><span><kbd>Enter</kbd> send</span><span><kbd>Shift</kbd> <kbd>Enter</kbd> new line</span>'
+  +         '<span><kbd>/</kbd> commands</span><span><kbd>Esc</kbd> stop</span></div>'
+  +         '<span id="askDraftNote"></span>'
+  +       '</div>'
+  +     '</div>'
+  +   '</div>'
+
+  /* settings: a panel over the chat */
+  +   '<div class="asksetup" id="askSetup" style="display:none">'
+  +     '<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="askSetupH">'
+  +       '<div class="shd"><h2 id="askSetupH">Assistant settings</h2>'
+  +         '<button class="iconbtn" id="askSetupX" type="button" aria-label="Close settings">'+ICO.close+'</button></div>'
+  +       '<div class="sgrp"><h4>Status</h4><div class="cstat" id="askCStat"></div></div>'
+  +       '<div class="sgrp"><h4>Connection</h4>'
+  +         '<p class="sdesc">Your Worker address and the passphrase you set as <b>APP_SECRET</b> in Cloudflare. '
+  +         'Both stay on this device; they are never written into the app file or the backup.</p>'
+  +         '<label class="lbl" for="cfgUrl">Worker URL</label>'
+  +         '<input class="fld sm" id="cfgUrl" placeholder="https://compass-ai.yourname.workers.dev" autocomplete="off" spellcheck="false">'
+  +         '<label class="lbl" for="cfgSecret">Passphrase</label>'
+  +         '<input class="fld sm" id="cfgSecret" type="password" placeholder="the APP_SECRET you chose" autocomplete="off">'
+  +         '<div class="row sact"><button class="primary sm" id="cfgSave" type="button">Save</button>'
+  +           '<button class="ghost sm" id="cfgTest" type="button">Test connection</button>'
+  +           '<button class="ghost sm" id="cfgForget" type="button" style="display:none">Forget</button>'
+  +           '<span id="cfgMsg" style="font-size:12px;color:var(--muted)"></span></div>'
+  +       '</div>'
+  +       '<div class="sgrp"><h4>Model</h4><p class="sdesc" id="cfgModelWhy">Which model answers.</p>'
+  +         '<div class="row" style="flex-wrap:nowrap">'
+  +           '<select class="fld sm" id="cfgModel" style="flex:1"><option value="">Whatever the worker defaults to</option></select>'
+  +           '<button class="ghost sm" id="cfgLoad" type="button" style="flex:none">Load list</button>'
+  +         '</div>'
+  +       '</div>'
+  +       '<details id="askAdv"><summary>Advanced</summary>'
+  +         '<label class="lbl" for="cfgTools">Tool calling</label>'
+  +         '<select class="fld sm" id="cfgTools">'
+  +           '<option value="">Work it out automatically</option>'
+  +           '<option value="off">Never use it</option>'
+  +           '<option value="on">Always use it</option>'
+  +         '</select>'
+  +         '<div class="hint" id="cfgToolsWhy" style="margin-top:6px"></div>'
+  +       '</details>'
+  +       '<div id="askPcCtl"></div>'
   +     '</div>'
   +   '</div>'
   + '</div>';
@@ -15521,8 +15988,17 @@ function boot(){
   });
   document.getElementById("askCfg").addEventListener("click",function(){ showCfg=!showCfg; render(); });
   document.getElementById("askHistory").addEventListener("click",function(){
+    if(window.matchMedia("(min-width:1050px)").matches){
+      var sh=document.getElementById("askShell"), off=!sh.classList.contains("norail");
+      sh.classList.toggle("norail", off);
+      try{ localStorage.setItem("compass.ask.rail", off?"0":"1"); }catch(e){}
+      this.setAttribute("aria-pressed", String(!off));
+      return;
+    }
     drawerOn=!drawerOn; renderDrawer();
+    this.setAttribute("aria-pressed", String(drawerOn));
   });
+  try{ if(localStorage.getItem("compass.ask.rail")==="0") document.getElementById("askShell").classList.add("norail"); }catch(e){}
   document.getElementById("askNewFromDrawer").addEventListener("click",function(){
     stop(); drawerOn=false; newChat(true); render(); input.focus();
   });
@@ -15546,6 +16022,28 @@ function boot(){
   });
   document.getElementById("askExpMd").addEventListener("click",function(){ exportChat("md"); });
   document.getElementById("askExpJson").addEventListener("click",function(){ exportChat("json"); });
+
+  /* The mode menu: a chip in the composer opens it; choosing closes it. */
+  var modeBtn=document.getElementById("askModeBtn"), modeMenu=document.getElementById("askModes");
+  function modeMenuOn(on){ modeMenu.classList.toggle("on",on); modeBtn.setAttribute("aria-expanded",String(on)); }
+  modeBtn.addEventListener("click",function(e){ e.stopPropagation(); modeMenuOn(!modeMenu.classList.contains("on")); });
+  modeMenu.addEventListener("click",function(e){
+    if(e.target.closest && e.target.closest("[data-mode]")){ modeMenuOn(false); input.focus(); }
+  });
+  document.addEventListener("click",function(e){
+    if(modeMenu.classList.contains("on") && !modeMenu.contains(e.target) && !modeBtn.contains(e.target)) modeMenuOn(false);
+  });
+  /* Settings close from the X, from a tap beside the panel, and from Escape. */
+  document.getElementById("askSetupX").addEventListener("click",function(){ showCfg=false; render(); });
+  document.getElementById("askSetup").addEventListener("click",function(e){ if(e.target===this){ showCfg=false; render(); } });
+  sec.addEventListener("keydown",function(e){
+    if(e.key!=="Escape") return;
+    if(modeMenu.classList.contains("on")){ modeMenuOn(false); modeBtn.focus(); e.stopPropagation(); return; }
+    if(showCfg){ showCfg=false; render(); e.stopPropagation(); }
+  });
+  /* Persian in the composer is set in Vazirmatn as he types. */
+  function inLang(){ if(isFa(input.value)) input.setAttribute("lang","fa"); else input.removeAttribute("lang"); }
+  input.addEventListener("input", inLang);
 
   /* The palette: click to choose, and it closes when the composer loses focus so it never
      hangs over the log after he has moved on. mousedown rather than click on the items,
@@ -15691,9 +16189,13 @@ function boot(){
     cfg.model=e.target.value; saveCfg();
     /* A different model is a different answer to the tool-calling question, so the probe
        has to run again rather than carrying a verdict about the previous one. */
+    var m=document.getElementById("cfgMsg");
+    if(aiBackend==="claude"){
+      m.textContent = cfg.model ? "Next replies come from "+modelLabel().replace(/&amp;/g,"&") : "Using your Claude Code default";
+      m.style.color="var(--muted)"; render(); return;
+    }
     NATIVE_TOOLS = null; nativeProbeP = null; nativeWhy = "";
     probeNativeTools().then(function(){ render(); });
-    var m=document.getElementById("cfgMsg");
     m.textContent = cfg.model ? "Using "+cfg.model : "Using the worker default";
     m.style.color="var(--muted)";
     render();
