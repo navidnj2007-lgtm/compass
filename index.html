@@ -3613,7 +3613,10 @@ html:root:not(#z) body.workspace .ck-greet{text-align:left!important}
 .fexcard .pills{display:flex;flex-wrap:wrap;gap:6px}
 .fexcard .pills button{padding:6px 12px!important;font-size:12px!important}
 .fexcard .pills button small{font-weight:500;opacity:.7;margin-left:2px;font-size:11px}
-.fex-row{display:grid;grid-template-columns:minmax(0,1.7fr) repeat(3,minmax(0,1fr));gap:0 10px;align-items:end}
+.fex-row{display:flex;flex-wrap:wrap;align-items:flex-end;gap:0 10px}
+.fex-row>.fex-f{flex:1 1 96px;min-width:96px}
+.fex-row>.fex-f:first-child{flex:0 0 auto;min-width:0}
+.fex-row .pills{flex-wrap:nowrap!important}
 .fex-f{display:block;min-width:0}
 .fex-f .fld{width:100%;min-width:0}
 .fex-strip{display:flex;gap:3px;margin:18px 0 0;height:26px}
@@ -3631,8 +3634,9 @@ html:root:not(#z) body.workspace .ck-greet{text-align:left!important}
   .fexcard{padding:18px 16px!important}
   .fexcard h2{font-size:22px!important}
   .fex-len b{font-size:28px}
-  .fex-row{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .fex-row>.fex-f:first-child{grid-column:1/-1}
+  .fex-row>.fex-f{flex:1 1 0;min-width:0}
+  .fex-row>.fex-f:first-child{flex:0 0 100%}
+  .fex-row .pills{flex-wrap:wrap!important}
   .fex-go .primary{flex:1}
 }
 /* the live card while sitting a paper */
@@ -3644,6 +3648,8 @@ html:root:not(#z) body.workspace .ck-greet{text-align:left!important}
 .fexam-bn.last{background:#ffb547;color:#2a1a00}
 .fLiveCard.isexam .fseg.rd{background:transparent!important;border:1.5px dashed currentColor!important;opacity:.85}
 @media(min-width:761px){ .fLiveCard.isexam .fexam-bn{margin-right:96px;margin-left:96px} }
+/* --accent is white inside the live card, which made Pause white on white */
+html:root:not(#z) body.workspace :is(#fMain,#todayTimer)>.fLiveCard .primary{color:#8f2236!important;-webkit-text-fill-color:#8f2236}
 
 /* ══ Past papers: the mistake ledger ══ */
 #s-papers .pp-exam{margin:-4px 0 14px;font-size:13px;color:var(--ink-2);line-height:1.5}
