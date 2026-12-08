@@ -109,6 +109,15 @@ window.demoState = function (at) {
       { id: "h7", n: "Something that isn't school", target: 3 }
     ],
     focus: { goal: 120, log: log },
+    notion: { syl: (function () {
+      function ch(c, t, st, n, d, weak) { var s = []; for (var i = 0; i < n; i++) s.push({ id: c + i, t: t + " " + (i + 1), d: i < d, cf: i < weak ? "Weak" : null }); return { id: c, t: t, c: c, st: st, s: s }; }
+      return {
+        ma: { n: "Maths AA HL", ch: [ch("Ch 1", "Algebra and function basics", "Done", 5, 5, 0), ch("Ch 2", "Functions", "Done", 6, 6, 0), ch("Ch 12", "Differential calculus 1", "Revision Pending", 6, 2, 1), ch("Ch 14", "Integral calculus 1", "In progress", 8, 3, 2), ch("Ch 15", "Probability distributions", "To Do", 5, 0, 0)] },
+        fy: { n: "Physics SL", ch: [ch("A.1", "Kinematics", "Done", 4, 4, 0), ch("C.4", "Standing waves", "In progress", 5, 2, 1), ch("D.2", "Electric and magnetic fields", "To Do", 6, 0, 0), ch("D.3", "Motion in EM fields", "To Do", 5, 0, 0)] },
+        ke: { n: "Chemistry HL", ch: [ch("R1.1", "Measuring enthalpy changes", "Done", 3, 3, 0), ch("R2.1", "How much?", "In progress", 5, 4, 0), ch("R2.2", "How fast?", "To Do", 9, 0, 0), ch("S2.2", "The covalent model", "Revision Pending", 8, 5, 3)] },
+        eo: { n: "Economics SL", ch: [ch("1.1", "What is economics?", "Done", 4, 4, 0), ch("4.1", "Benefits of international trade", "In progress", 6, 1, 0), ch("4.2", "Types of trade protection", "To Do", 7, 0, 0)] }
+      };
+    })() },
     rev: rev, papers: papers, predict: { manual: { su6: "6" }, tok: "B", ee: "B" }, ms: [],
     tasks: [],
     nutri: {

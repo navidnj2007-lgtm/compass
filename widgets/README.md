@@ -16,6 +16,7 @@ date.
 | **To-dos & habits** | 2×3 | Today's to-dos, focus against your goal, and each habit's week as ticks and crosses. |
 | **Hand-ins & countdowns** | 2×2 | Open hand-ins with countdowns (orange under 48 h, yellow under a week) and the next milestones. |
 | **Nutrition** | 2×1 | Today's calories as a gauge split into carbs, protein and fat. |
+| **Syllabus** | 4×2 | Your four Notion subject databases as rings: share of sections ticked, the chapter in progress, what waits for revision. |
 
 ## How it gets your data
 

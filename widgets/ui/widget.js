@@ -348,8 +348,31 @@ function renderFuel(S, at) {
     }).join("") + '</div></div>';
 }
 
+/* ═══ Syllabus: what's ticked in his Notion subject databases ═══════════ */
+function sylRing(s) {
+  var R = 33, C = 2 * Math.PI * R, a = s.pct / 100 * C, b = Math.min(C - a, s.prog * C);
+  return '<svg class="sy-ring" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="' + R + '" class="tk"/>'
+    + (b > 0.5 ? '<circle cx="42" cy="42" r="' + R + '" class="ip" stroke-dasharray="' + b.toFixed(1) + ' ' + C.toFixed(1) + '" stroke-dashoffset="' + (-a).toFixed(1) + '"/>' : "")
+    + (a > 0.5 ? '<circle cx="42" cy="42" r="' + R + '" class="dn" stroke-dasharray="' + a.toFixed(1) + ' ' + C.toFixed(1) + '"/>' : "")
+    + '<text x="42" y="47" text-anchor="middle">' + s.pct + '<tspan dx="1" dy="-9">%</tspan></text></svg>';
+}
+function renderSyllabus(S) {
+  var Y = CW.syllabus(S);
+  if (!Y.has) return head("Syllabus", "From your Notion databases") + '<div class="notice"><b>Nothing from Notion yet.</b> Open Compass → Tools → Connections once and your four subject databases appear here.</div>';
+  var h = head("Syllabus", "<b>" + Y.pct + "%</b> ticked in Notion · " + Y.done + " of " + Y.total + " sections");
+  h += '<div class="sy-row">' + Y.subs.map(function (s) {
+    var line = s.now ? '<span class="k">Now</span>' + esc(s.now) + (s.more ? ' <span class="k">+' + s.more + '</span>' : "")
+      : s.next ? '<span class="k">Next</span>' + esc(s.next) : '<span class="k">All ticked</span>';
+    var meta = [s.rev ? s.rev + " to revise" : "", s.weak ? s.weak + " weak" : ""].filter(Boolean).join(" · ");
+    return '<div class="sy-col" style="--c:' + CW.color(s.code) + '" title="' + esc(CW.subName(s.code) + ": " + s.done + " of " + s.total + " sections") + '">' + sylRing(s)
+      + '<div class="sy-nm"><i></i>' + esc(CW.subShort(s.code)) + '</div><div class="sy-now">' + line + '</div>'
+      + '<div class="sy-meta">' + (meta ? esc(meta) : "&nbsp;") + '</div></div>';
+  }).join("") + '</div>';
+  return h;
+}
+
 var RENDER = { now: renderNow, today: renderToday, week: renderWeek, road: renderRoad, focus: renderFocus, papers: renderPapers,
-  revise: renderRevise, habits: renderHabits, deadlines: renderDeadlines, fuel: renderFuel };
+  revise: renderRevise, habits: renderHabits, deadlines: renderDeadlines, fuel: renderFuel, syllabus: renderSyllabus };
 var THEME = { revise: "blue", road: "orange" };
 
 /* Lists that don't fit lose rows from the end (Today: past rows first), with a "+N more". */

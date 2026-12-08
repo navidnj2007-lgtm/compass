@@ -42,20 +42,21 @@ pub struct Widget {
 /// the 6 px of transparent window around every card.
 pub const CELL: f64 = 162.0;
 
-/// The default layout, eight cells wide against the right-hand edge:
+/// The default layout, eight cells wide against the right-hand edge, with
+/// hand-ins and nutrition in a ninth and tenth column where the screen has one:
 ///
 /// ```text
-///   [ this week  ][papers][ now ]
-///   [            ][      ][today]
-///   [ road       ][to-dos][     ]
-///   [ study time ][habits][     ]
-///   [hand-][fuel ][      ][revi-]
-///   [ins  ]              [sion ]
+///   [hand-][ this week  ][papers][ now ]
+///   [ins  ][            ][      ][today]
+///   [fuel ][ road       ][to-dos][     ]
+///          [ study time ][habits][     ]
+///          [ syllabus   ][      ][revi-]
+///          [            ]        [sion ]
 /// ```
 ///
 /// A widget whose spot is off a smaller screen, or taken by one placed by hand,
 /// takes the right-most free spot instead (top first), in this order.
-pub const WIDGETS: [Widget; 10] = [
+pub const WIDGETS: [Widget; 11] = [
     Widget { id: "now", title: "Now & next", cols: 2, rows: 1, home: (0, 0) },
     Widget { id: "today", title: "Today", cols: 2, rows: 3, home: (0, 1) },
     Widget { id: "revise", title: "Revision", cols: 2, rows: 2, home: (0, 4) },
@@ -64,8 +65,9 @@ pub const WIDGETS: [Widget; 10] = [
     Widget { id: "week", title: "This week", cols: 4, rows: 2, home: (4, 0) },
     Widget { id: "road", title: "Road to the exams", cols: 4, rows: 1, home: (4, 2) },
     Widget { id: "focus", title: "Study time", cols: 4, rows: 1, home: (4, 3) },
-    Widget { id: "deadlines", title: "Hand-ins & countdowns", cols: 2, rows: 2, home: (6, 4) },
-    Widget { id: "fuel", title: "Nutrition", cols: 2, rows: 1, home: (4, 4) },
+    Widget { id: "syllabus", title: "Syllabus (Notion)", cols: 4, rows: 2, home: (4, 4) },
+    Widget { id: "deadlines", title: "Hand-ins & countdowns", cols: 2, rows: 2, home: (8, 0) },
+    Widget { id: "fuel", title: "Nutrition", cols: 2, rows: 1, home: (8, 2) },
 ];
 
 const COMPASS_URL: &str = "https://navidnj2007-lgtm.github.io/compass/";
@@ -900,7 +902,7 @@ mod tests {
         let mut occ = vec![vec![false; g.cols as usize]; g.rows as usize];
         let spots = plan(&g, &mut occ, &all);
         for want in [("now", 8, 0), ("today", 8, 1), ("revise", 8, 4), ("papers", 6, 0), ("habits", 6, 2),
-            ("week", 2, 0), ("road", 2, 2), ("focus", 2, 3), ("deadlines", 2, 4), ("fuel", 4, 4)] {
+            ("week", 2, 0), ("road", 2, 2), ("focus", 2, 3), ("syllabus", 2, 4), ("deadlines", 0, 0), ("fuel", 0, 2)] {
             assert!(spots.contains(&want), "{want:?} not in {spots:?}");
         }
         assert_eq!(cells(&g, &spots), WIDGETS.iter().map(|w| (w.cols * w.rows) as usize).sum::<usize>());

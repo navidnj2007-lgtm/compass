@@ -105,6 +105,13 @@ pub fn trim(state: &Value) -> Value {
             out.insert(k.into(), v.clone());
         }
     }
+    /* The Notion link's syllabus (chapters and their sections); not its
+       deadline snapshots or settings. */
+    if let Some(syl) = s.get("notion").and_then(|n| n.get("syl")) {
+        let mut n = Map::new();
+        n.insert("syl".into(), syl.clone());
+        out.insert("notion".into(), Value::Object(n));
+    }
     if let Some(Value::Object(days)) = s.get("days") {
         let kept: Map<String, Value> = days
             .iter()
@@ -187,6 +194,7 @@ mod tests {
         let today = super::ymd_days_ago(0);
         let s = json!({
             "plan": {"blocks": [1]}, "notes": ["x"], "chats": ["y"], "rev": [1], "papers": [2],
+            "notion": {"syl": {"ma": {"ch": []}}, "dl": {"snap": {"x": 1}}},
             "days": {"2001-01-01": {}, today.clone(): {"focus": 5}},
             "focus": {"goal": 90, "log": [
                 {"d": "2001-01-01", "m": 30, "s": "su1", "t": "old"},
@@ -197,6 +205,7 @@ mod tests {
         let t = super::trim(&s);
         assert!(t.get("notes").is_none() && t.get("chats").is_none());
         assert!(t["rev"] == json!([1]) && t["papers"] == json!([2]));
+        assert!(t["notion"] == json!({"syl": {"ma": {"ch": []}}}));
         assert!(t["days"].get("2001-01-01").is_none() && t["days"].get(&today).is_some());
         assert!(t["focus"]["goal"] == 90);
         assert_eq!(t["focus"]["log"], json!([{"d": today.clone(), "m": 45, "s": "su2"}]));

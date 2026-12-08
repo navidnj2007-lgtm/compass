@@ -391,6 +391,33 @@ function habits(S, at) {
   });
 }
 
+/* ── syllabus (the Notion link in Compass keeps S.notion.syl) ────────── */
+var SYL_ORDER = ["ma", "fy", "ke", "eo"];
+function sylLabel(c) {
+  var cc = String(c.c || "").trim();
+  if (!cc || /^ch\.?\s*\d+$/i.test(cc) || String(c.t).toLowerCase().indexOf(cc.toLowerCase()) === 0) return String(c.t);
+  return cc + " " + c.t;
+}
+function syllabus(S) {
+  var syl = (S && S.notion && S.notion.syl) || {};
+  var subs = SYL_ORDER.filter(function (k) { return syl[k] && Array.isArray(syl[k].ch) && syl[k].ch.length; }).map(function (k) {
+    var t = 0, d = 0, prog = 0, ip = [], rev = 0, weak = 0, next = null;
+    syl[k].ch.forEach(function (c) {
+      var secs = Array.isArray(c.s) ? c.s : [], tot = secs.length || 1, st = String(c.st || "");
+      var dn = st === "Done" ? tot : secs.length ? secs.filter(function (x) { return x && x.d; }).length : (c.d ? 1 : 0);
+      t += tot; d += dn;
+      if (/progress/i.test(st)) { ip.push(c); prog += tot - dn; }
+      else if (/revis/i.test(st)) rev++;
+      else if (!next && /to ?do/i.test(st)) next = c;
+      secs.forEach(function (x) { if (x && x.cf === "Weak") weak++; });
+    });
+    return { code: k, pct: t ? Math.round(d / t * 100) : 0, done: d, total: t, prog: t ? prog / t : 0,
+      now: ip.length ? sylLabel(ip[0]) : null, more: Math.max(0, ip.length - 1), rev: rev, weak: weak, next: next ? sylLabel(next) : null };
+  });
+  var T = 0, D = 0; subs.forEach(function (s) { T += s.total; D += s.done; });
+  return { has: subs.length > 0, subs: subs, pct: T ? Math.round(D / T * 100) : 0, done: D, total: T };
+}
+
 window.CW = {
   SUB: SUB, KIND: KIND, pad: pad, ymd: ymd, dateOf: dateOf, addDays: addDays, mins: mins, nowMin: nowMin,
   dayLabel: dayLabel, isoWeek: isoWeek, mondayOf: mondayOf, daysBetween: daysBetween,
@@ -398,6 +425,6 @@ window.CW = {
   fmtDur: fmtDur, fmtHM: fmtHM, fmtIn: fmtIn, fmtNum: fmtNum,
   itemsOn: itemsOn, nowNext: nowNext, handins: handins, countdown: countdown, milestones: milestones,
   study: study, heat: heat, week: week, road: road, papers: papers, revision: revision,
-  nutrition: nutrition, todos: todos, habits: habits
+  nutrition: nutrition, todos: todos, habits: habits, syllabus: syllabus
 };
 })();

@@ -295,3 +295,23 @@ body{padding:6px}
 
 /* narrow headers keep the title whole: the demo chip gives way */
 .rd-l .chip,.nu-r .chip,.fo-l .chip{display:none}
+
+/* ═══ Syllabus ═══ */
+.k-syllabus .hd{margin-bottom:6px}
+.sy-row{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.sy-col{display:flex;flex-direction:column;align-items:center;min-width:0;padding:10px 8px 8px;border-radius:18px;
+  background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.015));border:1px solid rgba(255,255,255,.05)}
+.sy-ring{width:84px;height:84px;flex:none}
+.sy-ring circle{fill:none;stroke-width:8;transform:rotate(-90deg);transform-origin:42px 42px;stroke-linecap:round}
+.sy-ring .tk{stroke:rgba(255,255,255,.08);stroke-linecap:butt}
+.sy-ring .ip{stroke:var(--c);opacity:.3}
+.sy-ring .dn{stroke:var(--c)}
+.sy-ring text{font-family:var(--display);font-size:21px;font-weight:600;fill:var(--ink);letter-spacing:-.03em}
+.sy-ring tspan{font-size:10px;font-weight:600;fill:var(--muted)}
+.sy-nm{display:flex;align-items:center;gap:6px;margin-top:7px;font-size:12.5px;font-weight:650;color:var(--ink)}
+.sy-nm i{width:7px;height:7px;border-radius:50%;background:var(--c)}
+.sy-now{margin-top:4px;font-size:10.8px;line-height:1.35;color:var(--ink-2);text-align:center;width:100%;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sy-now .k{font-family:var(--mono, ui-monospace, monospace);font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-right:5px}
+.sy-meta{margin-top:auto;padding-top:4px;font-size:10.5px;font-weight:600;color:var(--orange);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+
