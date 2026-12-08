@@ -1029,6 +1029,11 @@ body.tg .modal .mb{padding-bottom:calc(20px + max(var(--tgsafe), env(safe-area-i
   border:1px solid var(--warn);border-radius:12px;background:var(--s1);font-size:13px;line-height:1.4}
 .nosync button{flex:none}
 /* ── Device sync ─────────────────────────────────── */
+.syncbar.merged .sb-b .ghost{min-width:64px}
+.rplist{display:flex;flex-direction:column;gap:6px;max-height:340px;overflow-y:auto}
+.rprow{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2)}
+.rprow>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.rprow b{font-size:13px;font-weight:600}.rprow small{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .syncbar{position:fixed;left:12px;right:12px;z-index:120;
   top:calc(12px + env(safe-area-inset-top,0px));
   border:1px solid var(--border);border-radius:14px;background:var(--surface);
@@ -9691,6 +9696,7 @@ function sameState(a,b){
 /* Adopt the remote revision without touching the data or asking. */
 function acceptRev(rem){
   setRev(rem.rev); setSyncDirty(false); B.clean(); clearConflict();
+  if(rem.state) setBase(rem.state);
   syncOn=true; setSyncState("ok","");
 }
 function ago(iso){
@@ -9729,6 +9735,288 @@ function clearConflict(){ if(conflictBar){ conflictBar.remove(); conflictBar=nul
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
 
+/* ── NEVER LOSE A DAY: merge instead of asking ────────────────────────
+   Sync used to stop and ask "Use theirs / Keep this device's" whenever two
+   devices had both changed something. One wrong tap threw a whole device's
+   day away. Now both sides are combined automatically, three-way, against the
+   last copy the two devices agreed on (the "base"):
+     · something changed on only one device → that change wins;
+     · added on either device → kept; deleted on one, untouched on the other → deleted;
+     · deleted on one but edited on the other → kept (an edit is never thrown away);
+     · lists of items (blocks, tasks, goals…) are merged item by item, by id;
+     · only when both devices changed the very same field to different values
+       does the more recent edit win.
+   And before anything replaces data on this device, a restore point is taken,
+   so even a merge he doesn't like can be undone from Data & sync. */
+var EDIT_KEY = "compass_last_edit", SNAP_MAX = 30;
+var ABSENT = {};                       // "not there", distinct from undefined/null
+var syncBase = null, baseReady = null, lastSnapAt = 0, lastSnapJson = "";
+
+function markEdit(){ try{ localStorage.setItem(EDIT_KEY, String(Date.now())); }catch(e){} }
+function lastEdit(){ try{ return +localStorage.getItem(EDIT_KEY) || 0; }catch(e){ return 0; } }
+
+/* A small IndexedDB store for the base copy and the restore points. */
+function safeOpen(){
+  if(safeOpen.p) return safeOpen.p;
+  safeOpen.p = new Promise(function(res){
+    try{
+      if(typeof indexedDB==="undefined") return res(null);
+      var r = indexedDB.open("compass_safety", 1);
+      r.onupgradeneeded = function(){
+        var db = r.result;
+        if(!db.objectStoreNames.contains("kv")) db.createObjectStore("kv");
+        if(!db.objectStoreNames.contains("snaps")) db.createObjectStore("snaps", {keyPath:"t"});
+      };
+      r.onsuccess = function(){ res(r.result); };
+      r.onerror = r.onblocked = function(){ res(null); };
+    }catch(e){ res(null); }
+  });
+  return safeOpen.p;
+}
+function idbRun(store, mode, fn){
+  return safeOpen().then(function(db){
+    if(!db) return null;
+    return new Promise(function(res){
+      try{
+        var tx = db.transaction(store, mode), req = fn(tx.objectStore(store));
+        tx.oncomplete = function(){ res(req && "result" in req ? req.result : true); };
+        tx.onerror = tx.onabort = function(){ res(null); };
+      }catch(e){ res(null); }
+    });
+  });
+}
+function getBase(){
+  if(syncBase) return Promise.resolve(syncBase);
+  if(!baseReady) baseReady = idbRun("kv","readonly",function(st){ return st.get("base"); }).then(function(v){
+    if(typeof v==="string"){ try{ syncBase = JSON.parse(v); }catch(e){} }
+    return syncBase;
+  });
+  return baseReady;
+}
+function setBase(state){
+  if(!state || typeof state!=="object") return;
+  var json; try{ json = JSON.stringify(state); }catch(e){ return; }
+  try{ syncBase = JSON.parse(json); }catch(e){ return; }
+  baseReady = Promise.resolve(syncBase);
+  idbRun("kv","readwrite",function(st){ return st.put(json, "base"); });
+}
+
+/* Restore points. `why` is shown to him, so it is written for him. */
+function snapshot(why, state, force){
+  var json; try{ json = JSON.stringify(state || B.get()); }catch(e){ return Promise.resolve(null); }
+  if(!force && json === lastSnapJson) return Promise.resolve(null);
+  lastSnapJson = json; lastSnapAt = Date.now();
+  var rec = {t:Date.now(), why:String(why||"Restore point"), device:deviceName(), size:json.length, json:json};
+  return idbRun("snaps","readwrite",function(st){ return st.put(rec); }).then(function(){
+    return idbRun("snaps","readonly",function(st){ return st.getAllKeys(); });
+  }).then(function(keys){
+    if(!keys || keys.length <= SNAP_MAX) return rec.t;
+    keys.sort(function(a,b){ return a-b; });
+    var drop = keys.slice(0, keys.length - SNAP_MAX);
+    return idbRun("snaps","readwrite",function(st){ drop.forEach(function(k){ st.delete(k); }); return null; }).then(function(){ return rec.t; });
+  }).then(function(t){ paintRestore(); return t; });
+}
+function listSnaps(){
+  return idbRun("snaps","readonly",function(st){ return st.getAll(); }).then(function(all){
+    return (all||[]).map(function(s){ return {t:s.t, why:s.why, device:s.device, size:s.size}; })
+      .sort(function(a,b){ return b.t-a.t; });
+  });
+}
+function readSnap(t){ return idbRun("snaps","readonly",function(st){ return st.get(t); }); }
+
+/* ── the merge itself ── */
+function same(a,b){
+  if(a===b) return true;
+  if(a===ABSENT || b===ABSENT) return false;
+  try{ return JSON.stringify(a)===JSON.stringify(b); }catch(e){ return false; }
+}
+function isObj(v){ return v!==null && typeof v==="object" && !Array.isArray(v) && v!==ABSENT; }
+function keyField(arrs){
+  var cands=["id","k","key"];
+  for(var c=0;c<cands.length;c++){
+    var f=cands[c], ok=true, any=false;
+    for(var i=0;i<arrs.length && ok;i++){
+      var a=arrs[i], seen={};
+      for(var j=0;j<a.length;j++){
+        var x=a[j];
+        if(!isObj(x) || x[f]==null || typeof x[f]==="object"){ ok=false; break; }
+        var kv=String(x[f]);
+        if(seen[kv]){ ok=false; break; }
+        seen[kv]=1; any=true;
+      }
+    }
+    if(ok && any) return f;
+  }
+  return null;
+}
+function m3(b, m, t, known, newer){
+  if(m===ABSENT && t===ABSENT) return ABSENT;
+  if(known){
+    if(same(b,m) || (b===ABSENT && m===ABSENT)) return t;     // only their side changed
+    if(same(b,t) || (b===ABSENT && t===ABSENT)) return m;     // only this side changed
+  }
+  if(m===ABSENT) return t;                                    // deleted here, edited there: keep the edit
+  if(t===ABSENT) return m;
+  if(same(m,t)) return m;
+  if(isObj(m) && isObj(t)){
+    var out={}, keys={}, kb = known && isObj(b);
+    Object.keys(m).forEach(function(k){ keys[k]=1; });
+    Object.keys(t).forEach(function(k){ keys[k]=1; });
+    Object.keys(keys).forEach(function(k){
+      var r = m3(kb && (k in b) ? b[k] : ABSENT, (k in m) ? m[k] : ABSENT, (k in t) ? t[k] : ABSENT, kb, newer);
+      if(r!==ABSENT) out[k]=r;
+    });
+    return out;
+  }
+  if(Array.isArray(m) && Array.isArray(t)) return mergeList(known && Array.isArray(b) ? b : null, m, t, newer);
+  /* With no shared base to tell edits from blanks, a filled value beats an empty one. */
+  if(!known){ var em=(m===""||m==null), et=(t===""||t==null); if(em && !et) return t; if(et && !em) return m; }
+  return newer==="theirs" ? t : m;                            // the same field, changed on both
+}
+function mergeList(b, m, t, newer){
+  var f = keyField(b ? [b,m,t] : [m,t]);
+  if(f){
+    var idx=function(a){ var o={}; (a||[]).forEach(function(x){ o[String(x[f])]=x; }); return o; };
+    var IB=idx(b), IM=idx(m), IT=idx(t), out=[], seen={};
+    var add=function(k){
+      if(seen[k]) return; seen[k]=1;
+      var r = m3(b ? (k in IB ? IB[k] : ABSENT) : ABSENT, k in IM ? IM[k] : ABSENT, k in IT ? IT[k] : ABSENT, !!b, newer);
+      if(r!==ABSENT) out.push(r);
+    };
+    m.forEach(function(x){ add(String(x[f])); });
+    t.forEach(function(x){ add(String(x[f])); });
+    return out;
+  }
+  /* No ids (logs, plain lists): treat as a bag of entries. Keep everything this
+     side has, add what the other side added, drop what the other side removed. */
+  var js=function(x){ try{ return JSON.stringify(x); }catch(e){ return "?"; } };
+  var count=function(a){ var c={}; (a||[]).forEach(function(x){ var k=js(x); c[k]=(c[k]||0)+1; }); return c; };
+  var cB=count(b), cM=count(m), cT=count(t), want={};
+  Object.keys(cM).concat(Object.keys(cT)).forEach(function(k){
+    want[k] = b ? Math.max(0, (cM[k]||0) + (cT[k]||0) - (cB[k]||0)) : Math.max(cM[k]||0, cT[k]||0);
+  });
+  var have={}, res=[];
+  m.forEach(function(x){ var k=js(x); if((have[k]||0) < want[k]){ res.push(x); have[k]=(have[k]||0)+1; } });
+  t.forEach(function(x){ var k=js(x); if((have[k]||0) < want[k]){ res.push(x); have[k]=(have[k]||0)+1; } });
+  return res;
+}
+/* Whole states. Timer and open tab belong to the device they're on. */
+function mergeStates(base, mine, theirs, newer){
+  var r = m3(base ? base : ABSENT, mine, theirs, !!base, newer);
+  if(!isObj(r)) r = mine;
+  ["timer","tab"].forEach(function(k){ if(k in mine) r[k]=mine[k]; });
+  return r;
+}
+
+/* Swap the whole state for another, removing keys the new one doesn't have. */
+function replaceState(next){
+  var S = B.get();
+  Object.keys(S).forEach(function(k){ if(!(k in next) && k!=="timer" && k!=="tab") delete S[k]; });
+  B.set(next);
+  if(B.applyTheme) B.applyTheme();
+  B.render(); if(B.restoreTimer) B.restoreTimer();
+  lsSave(); applyChrome(); refreshBadges();
+}
+
+/* Combine another device's copy with this one. */
+function mergeRemote(rem){
+  return getBase().then(function(base){
+    var mine; try{ mine = JSON.parse(JSON.stringify(B.get())); }catch(e){ return false; }
+    var when = rem.updatedAt ? Date.parse(rem.updatedAt) : 0;
+    var newer = lastEdit() > when ? "mine" : "theirs";
+    var merged = mergeStates(base, mine, rem.state, newer);
+    var who = rem.device || "your other device";
+    return snapshot("Before combining changes from "+who, mine, true).then(function(snapT){
+      var changedHere = !sameState(merged, mine);
+      setRev(rem.rev); setBase(rem.state);
+      if(changedHere) replaceState(merged);
+      clearConflict(); syncOn=true; setSyncState("ok","");
+      if(sameState(merged, rem.state)){ setSyncDirty(false); B.clean(); }
+      else { setSyncDirty(true); setTimeout(function(){ pushSync(); }, 50); }
+      if(changedHere) showMerged(who, snapT);
+      return changedHere;
+    });
+  });
+}
+/* Take another device's copy when this one has nothing unsent. */
+function adoptRemote(rem, quiet){
+  var mine = B.get();
+  var p = (Date.now() - lastSnapAt > 20*60000 && !sameState(prune(mine), rem.state))
+    ? snapshot("Before updating from "+(rem.device||"your other device"), mine) : Promise.resolve(null);
+  return p.then(function(){
+    setRev(rem.rev); setSyncDirty(false); setBase(rem.state);
+    replaceState(rem.state); B.clean();
+    if(!quiet) say("Updated from "+(rem.device||"your other device"),"ok",2600);
+    return true;
+  });
+}
+
+/* "Combined changes from PC · Undo" */
+var mergedBar = null;
+function showMerged(who, snapT){
+  if(mergedBar) mergedBar.remove();
+  mergedBar = el("div","syncbar merged",
+    '<div class="sb-t">Combined your changes with <b>'+esc(who)+'</b>’s. Nothing was thrown away.</div>'
+    + '<div class="sb-b"><button class="ghost sm" id="sbUndo">Undo</button><button class="ghost sm" id="sbOk">OK</button></div>');
+  document.body.appendChild(mergedBar);
+  var bar = mergedBar, t = setTimeout(function(){ if(bar.isConnected) bar.remove(); }, 12000);
+  bar.querySelector("#sbOk").addEventListener("click", function(){ clearTimeout(t); bar.remove(); });
+  bar.querySelector("#sbUndo").addEventListener("click", function(){
+    clearTimeout(t); bar.remove();
+    if(snapT) restoreSnap(snapT, true);
+  });
+}
+
+/* Put Compass back to a restore point, on every device. The current state is
+   kept as a restore point first, so a restore can itself be undone. */
+function restoreSnap(t, noAsk){
+  return readSnap(t).then(function(rec){
+    if(!rec || !rec.json){ say("That restore point is gone","err",3000); return false; }
+    var when = new Date(rec.t).toLocaleString("en-GB",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+    if(!noAsk && !confirm("Put Compass back to how it was on "+when+"?\n\nWhat you have now is saved as a restore point first, so you can come back to it.")) return false;
+    var state; try{ state = JSON.parse(rec.json); }catch(e){ return false; }
+    return snapshot("Before restoring "+when, B.get(), true).then(function(){
+      replaceState(state); markEdit();
+      setSyncDirty(true);
+      if(syncAvailable()) pushSync(true);
+      say("Restored to "+when,"ok",3200);
+      paintRestore();
+      return true;
+    });
+  });
+}
+
+function paintRestore(){
+  var box = document.getElementById("syRestore");
+  if(!box) return;
+  listSnaps().then(function(list){
+    if(!box.isConnected) return;
+    var fmt=function(t){ return new Date(t).toLocaleString("en-GB",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}); };
+    box.innerHTML = '<div class="spread" style="margin-bottom:6px"><h2>Restore points</h2>'
+      + '<button class="ghost sm" id="syPoint">Save one now</button></div>'
+      + '<div class="hint" style="margin:0 0 10px">Compass saves one automatically before it combines or replaces anything on this device, and once a day. '
+      + 'Restoring puts every device back to that moment.</div>'
+      + (list && list.length ? '<div class="rplist">' + list.slice(0, SNAP_MAX).map(function(s){
+          return '<div class="rprow"><span><b>'+esc(fmt(s.t))+'</b><small>'+esc(s.why)+' · '+Math.max(1,Math.round((s.size||0)/1024))+' KB</small></span>'
+            + '<button class="ghost sm" data-rp="'+s.t+'">Restore</button></div>';
+        }).join("") + '</div>'
+        : '<div class="hint" style="margin:0">None yet on this device.</div>');
+    var bt = box.querySelector("#syPoint");
+    if(bt) bt.addEventListener("click", function(){ snapshot("Saved by you", B.get(), true).then(function(){ say("Restore point saved","ok"); }); });
+    Array.prototype.forEach.call(box.querySelectorAll("[data-rp]"), function(b){
+      b.addEventListener("click", function(){ restoreSnap(+b.dataset.rp); });
+    });
+  });
+}
+/* A restore point a day, so there is always one from this morning. */
+function dailySnap(){
+  listSnaps().then(function(list){
+    var newest = list && list[0] ? list[0].t : 0;
+    if(Date.now() - newest > 12*3600000) snapshot("Daily restore point", B.get(), true);
+  });
+}
+window.CompassSafety = { merge:mergeStates, snapshot:function(w){ return snapshot(w||"Saved by you", B.get(), true); }, list:listSnaps, restore:restoreSnap };
+
 function pushSync(force){
   if(!syncAvailable()) return Promise.resolve(false);
   if(syncBusy){ syncPend=true; return Promise.resolve(false); }
@@ -9739,7 +10027,7 @@ function pushSync(force){
     .then(function(r){
       syncBusy=false;
       if(r.status===200 && r.body && r.body.ok){
-        setRev(r.body.rev); setSyncDirty(false); syncLast=Date.now(); syncOn=true; clearConflict();
+        setRev(r.body.rev); setSyncDirty(false); syncLast=Date.now(); syncOn=true; clearConflict(); setBase(snap);
         setSyncState("ok","");
         if(syncPend){ syncPend=false; setTimeout(function(){ pushSync(); }, 400); }
         return true;
@@ -9747,19 +10035,11 @@ function pushSync(force){
       if(r.status===409 && r.body && r.body.conflict){
         // Same data, different revision number — nothing to decide.
         if(sameState(snap, r.body.state)){ acceptRev(r.body); return true; }
-        // The shared copy moved on. Only adopt it outright if this device has
-        // nothing of its own to lose.
-        if(!syncDirty && !B.isDirty() && r.body.state){
-          setRev(r.body.rev); B.set(r.body.state);
-          if(B.applyTheme) B.applyTheme();
-          B.render(); if(B.restoreTimer) B.restoreTimer();
-          lsSave(); applyChrome(); refreshBadges();
-          say("Updated from "+(r.body.device||"another device"),"ok",2600);
-        } else {
-          setSyncState("conflict","");
-          showConflict(r.body);
-        }
-        return false;
+        // The shared copy moved on. Take it if this device has nothing of its
+        // own to send; otherwise combine the two. Never ask, never drop a side.
+        if(!r.body.state) return false;
+        if(!syncDirty && !B.isDirty()) return adoptRemote(r.body).then(function(){ return false; });
+        return mergeRemote(r.body).then(function(){ return false; });
       }
       if(r.status===401){ setSyncState("auth",""); say("Sync passphrase rejected","err",3600); }
       else if(r.status===503){ syncOn=false; setSyncState("nokv",""); }
@@ -9783,14 +10063,9 @@ function pullSync(quiet){
     if(syncDirty || B.isDirty()){
       var mine; try{ mine=prune(B.get()); }catch(e){ mine=null; }
       if(sameState(mine, rem.state)){ acceptRev(rem); return false; }
-      setSyncState("conflict",""); showConflict(rem); return false;
+      return mergeRemote(rem);
     }
-    setRev(rem.rev); setSyncDirty(false); B.set(rem.state);
-    if(B.applyTheme) B.applyTheme();
-    B.render(); if(B.restoreTimer) B.restoreTimer();
-    lsSave(); B.clean(); applyChrome(); refreshBadges();
-    if(!quiet) say("Updated from "+(rem.device||"your other device"),"ok",2600);
-    return true;
+    return adoptRemote(rem, quiet);
   }).catch(function(){ setSyncState("net",""); return false; });
 }
 
@@ -9819,8 +10094,8 @@ function syncStatusText(){
       sub:"The worker has no KV binding called SYNC."};
     case "net":   return {kind:"wait", head:"Can’t reach the worker",
       sub:"You may be offline. Your work is saved on this device and will go up when you’re back."};
-    case "conflict": return {kind:"wait", head:"Waiting for you to choose",
-      sub:"Two devices changed things separately."};
+    case "conflict": return {kind:"wait", head:"Combining changes",
+      sub:"Two devices changed things separately; both are being kept."};
     case "err":   return {kind:"bad", head:"Sync problem", sub:syncState.msg||"Something went wrong."};
     default:      return {kind:"wait", head:"Checking…", sub:"This device is “"+deviceName()+"”."};
   }
@@ -9867,7 +10142,8 @@ function renderSync(force){
   +   '<div class="devlist" id="syInfo"></div>'
   +   '<div class="buildline"><span>App version '+BUILD+'</span>'
   +     '<button class="ghost sm" id="syUpdate">Check for update</button></div>'
-  + '</div>';
+  + '</div>'
+  + '<div class="card" id="syRestore" style="margin-top:14px"></div>';
 
   var by=function(id){ return document.getElementById(id); };
   by("syTest").addEventListener("click", function(){
@@ -9898,7 +10174,7 @@ function renderSync(force){
     var u=location.origin+location.pathname+"?u="+Date.now();
     location.replace(u);
   });
-  showSyncInfo();
+  showSyncInfo(); paintRestore();
   /* renderSync rewrites this screen wholesale, which would throw the desktop
       panel away with it. Only the Windows build has one to re-attach. */
   if(window.CompassAgent && window.CompassAgent.available()) window.CompassAgent.paintPanel();
@@ -10157,7 +10433,8 @@ function boot(){
         });
       }
     });
-    B.onChange(function(){ scheduleSave(); refreshBadges(); syncBack(); });
+    B.onChange(function(){ markEdit(); scheduleSave(); refreshBadges(); syncBack(); });
+    setTimeout(dailySnap, 4000);
     window.addEventListener("pagehide",function(){ if(B.isDirty()) doSave(); });
     document.addEventListener("visibilitychange",function(){
       if(document.visibilityState==="hidden"){ if(B.isDirty()) doSave(); return; }
