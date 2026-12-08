@@ -452,9 +452,16 @@ function toNotionProps(input) {
       case "number": out[name] = { number: v === null || v === "" ? null : Number(v) }; break;
       case "date": {
         if (v === null) { out[name] = { date: null }; break; }
+        const okDate = (s) => /^\d{4}-\d{2}-\d{2}(T[\d:.]+(Z|[+-]\d{2}:\d{2})?)?$/.test(s);
         const start = String((v && v.start) || v || "");
-        if (!/^\d{4}-\d{2}-\d{2}(T[\d:.]+(Z|[+-]\d{2}:\d{2})?)?$/.test(start)) return { error: `bad date for ${name}` };
-        out[name] = { date: { start } };
+        const end = v && typeof v === "object" && v.end ? String(v.end) : null;
+        if (!okDate(start) || (end && !okDate(end))) return { error: `bad date for ${name}` };
+        out[name] = { date: end ? { start, end } : { start } };
+        break;
+      }
+      case "people": {
+        const ids = (Array.isArray(v) ? v : [v]).map((x) => pageId(x)).filter(Boolean).slice(0, 5);
+        out[name] = { people: ids.map((id) => ({ object: "user", id })) };
         break;
       }
       case "title": out[name] = { title: [{ type: "text", text: { content: String(v || "").slice(0, 1900) } }] }; break;

@@ -16304,11 +16304,11 @@ function N(){
   var S=B.get(); if(!S.notion||typeof S.notion!=="object") S.notion={v:1};
   var n=S.notion; n.syl=n.syl||{}; n.dl=n.dl||{}; n.dl.snap=n.dl.snap||{}; n.skip=n.skip||[];
   n.rev=n.rev||{}; n.rev.st=n.rev.st||{}; n.rev.box=n.rev.box||{};
-  n.opt=n.opt||{}; ["ms","due","conf"].forEach(function(k){ if(typeof n.opt[k]!=="boolean") n.opt[k]=true; });
+  n.opt=n.opt||{}; ["ms","due","conf","tk"].forEach(function(k){ if(typeof n.opt[k]!=="boolean") n.opt[k]=true; });
   return n;
 }
 function linked(){ var n=B.get().notion; return !!(n&&n.syl&&Object.keys(n.syl).length); }
-function sig(n){ return JSON.stringify([n.syl,n.dl,n.skip,n.rev,n.opt]); }
+function sig(n){ return JSON.stringify([n.syl,n.dl,n.skip,n.rev,n.opt,n.tk]); }
 function chapterBy(k,id){ var v=N().syl[k]; return v&&v.ch?v.ch.filter(function(c){ return c.id===id; })[0]:null; }
 
 /* ── syllabus from rows ── */
@@ -16442,6 +16442,13 @@ function runWrites(list){
   var n=N(), chain=Promise.resolve(), changed=false;
   list.forEach(function(w){
     chain=chain.then(function(){
+      if(w.kind==="tadd") return call({action:"notion.add",db:TK_DB,props:w.props}).then(function(j){
+        if(j.row){ w.item.o.nid=j.row.id; NT().snap[j.row.id]=tkSnap(w.item,rowTk(j.row)); changed=true; note("Sent “"+w.label+"” to Notion Tasks."); }
+      });
+      if(w.kind==="tupd") return call({action:"notion.update",id:w.id,props:w.props}).then(function(j){
+        if(w.item&&j.row){ NT().snap[w.id]=tkSnap(w.item,rowTk(j.row)); changed=true; }
+        if(!w.silent) note(w.arch?"Archived “"+w.label+"” in Notion: you deleted it in Compass.":"Updated “"+w.label+"” in Notion Tasks.");
+      });
       if(w.kind==="add") return call({action:"notion.add",db:DL_DB,props:w.props}).then(function(j){
         var m=(B.get().ms||[]).filter(function(x){ return x.id===w.mid; })[0];
         if(m&&j.row){ m.nid=j.row.id; n.dl.snap[j.row.id]=snapOf(rowMs(j.row)); changed=true; note("Added “"+w.label+"” to Notion."); }
@@ -16477,16 +16484,18 @@ function sync(force){
       .catch(function(e){ problems.push(d.short+": "+e.message); });
   });
   jobs.push(call({action:"notion.query",id:DL_DB}).then(function(j){ rows.dl=j.rows||[]; }).catch(function(e){ problems.push("Deadlines: "+e.message); }));
+  if(n.opt.tk!==false) jobs.push(call({action:"notion.query",id:TK_DB}).then(function(j){ rows.tk=j.rows||[]; }).catch(function(e){ problems.push("Tasks: "+e.message); }));
   return Promise.all(jobs).then(function(){
     var writes=[], cnt=0;
     DBS.forEach(function(d){ var x=rows[d.k]; if(!x) return; cnt+=x.rows.length;
       n.syl[d.k]={n:d.name,db:d.db,ch:buildSyl(x.rows,x.schema)}; });
     if(rows.dl){ cnt+=rows.dl.length; reconcileMs(rows.dl,writes); }
+    if(rows.tk){ cnt+=rows.tk.length; reconcileTasks(rows.tk,writes); }
     reconcileRev(writes);
     return runWrites(writes).then(function(){
       L.pulledAt=Date.now(); L.rows=cnt;
       if(problems.length) L.err="Some of Notion didn't load. "+problems[0]; else if(!/Couldn't save/.test(L.err||"")) L.err="";
-      if(!L.first){ L.first=Date.now(); note("Connected to Notion: "+cnt+" rows from 5 databases."); }
+      if(!L.first){ L.first=Date.now(); note("Connected to Notion: "+cnt+" rows from 6 databases."); }
       keepLocal();
       if(sig(n)!==before){ n.at=new Date().toISOString(); B.touch(); try{ B.render(); }catch(e){} refreshOthers(); }
       busy=false; paint(); return true;
@@ -16495,6 +16504,7 @@ function sync(force){
 }
 /* Has anything linked changed here since the last agreed state? Cheap, no network. */
 function localChanges(){
+  if(tkLocalChanges()) return true;
   var S=B.get(), n=S.notion; if(!n||!n.dl) return false;
   var snap=n.dl.snap||{};
   for(var i=0;i<(S.ms||[]).length;i++){ var m=S.ms[i];
@@ -16504,6 +16514,164 @@ function localChanges(){
   for(var j=0;j<(S.rev||[]).length;j++){ var r=S.rev[j]; if(r.id in box && box[r.id]!==r.box) return true; }
   if(Object.keys(snap).some(function(id){ return !(S.ms||[]).some(function(m){ return m.nid===id; }) && (n.skip||[]).indexOf(id)<0; })) return true;
   return false;
+}
+
+/* ── tasks: week plan + to-dos ⇄ Notion "Compass Tasks" ──
+   Three kinds of Compass item take part, each linked by `nid` (the Notion
+   row) once it has been sent or brought in:
+     week  planner blocks from yesterday to two weeks ahead (and any linked one)
+     todo  the to-do list (S.tasks), while open
+     day   the day's top three (S.days[d].big3), from today on
+   Title, done and date/time sync both ways field by field, like deadlines.
+   Deleting an item here sets its Notion row to Archived; archiving or
+   deleting a row in Notion takes the item out of Compass. A row added in
+   Notion with a time becomes a block in the week, a dated one a to-do on
+   that day, one without a date goes to the to-do list. */
+var TK_DB="43067d6d850c8190a631cf51e9a8d1d4", ME="307d872b594c81849d7c00028b2b691f";
+var SUBNAME={ma:"Maths AA HL",fy:"Physics SL",ke:"Chemistry HL",da:"Danish B HL",eo:"Economics SL",fa:"Persian A Lit",th:"TOK",gen:"General"};
+var KINDN={study:"Study",proj:"Hand-in",hw:"Homework"}, KINDC={"Study":"study","Hand-in":"proj","Homework":"hw","To-do":"study"};
+function addDays(k,n){ var p=k.split("-"), d=new Date(+p[0],+p[1]-1,+p[2]+n,12); return ymd(d); }
+function hm(d){ return pad(d.getHours())+":"+pad(d.getMinutes()); }
+function plusMin(t,m){ var x=(+t.slice(0,2))*60+(+t.slice(3,5))+m; x=Math.max(0,Math.min(23*60+59,x)); return pad(Math.floor(x/60))+":"+pad(x%60); }
+function isoAt(d,t){ var dt=new Date(d+"T"+t+":00"), off=-dt.getTimezoneOffset(), sg=off>=0?"+":"-"; off=Math.abs(off); return d+"T"+t+":00"+sg+pad(Math.floor(off/60))+":"+pad(off%60); }
+function rid6(){ return Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-4); }
+function NT(){ var n=N(); n.tk=n.tk||{}; n.tk.snap=n.tk.snap||{}; n.tk.skip=n.tk.skip||[]; if(typeof n.opt.tk!=="boolean") n.opt.tk=true; return n.tk; }
+
+/* Notion row → the three synced fields, read the way the linked item would hold them */
+function rowTk(r){
+  var p=r.props||{}, due=p.Due&&p.Due.start?p.Due:null, s=null, e=null, d=null;
+  if(due){ d=String(due.start).slice(0,10);
+    if(/T/.test(due.start)){ var a=new Date(due.start); d=ymd(a); s=hm(a); e=due.end&&/T/.test(due.end)?hm(new Date(due.end)):plusMin(s,60); } }
+  return {t:String(p["Task name"]||"").replace(/\s+/g," ").trim()||"Untitled", st:p.Status||"Not started", done:p.Status==="Done",
+          arch:p.Status==="Archived", d:d, s:s, e:e, sub:p.Subject||"", kind:p.Kind||"", notes:p.Notes||"", ref:p.Compass||"", e2:r.edited};
+}
+/* Compass items in play, as adapters with get/set/props */
+function tkItems(){
+  var S=B.get(), out=[], t=today(), lo=addDays(t,-1), hi=addDays(t,14);
+  ((S.plan&&S.plan.blocks)||[]).forEach(function(b){
+    if(!b||!b.id) return;
+    if(b.nid || (!b.nlocal && b.d>=lo && b.d<=hi && b.k!=="school" && String(b.t||"").trim())) out.push(wkItem(b));
+  });
+  (S.tasks||[]).forEach(function(x){
+    if(!x||!x.id) return;
+    if(x.nid || (!x.nlocal && !x.done && String(x.text||"").trim())) out.push(tdItem(x));
+  });
+  Object.keys(S.days||{}).forEach(function(d){
+    var arr=(S.days[d]||{}).big3; if(!Array.isArray(arr)) return;
+    arr.forEach(function(x){ if(!x||!String(x.t||"").trim()) return;
+      if(x.nid || (!x.nlocal && d>=t && d<=hi)) out.push(dayItem(d,x)); });
+  });
+  return out;
+}
+function wkItem(b){ return {kind:"week",o:b,ref:"week:"+b.id,
+  get:function(){ return {t:String(b.t||""),done:!!b.done,when:b.d+" "+b.s+"-"+b.e}; },
+  set:function(f,v){ if(f==="t") b.t=v; if(f==="done") b.done=v; if(f==="when"){ var m=/^(\d{4}-\d{2}-\d{2}) (\d\d:\d\d)-(\d\d:\d\d)$/.exec(v||""); if(m){ b.d=m[1]; b.s=m[2]; b.e=m[3]; } } b.edited=true; },
+  props:function(){ return {"Task name":{type:"title",value:b.t},Status:{type:"status",value:b.done?"Done":"Not started"},
+    Due:{type:"date",value:{start:isoAt(b.d,b.s),end:isoAt(b.d,b.e)}},Subject:{type:"select",value:SUBNAME[b.sub]||"General"},
+    Kind:{type:"select",value:KINDN[b.k]||"Study"},Notes:{type:"rich_text",value:String(b.info||"").slice(0,1800)},Compass:{type:"rich_text",value:"week:"+b.id},Assignee:{type:"people",value:[ME]}}; },
+  remove:function(){ var P=B.get().plan; P.blocks=P.blocks.filter(function(x){ return x!==b; }); } }; }
+function tdItem(x){ return {kind:"todo",o:x,ref:"todo:"+x.id,
+  get:function(){ return {t:String(x.text||""),done:!!x.done,when:x.due||""}; },
+  set:function(f,v){ if(f==="t") x.text=v; if(f==="done") x.done=v; if(f==="when") x.due=v||""; },
+  props:function(){ return {"Task name":{type:"title",value:x.text},Status:{type:"status",value:x.done?"Done":"Not started"},
+    Due:{type:"date",value:x.due?x.due:null},Kind:{type:"select",value:"To-do"},Compass:{type:"rich_text",value:"todo:"+x.id},Assignee:{type:"people",value:[ME]}}; },
+  remove:function(){ var S=B.get(); S.tasks=S.tasks.filter(function(y){ return y!==x; }); } }; }
+function dayItem(d,x){ if(!x.cid) x.cid=rid6(); var it={kind:"day",o:x,ref:"day:"+x.cid,d:d,
+  get:function(){ return {t:String(x.t||""),done:!!x.d,when:it.d}; },
+  set:function(f,v){ if(f==="t") x.t=v; if(f==="done") x.d=v; if(f==="when"&&/^\d{4}-\d{2}-\d{2}$/.test(v||"")&&v!==it.d){ dropBig3(it.d,x); putBig3(v,x); it.d=v; } },
+  props:function(){ return {"Task name":{type:"title",value:x.t},Status:{type:"status",value:x.d?"Done":"Not started"},
+    Due:{type:"date",value:it.d},Kind:{type:"select",value:"To-do"},Compass:{type:"rich_text",value:"day:"+x.cid},Assignee:{type:"people",value:[ME]}}; },
+  remove:function(){ dropBig3(it.d,x); } }; return it; }
+function dropBig3(d,x){ var arr=((B.get().days||{})[d]||{}).big3; if(!Array.isArray(arr)) return; var i=arr.indexOf(x); if(i<0) return;
+  if(arr.length<=3) arr[i]={t:"",d:false,plan:"",mins:60,pri:"md"}; else arr.splice(i,1); }
+function putBig3(d,x){ var day=B.day?B.day(d):null, S=B.get(); if(!day){ S.days=S.days||{}; day=S.days[d]=S.days[d]||{}; }
+  if(!Array.isArray(day.big3)) day.big3=[]; for(var i=0;i<day.big3.length;i++) if(!String(day.big3[i].t||"").trim()){ day.big3[i]=x; return; } day.big3.push(x); }
+function rowWhen(kind,nv){ if(kind==="week") return nv.d&&nv.s?nv.d+" "+nv.s+"-"+nv.e:""; return nv.d||""; }
+function tkSnap(it,nv){ return {k:it.kind,t:nv.t,done:nv.done,when:rowWhen(it.kind,nv),e:nv.e2}; }
+
+function reconcileTasks(rows,out){
+  var S=B.get(), n=N(), T=NT(), snap=T.snap, skip=T.skip, ch=false, seen={};
+  if(!n.opt.tk) return false;
+  var items=tkItems(), byN={};
+  items.forEach(function(it){ if(it.o.nid) byN[it.o.nid]=it; });
+  /* linked items deleted here → Archived in Notion, and never brought back */
+  Object.keys(snap).forEach(function(id){
+    if(byN[id]||skip.indexOf(id)>=0) return;
+    skip.push(id); out.push({kind:"tupd",id:id,props:{Status:{type:"status",value:"Archived"}},label:snap[id].t,arch:1}); delete snap[id]; ch=true;
+  });
+  rows.forEach(function(r){
+    var id=r.id, nv=rowTk(r); seen[id]=1;
+    if(skip.indexOf(id)>=0) return;
+    var it=byN[id], base=snap[id];
+    if(!it){
+      if(base) return;
+      if(nv.arch||nv.done) return;                                     /* old or finished rows stay in Notion */
+      var m=/^(week|todo|day):(.+)$/.exec(nv.ref);
+      if(m) return;                                                    /* made by Compass, item gone: leave it */
+      var made=importRow(r,nv); if(!made) return;
+      snap[id]=tkSnap(made,nv); ch=true;
+      out.push({kind:"tupd",id:id,props:{Compass:{type:"rich_text",value:made.ref}},label:nv.t,silent:1});
+      note("Added “"+nv.t+"” from Notion to your "+(made.kind==="week"?"week plan":"to-dos")+"."); return;
+    }
+    if(nv.arch){ it.remove(); delete snap[id]; skip.push(id); ch=true; note("Removed “"+nv.t+"”: it was archived in Notion."); return; }
+    var lv=it.get(), nvv={t:nv.t,done:nv.done,when:rowWhen(it.kind,nv)}, push={}, keep=tkSnap(it,nv);
+    ["t","done","when"].forEach(function(f){
+      var bv=base?base[f]:nvv[f];
+      if(nvv[f]!==bv){ if(lv[f]!==nvv[f] && !(f==="when"&&!nvv[f])){ it.set(f,nvv[f]); ch=true; } }
+      else if(lv[f]!==bv){ push[f]=lv[f]; keep[f]=bv; }
+    });
+    if(Object.keys(push).length){
+      var full=it.props(), props={};
+      if("t" in push) props["Task name"]=full["Task name"];
+      if("done" in push) props.Status={type:"status",value:push.done?"Done":(nv.st==="Done"?"Not started":nv.st)};
+      if("when" in push) props.Due=full.Due;
+      out.push({kind:"tupd",id:id,f:push,props:props,label:lv.t,item:it});
+    }
+    if(JSON.stringify(keep)!==JSON.stringify(base)){ snap[id]=keep; ch=true; }
+  });
+  /* rows deleted in Notion: unlink, keep the item */
+  Object.keys(snap).forEach(function(id){
+    if(seen[id]) return; var it=byN[id];
+    if(it){ delete it.o.nid; it.o.nlocal=true; } delete snap[id]; ch=true;
+  });
+  /* new Compass items → Notion */
+  items.forEach(function(it){
+    if(it.o.nid||it.o.nlocal) return;
+    if(it.kind==="todo"){                                              /* a rolled-over top-three item keeps its row */
+      var twin=items.filter(function(y){ return y.kind==="day" && y.o.nid && !y.o.d && y.d<today() && y.o.t===it.o.text; })[0];
+      if(twin){ it.o.nid=twin.o.nid; delete twin.o.nid; twin.o.nlocal=true; ch=true; return; }
+    }
+    out.push({kind:"tadd",item:it,props:it.props(),label:it.get().t});
+  });
+  return ch;
+}
+function importRow(r,nv){
+  var S=B.get();
+  if(nv.d && nv.s){
+    S.plan=S.plan||{}; S.plan.blocks=S.plan.blocks||[];
+    var b={id:"bn"+r.id.slice(0,10),t:nv.t,sub:code(nv.sub)==="gen"&&!nv.sub?"gen":code(nv.sub),k:KINDC[nv.kind]||"study",d:nv.d,s:nv.s,e:nv.e,info:String(nv.notes||""),src:"notion",done:false,edited:true,nid:r.id};
+    S.plan.blocks.push(b); return wkItem(b);
+  }
+  if(nv.d && nv.d>=today()){
+    var x={t:nv.t,d:false,plan:"",mins:60,pri:"md",cid:rid6(),nid:r.id}; putBig3(nv.d,x); return dayItem(nv.d,x);
+  }
+  S.tasks=S.tasks||[];
+  var y={id:"tn"+r.id.slice(0,10),text:nv.t,bucket:"week",done:false,created:today(),moves:0,plan:"",mins:60,para:"",pri:"md",due:nv.d||"",nid:r.id};
+  S.tasks.push(y); return tdItem(y);
+}
+function tkLocalChanges(){
+  var S=B.get(), n=S.notion; if(!n||!n.tk||(n.opt&&n.opt.tk===false)) return false;
+  var snap=n.tk.snap||{}, items=tkItems(), linked={};
+  for(var i=0;i<items.length;i++){ var it=items[i];
+    if(!it.o.nid){ if(!it.o.nlocal) return true; continue; }
+    linked[it.o.nid]=1; var b=snap[it.o.nid], v=it.get();
+    if(b && (b.t!==v.t||b.done!==v.done||b.when!==v.when)) return true; }
+  return Object.keys(snap).some(function(id){ return !linked[id] && (n.tk.skip||[]).indexOf(id)<0; });
+}
+function tkCounts(){
+  var S=B.get(), n=S.notion||{}, snap=(n.tk&&n.tk.snap)||{}, c={week:0,todo:0,day:0,open:0};
+  Object.keys(snap).forEach(function(id){ var s=snap[id]; c[s.k]=(c[s.k]||0)+1; if(!s.done) c.open++; });
+  c.all=Object.keys(snap).length; return c;
 }
 
 /* ── direct edits from this page ── */
@@ -16577,7 +16745,7 @@ function tiles(){
   var nState=busy?"Syncing":L.err&&!has?"Problem":has?"Live":cfg()?"Ready":"Off";
   var nTone=busy?"--accent":L.err&&!has?"--crit":has?"--good":"--muted";
   var nText=!cfg()?"Set up device sync first (Data &amp; sync). Compass reaches Notion through your worker."
-    :has?"4 subject databases and your deadlines. Last synced "+esc(ago(L.pulledAt))+"."
+    :has?"Syllabus, deadlines and tasks, both ways. Last synced "+esc(ago(L.pulledAt))+"."
     :"Your Notion integration is connected. Sync once to bring your syllabus and deadlines in.";
   out.push(tile("notion","Notion",nTone,nState,nText,'<button class="cx-act" data-cx="sync"'+(busy||!cfg()?" disabled":"")+'>'+(busy?'<span class="cx-spin"></span>Syncing…':"Sync now")+'</button>'));
   var Lc=S.lectio, lAt=Lc&&Lc.at?new Date(Lc.at):null, lOk=Lc&&Lc.to&&Lc.to>=today();
@@ -16641,10 +16809,24 @@ function dlCard(){
     :'<p class="cx-empty">'+(linked()?"No open deadlines. Add one in Notion or on the Subjects page and it shows up in both.":"Your Notion “Deadlines & Milestones” table appears here after the first sync.")+'</p>';
   return '<div class="ck-card"><div class="ck-cardhd"><span class="ck-lbl">Deadlines · both ways</span><a class="ck-link" href="'+nurl(DL_DB)+'" target="_blank" rel="noopener">Open table ↗</a></div>'+body+'</div>';
 }
+function tasksCard(){
+  var S=B.get(), n=S.notion||{}, snap=(n.tk&&n.tk.snap)||{}, c=tkCounts();
+  var list=Object.keys(snap).map(function(id){ return {id:id,s:snap[id]}; }).filter(function(x){ return !x.s.done && x.s.when; })
+    .sort(function(a,b){ return a.s.when<b.s.when?-1:1; }).slice(0,6);
+  var K={week:"Week",todo:"To-do",day:"Top 3"};
+  var body=c.all?'<div class="cx-sum" style="margin-bottom:6px"><span><b>'+c.all+'</b> in step</span><span>'+c.week+' in your week</span><span>'+(c.todo+c.day)+' to-dos</span></div>'
+      +(list.length?'<div class="cx-dl">'+list.map(function(x){ var w=x.s.when, d=w.slice(0,10), tm=w.length>10?w.slice(11):"";
+        return '<div class="cx-dlr" style="grid-template-columns:3.4em minmax(0,1fr) auto"><div class="cx-days">'+esc(daysTo(d)<=0?(daysTo(d)<0?"late":"today"):daysTo(d)+"d")+'<small>'+esc(K[x.s.k]||"")+'</small></div>'
+          +'<div style="min-width:0"><div class="t">'+esc(x.s.t)+'</div><div class="m">'+esc(fmtDay(d))+(tm?" · "+esc(tm):"")+'</div></div>'
+          +'<a class="cx-ext" href="'+nurl(x.id)+'" target="_blank" rel="noopener" title="Open in Notion">↗</a></div>'; }).join("")+'</div>':'<p class="cx-empty">Nothing open with a date.</p>')
+    :'<p class="cx-empty">'+(linked()?"Your week plan and to-dos appear here, and in Notion, after the next sync.":"Sync once to link your week plan and to-dos with Notion.")+'</p>';
+  return '<div class="ck-card"><div class="ck-cardhd"><span class="ck-lbl">Tasks · both ways</span><a class="ck-link" href="'+nurl(TK_DB)+'" target="_blank" rel="noopener">Open Compass Tasks ↗</a></div>'+body+'</div>';
+}
 function autoCard(){
   var o=N().opt;
   function tg(k,b,s){ return '<div class="cx-tg" role="switch" tabindex="0" data-cxg="'+k+'" aria-checked="'+(!!o[k])+'"><div><b>'+b+'</b><span>'+s+'</span></div><i class="cx-sw"></i></div>'; }
   return '<div class="ck-card"><div class="ck-cardhd"><span class="ck-lbl">What stays in step</span></div><div class="cx-auto">'
+    +tg("tk","Week plan and to-dos ⇄ Notion Tasks","Blocks in your week, your to-do list and each day’s top three are mirrored in Compass Tasks. Add a task in Notion and it lands here.")
     +tg("ms","New deadlines go to Notion","A deadline you add in Compass is added to your Notion table. Changes and ticks always sync both ways.")
     +tg("due","Revision Pending → due today","Mark a chapter Revision Pending in Notion and it becomes due in Compass Revision.")
     +tg("conf","Ratings → Confidence","Rating a topic in Compass Revision sets that chapter’s Confidence in Notion.")
@@ -16664,7 +16846,7 @@ function paint(){
     +'<div class="cx-tiles">'+tiles()+'</div></div>'
     +(L.err?'<div class="cx-err" role="alert">'+esc(L.err)+'</div>':'')
     +kpis()
-    +'<div class="cx-grid">'+sylCard()+'<div class="cx-side">'+dlCard()+autoCard()+logCard()+'</div></div></div>';
+    +'<div class="cx-grid">'+sylCard()+'<div class="cx-side">'+tasksCard()+dlCard()+autoCard()+logCard()+'</div></div></div>';
   if(Math.abs(window.scrollY-y0)>2) window.scrollTo(0,y0);
 }
 function closeMenu(){ var m=document.querySelector(".cx-menu"); if(m) m.remove(); menuFor=null; }
