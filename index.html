@@ -12806,6 +12806,7 @@ function stepProv(st){
 }
 
 function stepsHTML(m, i){
+  return "";   /* he doesn't want the lookups shown at all: the reply is what matters */
   var steps = m.steps || [];
 
   /* A turn read back from storage. The records were too big to keep, but the count
