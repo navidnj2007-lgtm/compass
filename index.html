@@ -4107,6 +4107,27 @@ html:root:not(#z) #s-ask .sheet .sact .primary{background:var(--accent)!importan
   #s-ask .sheet .sgrp,#s-ask .sheet details{margin-inline:14px}
 }
 @media(prefers-reduced-motion:reduce){#s-ask *{animation:none!important;transition:none!important}}
+
+/* steps: one quiet line under the reply, details on tap */
+html:root:not(#z) #s-ask .stepline{margin:6px 0 10px}
+html:root:not(#z) #s-ask .stepline .sx{display:inline-flex;align-items:center;gap:8px;max-width:100%;padding:5px 10px 5px 8px;border:0;border-radius:999px;
+  background:transparent;color:var(--muted);font:inherit;font-size:12.5px;line-height:1.3;cursor:pointer;text-align:left}
+html:root:not(#z) #s-ask .stepline .sx:hover{background:var(--a-soft,var(--surface-2));color:var(--ink-2)}
+html:root:not(#z) #s-ask .stepline .tx{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+html:root:not(#z) #s-ask .stepline .tm{opacity:.7;font-variant-numeric:tabular-nums;flex:none}
+html:root:not(#z) #s-ask .stepline .sok{flex:none;width:16px;height:16px;border-radius:50%;display:grid;place-items:center;font-size:10px;font-weight:700;
+  background:color-mix(in srgb,var(--pos) 16%,transparent);color:var(--pos)}
+html:root:not(#z) #s-ask .stepline.bad .sok{background:color-mix(in srgb,var(--neg) 16%,transparent);color:var(--neg)}
+html:root:not(#z) #s-ask .stepline .cv{flex:none;opacity:.6;transition:transform .15s}
+html:root:not(#z) #s-ask .stepline.open .cv{transform:rotate(90deg)}
+html:root:not(#z) #s-ask .stepline .spin{flex:none;width:12px;height:12px;border-radius:50%;border:2px solid color-mix(in srgb,var(--muted) 35%,transparent);border-top-color:var(--ink-2);animation:askSpin .8s linear infinite}
+@keyframes askSpin{to{transform:rotate(360deg)}}
+html:root:not(#z) #s-ask .stepline .steps{margin:4px 0 0 14px;border:0;border-left:2px solid var(--border);border-radius:0;background:transparent}
+html:root:not(#z) #s-ask .stepline .steps ol{padding:2px 0}
+html:root:not(#z) #s-ask .stepline .steps li{border:0}
+html:root:not(#z) #s-ask .stepline .steps .row{padding:4px 10px;font-size:12.5px}
+html:root:not(#z) #s-ask .stepline .steps .sm{display:none}
+html:root:not(#z) #s-ask .stepline .sok{line-height:1;padding:0;margin:0}
 </style>
 </head>
 <body class="workspace">
@@ -12793,11 +12814,7 @@ function stepsHTML(m, i){
      exists to be honest about. */
   if(!steps.length){
     if(!m.sdrop) return "";
-    return '<div class="steps"><div class="sh">Steps'
-      + '<span class="el">'+m.sdrop+'</span></div>'
-      + '<div class="snote">This turn ran '+m.sdrop+' step'+(m.sdrop===1?"":"s")
-      + '. The detail isn\u2019t kept when a conversation is saved, so it isn\u2019t available '
-      + 'to look at now.</div></div>';
+    return '<div class="stepline done"><span class="sok">\u2713</span>Looked things up \u00b7 '+m.sdrop+' step'+(m.sdrop===1?"":"s")+'</div>';
   }
 
   var running = 0, failed = 0, total = 0;
@@ -12835,10 +12852,22 @@ function stepsHTML(m, i){
       + '</li>';
   }).join("");
 
-  return '<div class="steps">'
-    + '<div class="sh">'+esc(head)+'<span class="el">'+esc(stepMs(total))+'</span></div>'
-    + '<ol>'+rows+'</ol>'
-    + (running ? '' : '<div class="snote">'+esc(stepNote(steps))+'</div>')
+  /* One quiet line: what it is doing now, or what it looked at. Tap for detail. */
+  var srcs = [];
+  steps.forEach(function(st){ var w = stepProv(st) || String(st.tool||"").split(".")[0]; w = w ? w.charAt(0).toUpperCase()+w.slice(1) : ""; if(w && srcs.indexOf(w)<0) srcs.push(w); });
+  var cur = null; for(var q=0;q<steps.length;q++){ if(steps[q].state==="running"){ cur=steps[q]; break; } }
+  var line = running
+    ? esc(cur && cur.label ? cur.label : "Working")+'\u2026'
+    : (failed ? "Looked things up \u00b7 "+failed+" of "+steps.length+" failed"
+              : (srcs.length ? "Checked "+srcs.slice(0,3).join(", ") : "Looked things up")+" \u00b7 "+steps.length+" lookup"+(steps.length===1?"":"s"));
+  var openAll = !!m.stepsOpen;
+  return '<div class="stepline'+(running?' run':failed?' bad':' done')+(openAll?' open':'')+'">'
+    + '<button type="button" class="sx" data-stepsx="'+i+'" aria-expanded="'+openAll+'">'
+    +   (running ? '<span class="spin"></span>' : '<span class="sok">'+(failed?'!':'\u2713')+'</span>')
+    +   '<span class="tx">'+(running?line:esc(line))+'</span>'
+    +   (running ? '' : '<span class="tm">'+esc(stepMs(total))+'</span>')
+    +   '<span class="cv" aria-hidden="true">\u203a</span></button>'
+    + (openAll ? '<div class="steps"><ol>'+rows+'</ol></div>' : '')
     + '</div>';
 }
 
@@ -15741,7 +15770,7 @@ function render(){
     return '<button type="button" data-mode="'+k+'" aria-pressed="'+(mode===k)+'">'
       + '<span class="mi">'+(MICO[k]||ICO.spark)+'</span>'
       + '<span class="ml"><b>'+esc(MODES[k].label)+'</b><small>'+esc(MODES[k].hint||"")+'</small></span>'
-      + '<span class="ck">'+ICO.check+'</span></button>';
+      + '<span class="sok">'+ICO.check+'</span></button>';
   }).join("");
   var mb=$("#askModeBtn");
   if(mb) mb.innerHTML = '<span class="mi">'+(MICO[mode]||ICO.spark)+'</span><span class="ml">'+esc(MODES[mode].label)+'</span>'
@@ -16620,13 +16649,18 @@ function boot(){
   log.addEventListener("click",function(e){
     var t=e.target.closest && e.target.closest(
       "[data-sugg],[data-copy],[data-copycode],[data-edit],[data-regen],[data-savedit],[data-canceledit],"+
-      "[data-actapply],[data-actskip],[data-actundo],[data-step],[data-branch],[data-delturn]");
+      "[data-actapply],[data-actskip],[data-actundo],[data-step],[data-branch],[data-delturn],[data-stepsx]");
     if(!t) return;
 
     /* Expanding a step. A button, so Enter and Space arrive here as clicks and
        nothing extra is needed for the keyboard. Deliberately not a link and
        deliberately nowhere near Apply: the worst a stray Enter in the timeline can
        do is show someone a folder listing they already asked for. */
+    if(t.dataset.stepsx!=null){
+      var xm = history[+t.dataset.stepsx];
+      if(xm){ xm.stepsOpen = !xm.stepsOpen; paint(); }
+      return;
+    }
     if(t.dataset.step!=null){
       var sm = history[+t.dataset.msg];
       if(!sm) return;
