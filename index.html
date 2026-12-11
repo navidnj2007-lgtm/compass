@@ -4129,6 +4129,124 @@ html:root:not(#z) #s-ask .stepline .steps .row{padding:4px 10px;font-size:12.5px
 html:root:not(#z) #s-ask .stepline .steps .sm{display:none}
 html:root:not(#z) #s-ask .stepline .sok{line-height:1;padding:0;margin:0}
 </style>
+<style id="compass-glass-css">
+/* ═══ LIQUID GLASS ═══════════════════════════════════════════════════════
+   Apple-style Liquid Glass over the whole app, on when <html> has .lg
+   (default; switch it off in Tools → Sync → Look, stored per device).
+   A soft colour field sits behind everything so the glass has something to
+   bend; cards, bars and buttons become translucent panes with a bright rim,
+   a highlight that follows the finger or pointer, and a squish on press.
+   The bottom tab bar gets a glass lens that slides to the selected tab.
+   Loaded last; html.lg:root:not(#z) out-ranks the desk layer's selectors. */
+html.lg{
+  --lg-fill:rgba(255,255,255,.055);--lg-fill-2:rgba(255,255,255,.085);--lg-fill-hi:rgba(255,255,255,.12);
+  --lg-rim:rgba(255,255,255,.16);--lg-rim-top:rgba(255,255,255,.34);--lg-rim-bot:rgba(255,255,255,.06);
+  --lg-blur:22px;--lg-sat:180%;--lg-shadow:0 10px 30px rgba(0,0,0,.35),0 1px 2px rgba(0,0,0,.3);
+  --lg-glow:rgba(255,255,255,.16);--lg-field-a:rgba(184,52,75,.42);--lg-field-b:rgba(79,107,255,.34);--lg-field-c:rgba(57,197,207,.20);--lg-field-d:rgba(163,113,247,.24);
+}
+html.lg[data-theme=light]{
+  --lg-fill:rgba(255,255,255,.52);--lg-fill-2:rgba(255,255,255,.64);--lg-fill-hi:rgba(255,255,255,.8);
+  --lg-rim:rgba(255,255,255,.75);--lg-rim-top:rgba(255,255,255,.95);--lg-rim-bot:rgba(255,255,255,.4);
+  --lg-shadow:0 10px 30px rgba(30,40,80,.12),0 1px 2px rgba(30,40,80,.08);
+  --lg-glow:rgba(255,255,255,.7);--lg-field-a:rgba(232,104,126,.34);--lg-field-b:rgba(79,107,255,.28);--lg-field-c:rgba(57,197,207,.24);--lg-field-d:rgba(163,113,247,.22);
+}
+
+/* ── the colour field behind the glass ── */
+html.lg:root:not(#z) body.workspace{background:var(--plane)!important}
+html.lg:root:not(#z) body.workspace:before{display:block!important;content:"";position:fixed;inset:-20vmax;z-index:-1;pointer-events:none;filter:blur(60px);opacity:1;height:auto;left:-20vmax;right:-20vmax;top:-20vmax;bottom:-20vmax;
+  background:
+    radial-gradient(32vmax 32vmax at 18% 22%,var(--lg-field-a),transparent 70%),
+    radial-gradient(36vmax 36vmax at 85% 18%,var(--lg-field-b),transparent 70%),
+    radial-gradient(30vmax 30vmax at 70% 85%,var(--lg-field-c),transparent 70%),
+    radial-gradient(34vmax 34vmax at 12% 88%,var(--lg-field-d),transparent 70%);
+  animation:lg-drift 38s ease-in-out infinite alternate}
+html.lg:root:not(#z) body.workspace:after{display:none!important}
+@keyframes lg-drift{0%{transform:translate3d(0,0,0) rotate(0)}50%{transform:translate3d(3vmax,-2vmax,0) rotate(8deg)}100%{transform:translate3d(-2vmax,3vmax,0) rotate(-6deg)}}
+
+/* ── the pane: shared recipe ── */
+html.lg:root:not(#z) body.workspace :is(.card,.ck-card,.ck-kpi,.pl-panel,.pl-box,.pl-weekwrap,.askshell,.fdial,.pp-card,.pl-lectio,.tiles,.week-card,.today-metric,.fset,.pl-banner,.ta-card,.ta-tile,.side-exam,.pl-cstats>div),
+html.lg:root:not(#z) body.workspace .workspace-sidebar,
+html.lg:root:not(#z) body.workspace .workspace-header,
+html.lg:root:not(#z) body.workspace .tgnav,
+html.lg:root:not(#z) .tgsync,
+html.lg:root:not(#z) .tgmore .sheet,
+html.lg:root:not(#z) body.workspace :is(.modal .mb,.workspace-dialog){
+  background:var(--lg-fill)!important;
+  -webkit-backdrop-filter:blur(var(--lg-blur)) saturate(var(--lg-sat))!important;backdrop-filter:blur(var(--lg-blur)) saturate(var(--lg-sat))!important;
+  border:1px solid var(--lg-rim)!important;
+  box-shadow:inset 0 1px 0 var(--lg-rim-top),inset 0 -1px 0 var(--lg-rim-bot),inset 0 0 22px rgba(255,255,255,.035),var(--lg-shadow)!important}
+/* KPI tiles drop their dot pattern so the glass reads clean */
+html.lg:root:not(#z) body.workspace :is(.ck-kpi,.today-metric){background-image:none!important}
+html.lg:root:not(#z) body.workspace :is(.ck-kpi,.today-metric):is(:before,:after){background-image:none!important}
+/* rows inside a glass card stay clear, not a second pane */
+html.lg:root:not(#z) body.workspace :is(.card,.ck-card) :is(.card,.ck-card){-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:inset 0 1px 0 var(--lg-rim-bot)!important;background:var(--lg-fill)!important}
+html.lg:root:not(#z) body.workspace .tile{background:transparent!important}
+html.lg:root:not(#z) body.workspace .tiles{background:var(--lg-fill)!important}
+
+/* sidebar and top bar: big panes of glass */
+html.lg:root:not(#z) body.workspace .workspace-sidebar{border-width:0 1px 0 0!important}
+html.lg:root:not(#z) body.workspace :is(.rail,.side-list){background:transparent!important}
+html.lg:root:not(#z) body.workspace .workspace-header{border-width:0 0 1px!important;box-shadow:inset 0 -1px 0 var(--lg-rim-bot)!important;background:color-mix(in srgb,var(--plane) 35%,transparent)!important}
+html.lg:root:not(#z) body.workspace :is(.tab[aria-selected=true],.rail-b.on){background:var(--lg-fill-hi)!important;box-shadow:inset 0 1px 0 var(--lg-rim-top),inset 0 0 0 1px var(--lg-rim)!important}
+html.lg:root:not(#z) body.workspace :is(.tab,.rail-b):hover{background:var(--lg-fill-2)!important}
+
+/* ── buttons, chips, fields: small glass ── */
+html.lg:root:not(#z) body.workspace :is(.ghost,.ck-btn,.pl-btn,.pl-chip,.ta-btn,.side-new,.hsearch,.pills button,.pl-seg,.subnav button,.iconbtn),
+html.lg:root:not(#z) body.workspace .hbtns :is(.ghost,#saveBtn){
+  background:var(--lg-fill-2)!important;border:1px solid var(--lg-rim)!important;color:var(--ink)!important;
+  -webkit-backdrop-filter:blur(14px) saturate(var(--lg-sat));backdrop-filter:blur(14px) saturate(var(--lg-sat));
+  box-shadow:inset 0 1px 0 var(--lg-rim-top),inset 0 -1px 0 var(--lg-rim-bot),0 2px 8px rgba(0,0,0,.12)!important}
+html.lg:root:not(#z) body.workspace :is(.ghost,.ck-btn,.pl-btn,.pl-chip,.ta-btn,.side-new,.pills button,.subnav button,.iconbtn):hover{background:var(--lg-fill-hi)!important}
+html.lg:root:not(#z) body.workspace .hbtns :is(.ghost,#saveBtn),html.lg:root:not(#z) body.workspace .hsearch{border-radius:999px!important}
+html.lg:root:not(#z) body.workspace .pl-seg button[aria-pressed=true],html.lg:root:not(#z) body.workspace .subnav button[aria-pressed=true]{background:var(--lg-fill-hi)!important;color:var(--ink)!important;box-shadow:inset 0 1px 0 var(--lg-rim-top),0 2px 10px rgba(0,0,0,.18)!important}
+/* the main action: tinted glass, still see-through */
+html.lg:root:not(#z) body.workspace :is(.primary,.ck-primary,.pl-btn.pl-primary,.today-primary,.ghost.on,.ta-primary,.pills button[aria-pressed=true],.ck-seg button[aria-pressed=true]){
+  background:color-mix(in srgb,var(--accent) 72%,transparent)!important;border:1px solid color-mix(in srgb,#fff 28%,var(--accent))!important;color:#fff!important;
+  -webkit-backdrop-filter:blur(14px) saturate(200%);backdrop-filter:blur(14px) saturate(200%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(0,0,0,.15),0 6px 18px color-mix(in srgb,var(--accent) 35%,transparent)!important}
+html.lg[data-theme=dark]:root:not(#z) body.workspace .hbtns #saveBtn{background:rgba(255,255,255,.88)!important;color:#111113!important}
+html.lg:root:not(#z) body.workspace :is(.fld,.composer,.tdadd,#s-today .today-journal textarea){
+  background:color-mix(in srgb,var(--plane) 30%,transparent)!important;border:1px solid var(--lg-rim)!important;box-shadow:inset 0 1px 3px rgba(0,0,0,.18)!important}
+
+/* ── the floating tab bar (phones): a glass capsule with a sliding lens ── */
+@media(max-width:1000px){
+  html.lg:root:not(#z) body.workspace .tgnav{left:14px!important;right:14px!important;bottom:max(10px,env(safe-area-inset-bottom,0px))!important;border-radius:999px!important;padding:6px!important;overflow:visible!important;
+    background:color-mix(in srgb,var(--plane) 48%,transparent)!important;
+    box-shadow:inset 0 1px 0 var(--lg-rim-top),inset 0 -1px 0 var(--lg-rim-bot),0 18px 50px rgba(0,0,0,.45)!important}
+  html.lg:root:not(#z) body.workspace .tgnav button{position:relative;z-index:1;border-radius:999px;color:var(--ink-2)!important;transition:color .25s}
+  html.lg:root:not(#z) body.workspace .tgnav button[aria-selected=true]{color:var(--ink)!important}
+  html.lg:root:not(#z) body.workspace .tgnav button[aria-selected=true] svg{stroke:var(--hi)!important;color:var(--hi)!important}
+  html.lg:root:not(#z) body.workspace .tgnav button[aria-selected=true]:before{display:none!important}
+}
+.lg-lens{display:none}
+html.lg body.workspace .tgnav .lg-lens{display:block;position:absolute;z-index:0;top:6px;bottom:6px;left:0;width:0;border-radius:999px;pointer-events:none;
+  background:var(--lg-fill-hi);box-shadow:inset 0 1px 0 var(--lg-rim-top),inset 0 0 0 1px var(--lg-rim),inset 0 -6px 14px rgba(255,255,255,.05),0 4px 14px rgba(0,0,0,.25);
+  transition:transform .5s cubic-bezier(.3,1.5,.5,1),width .5s cubic-bezier(.3,1.5,.5,1)}
+html.lg body.workspace .tgnav.lg-moving .lg-lens{animation:lg-wobble .5s ease}
+@keyframes lg-wobble{0%{border-radius:999px}35%{border-radius:40% 60% 60% 40%/50%}70%{border-radius:60% 40% 40% 60%/50%}100%{border-radius:999px}}
+
+/* ── light that follows the finger, and the squish ── */
+html.lg .lg-hl{position:relative;isolation:isolate}
+html.lg .lg-hl:after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:2;opacity:0;transition:opacity .3s;
+  background:radial-gradient(160px circle at var(--mx,50%) var(--my,50%),var(--lg-glow),transparent 60%);mix-blend-mode:soft-light}
+html.lg .lg-hl.lg-on:after{opacity:1}
+html.lg:root:not(#z) body.workspace :is(.ghost,.ck-btn,.pl-btn,.pl-chip,.ta-btn,.primary,.ck-primary,.today-primary,.side-new,.pills button,.subnav button,.iconbtn,.tgnav button,.tab,.rail-b){
+  transition:transform .35s cubic-bezier(.3,1.6,.5,1),background .2s,box-shadow .2s!important}
+html.lg:root:not(#z) body.workspace :is(.ghost,.ck-btn,.pl-btn,.pl-chip,.ta-btn,.primary,.ck-primary,.today-primary,.side-new,.pills button,.subnav button,.iconbtn,.tgnav button,.tab,.rail-b):active{transform:scale(.94)}
+
+/* the sync toast and the More sheet */
+html.lg:root:not(#z) .tgsync{border-radius:999px!important;color:var(--ink)!important;background:color-mix(in srgb,var(--plane) 50%,transparent)!important}
+html.lg:root:not(#z) .tgmore .sheet{background:color-mix(in srgb,var(--plane) 55%,transparent)!important}
+html.lg:root:not(#z) body.workspace .modal{-webkit-backdrop-filter:blur(8px) saturate(140%);backdrop-filter:blur(8px) saturate(140%)}
+
+/* the Look switch on the Sync page */
+.lg-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding-top:14px;border-top:1px solid var(--border)}
+.lg-row b{display:block;font-weight:600;color:var(--ink)}.lg-row span{font-size:12px;color:var(--muted)}
+
+@media (prefers-reduced-motion:reduce){html.lg:root:not(#z) body.workspace:before{animation:none}html.lg body.workspace .tgnav .lg-lens{transition:none}}
+@media (prefers-reduced-transparency:reduce){html.lg{--lg-fill:var(--surface);--lg-fill-2:var(--surface-2);--lg-fill-hi:var(--surface-3)}}
+</style>
+<script>try{if(localStorage.getItem("compass_glass")!=="0")document.documentElement.classList.add("lg")}catch(e){document.documentElement.classList.add("lg")}</script>
 </head>
 <body class="workspace">
 
@@ -21786,4 +21904,75 @@ ui();
 }, {once:true});
 </script>
 
+<script id="compass-glass-js">
+/* Liquid Glass: sliding lens on the tab bar, light that follows the pointer,
+   and the per-device switch (localStorage "compass_glass", "0" = off). */
+(function(){
+  var root=document.documentElement;
+  var HL=".ghost,.ck-btn,.pl-btn,.pl-chip,.ta-btn,.primary,.ck-primary,.today-primary,.side-new,.pills button,.subnav button,.iconbtn,.tgnav button,.tab,.rail-b,.card,.ck-card,.ck-kpi,.today-metric,.pl-panel,.tgnav";
+  function on(){ return root.classList.contains("lg"); }
+
+  /* the lens */
+  var nav=null, lens=null;
+  function placeLens(){
+    if(!nav || !lens) return;
+    var b=nav.querySelector('[aria-selected="true"]');
+    if(!b || !nav.offsetWidth){ lens.style.width="0"; return; }
+    lens.style.width=b.offsetWidth+"px";
+    lens.style.transform="translateX("+b.offsetLeft+"px)";
+  }
+  function hookNav(){
+    nav=document.querySelector(".tgnav"); if(!nav || nav.querySelector(".lg-lens")) return;
+    lens=document.createElement("i"); lens.className="lg-lens"; lens.setAttribute("aria-hidden","true");
+    nav.insertBefore(lens,nav.firstChild);
+    new MutationObserver(function(){
+      nav.classList.remove("lg-moving"); void nav.offsetWidth; nav.classList.add("lg-moving"); placeLens();
+    }).observe(nav,{subtree:true,attributes:true,attributeFilter:["aria-selected"]});
+    window.addEventListener("resize",placeLens);
+    placeLens(); setTimeout(placeLens,300);
+  }
+
+  /* the light */
+  var cur=null;
+  function move(e){
+    if(!on()) return;
+    var t=e.target && e.target.closest ? e.target.closest(HL) : null;
+    if(cur && cur!==t){ cur.classList.remove("lg-on"); }
+    cur=t; if(!t) return;
+    var r=t.getBoundingClientRect();
+    t.style.setProperty("--mx",(e.clientX-r.left)+"px"); t.style.setProperty("--my",(e.clientY-r.top)+"px");
+    t.classList.add("lg-hl","lg-on");
+  }
+  function leave(){ if(cur){ cur.classList.remove("lg-on"); cur=null; } }
+  document.addEventListener("pointermove",move,{passive:true});
+  document.addEventListener("pointerdown",move,{passive:true});
+  document.addEventListener("pointerup",function(e){ if(e.pointerType!=="mouse") setTimeout(leave,350); },{passive:true});
+  document.addEventListener("pointerleave",leave);
+
+  /* the switch, on the Sync page */
+  window.CompassGlass=function(v){
+    try{ localStorage.setItem("compass_glass",v?"1":"0"); }catch(e){}
+    root.classList.toggle("lg",!!v); placeLens(); paintSwitch();
+  };
+  function paintSwitch(){
+    var sec=document.getElementById("s-sync"); if(!sec) return;
+    var card=sec.querySelector(".card"); if(!card) return;
+    var row=card.querySelector(".lg-row");
+    if(!row){
+      row=document.createElement("div"); row.className="lg-row";
+      row.innerHTML='<div><b>Liquid Glass</b><span>See-through glass panes and buttons. Saved on this device.</span></div><button class="ghost sm" type="button" id="lgBtn"></button>';
+      card.appendChild(row);
+      row.querySelector("#lgBtn").addEventListener("click",function(){ window.CompassGlass(!on()); });
+    }
+    var b=row.querySelector("#lgBtn"); b.textContent=on()?"On":"Off"; b.classList.toggle("on",on()); b.setAttribute("aria-pressed",String(on()));
+  }
+  function boot(){
+    hookNav(); paintSwitch();
+    var s=document.getElementById("s-sync");
+    if(s) new MutationObserver(function(){ if(!s.querySelector(".lg-row")) paintSwitch(); }).observe(s,{childList:true});
+  }
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",function(){ setTimeout(boot,0); });
+  else setTimeout(boot,0);
+})();
+</script>
 </body></html>
