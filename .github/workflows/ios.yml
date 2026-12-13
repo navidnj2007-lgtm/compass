@@ -1,0 +1,66 @@
+# Builds the Compass iPhone/iPad app on a GitHub-hosted Mac, so no Mac is
+# needed. The result is an unsigned Compass.ipa, published as the
+# "ios-latest" release; sign and install it from Windows with Sideloadly
+# (see ios/README.md). Runs when anything under ios/ changes, or by hand
+# from the Actions tab.
+name: iOS app
+
+on:
+  push:
+    paths:
+      - "ios/**"
+      - ".github/workflows/ios.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Xcode version
+        run: xcodebuild -version
+
+      - name: Build (unsigned)
+        run: |
+          xcodebuild build \
+            -project ios/Compass.xcodeproj \
+            -target Compass \
+            -configuration Release \
+            -sdk iphoneos \
+            SYMROOT="$PWD/build" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY=""
+
+      - name: Package Compass.ipa
+        run: |
+          mkdir -p Payload
+          cp -R build/Release-iphoneos/Compass.app Payload/
+          zip -qry Compass.ipa Payload
+          ls -lh Compass.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Compass-ipa
+          path: Compass.ipa
+
+      - name: Publish as the ios-latest release
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete ios-latest --yes --cleanup-tag || true
+          gh release create ios-latest Compass.ipa \
+            --target "$GITHUB_SHA" \
+            --prerelease \
+            --title "Compass for iPhone and iPad (latest)" \
+            --notes "Unsigned build of ${GITHUB_SHA::7}. Install with Sideloadly from Windows: see ios/README.md."
