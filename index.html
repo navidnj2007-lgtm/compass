@@ -4249,35 +4249,37 @@ html.lg:root:not(#z) body.workspace .modal{-webkit-backdrop-filter:blur(8px) sat
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
 <style id="compass-ember-css">
 /* ═══ EMBER ══════════════════════════════════════════════════════════════
-   The default look (html.em): near-black, one orange accent, soft 16px cards
+   The default look (html.em): near-black, one blue accent, soft 16px cards
    with hairline borders, Plus Jakarta Sans, every section in one sidebar.
    Subject colours are a set checked to stay apart for colour-blind eyes.
    Tools → Data & sync → Look switches to Liquid Glass or Classic, per device.
    Loaded last; html.em:root:not(#z) out-ranks the desk layer's selectors.   */
 html.em[data-theme=dark]:root:not(#z){
   color-scheme:dark;
-  --plane:#09090A;--surface:#121214;--surface-2:#18181B;--surface-3:#222226;--border:#1F1F23;--line:#2A2A2F;
-  --ink:#F2F2F3;--ink-2:#C9C9CF;--muted:#8B8B93;--grid:#1C1C20;--axis:#3A3A40;--track:#1F1F23;
-  --accent:#FF6A2B;--accent-ink:#140803;--accent-soft:rgba(255,106,43,.13);--volt:#FF6A2B;--orange:#FF6A2B;--hi:#FF6A2B;--accent-text:#FF8A4C;
+  --plane:#08090C;--surface:#111318;--surface-2:#171A21;--surface-3:#20242D;--border:#1D2028;--line:#292D37;
+  --ink:#F2F2F3;--ink-2:#C9C9CF;--muted:#8B8B93;--grid:#1D2028;--axis:#3A3F4A;--track:#1D2028;
+  --accent:#4F8CFF;--accent-ink:#06102A;--accent-soft:rgba(79,140,255,.13);--volt:#4F8CFF;--orange:#4F8CFF;--hi:#4F8CFF;--accent-text:#7FAAFF;
+  --em-g1:#2D62D8;--em-g2:#132E73;--em-av2:#173A8C;
   --good:#5BD69A;--ok-text:#5BD69A;--warn:#F5B94A;--serious:#FF8A4C;--crit:#FF6B6B;--pos:#5BD69A;--neg:#FF6B6B;
   --ma:#338CED;--ke:#E76624;--fy:#00A888;--da:#D28E05;--eo:#E24D8B;--fa:#0AAC23;--th:#9887EF;--gen:#8B8B93;
-  --d1:#FF6A2B;--d2:#338CED;--d3:#5BD69A;--d4:#F5B94A;--d5:#9887EF;--d6:#00A888;
+  --d1:#4F8CFF;--d2:#338CED;--d3:#5BD69A;--d4:#F5B94A;--d5:#9887EF;--d6:#00A888;
   --green:#5BD69A;--yellow:#F5B94A;--blue:#338CED;--teal:#00A888;--coral:#FF6B6B;--navy:#09090A;
-  --em-side:#0D0D0F;--em-chip:#1C1C20;
+  --em-side:#0C0E12;--em-chip:#1A1D25;
   --shadow:none;--shadow-lg:0 30px 80px rgba(0,0,0,.55);
   --r:16px;--r-sm:10px;--dots:transparent;
   --sans:"Plus Jakarta Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--serif:var(--sans);--display:var(--sans);
 }
 html.em[data-theme=light]:root:not(#z){
   color-scheme:light;
-  --plane:#F5F5F6;--surface:#FFFFFF;--surface-2:#F1F1F3;--surface-3:#E8E8EC;--border:#E4E4E8;--line:#D8D8DE;
+  --plane:#F4F6F9;--surface:#FFFFFF;--surface-2:#EFF2F6;--surface-3:#E5E9F0;--border:#E1E5EC;--line:#D4DAE3;
   --ink:#121214;--ink-2:#3A3A42;--muted:#676772;--grid:#ECECEF;--axis:#C9C9D0;--track:#ECECEF;
-  --accent:#E8561C;--accent-ink:#FFFFFF;--accent-soft:rgba(232,86,28,.10);--volt:#E8561C;--orange:#E8561C;--hi:#E8561C;--accent-text:#B8440F;
+  --accent:#2457D6;--accent-ink:#FFFFFF;--accent-soft:rgba(36,87,214,.10);--volt:#2457D6;--orange:#2457D6;--hi:#2457D6;--accent-text:#1C49B5;
+  --em-g1:#2D62D8;--em-g2:#132E73;--em-av2:#173A8C;
   --good:#16924F;--ok-text:#16924F;--warn:#B7780B;--serious:#D0632F;--crit:#D83A4A;--pos:#16924F;--neg:#D83A4A;
   --ma:#257DE0;--ke:#F47230;--fy:#00B894;--da:#F2A600;--eo:#EE7FAC;--fa:#008A17;--th:#6A4CE2;--gen:#8B8B93;
-  --d1:#E8561C;--d2:#257DE0;--d3:#16924F;--d4:#B7780B;--d5:#6A4CE2;--d6:#00B894;
+  --d1:#2457D6;--d2:#257DE0;--d3:#16924F;--d4:#B7780B;--d5:#6A4CE2;--d6:#00B894;
   --green:#16924F;--yellow:#B7780B;--blue:#257DE0;--teal:#00B894;--coral:#D83A4A;--navy:#F5F5F6;
-  --em-side:#FFFFFF;--em-chip:#F1F1F3;
+  --em-side:#FFFFFF;--em-chip:#EFF2F6;
   --shadow:none;--shadow-lg:0 30px 80px rgba(20,20,30,.18);
   --r:16px;--r-sm:10px;--dots:transparent;
   --sans:"Plus Jakarta Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--serif:var(--sans);--display:var(--sans);
@@ -4323,7 +4325,7 @@ html.em:root:not(#z) .em-ws:hover{background:var(--surface-2)}
 .em-ws-t{flex:1;min-width:0;line-height:1.25}.em-ws-t b{display:block;font-size:14.5px;font-weight:800;letter-spacing:-.01em}.em-ws-t small{display:block;font-size:11.5px;color:var(--muted)}
 .em-ws>svg{width:14px;height:14px;color:var(--muted);flex:none}
 html.em:root:not(#z) .em-me{display:flex;align-items:center;gap:10px;padding:12px 6px 0;margin-top:12px;border-top:1px solid var(--border)}
-.em-me-a{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--accent),#7A2E10);flex:none}
+.em-me-a{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--em-g1),var(--em-av2));flex:none}
 .em-me b{display:block;font-weight:700;font-size:13.5px}.em-me small{display:block;font-size:11.5px;color:var(--muted)}.em-me small i{font-style:normal;color:var(--good)}
 html.em:root:not(#z) body.workspace .wrap{margin-left:248px!important}
 
@@ -4362,10 +4364,12 @@ html.em:root:not(#z) body.workspace .pills button{background:var(--surface-2)!im
 html.em:root:not(#z) body.workspace .pills button[aria-pressed=true]{background:var(--accent-soft)!important;border-color:color-mix(in srgb,var(--accent) 60%,transparent)!important;color:var(--accent-text)!important}
 html.em:root:not(#z) body.workspace a{color:var(--accent-text)}
 
-/* ── focus timer panel: an ember gradient instead of red ── */
+/* ── focus timer panel: a deep blue gradient instead of red ── */
 html.em:root:not(#z) body.workspace :is(#s-focus,#s-today) .fset-time,html.em:root:not(#z) body.workspace :is(#fMain,#todayTimer)>.fLiveCard,html.em:root:not(#z) body.workspace :is(#fMain,#todayTimer)>.card:not(.fset){
-  background:linear-gradient(160deg,#D9501A,#8A2E0E)!important;border:0!important;box-shadow:none!important}
-html.em:root:not(#z) body.workspace :is(#s-focus,#s-today) .fset .fpre button[aria-pressed="true"]{color:#8A2E0E!important}
+  background:linear-gradient(160deg,var(--em-g1),var(--em-g2))!important;border:0!important;box-shadow:none!important}
+html.em:root:not(#z) body.workspace :is(#s-focus,#s-today) .fset .fpre button[aria-pressed="true"]{color:var(--em-g2)!important}
+/* older layers put white text on the accent; Ember uses the accent's own ink so it stays readable */
+html.em:root:not(#z) body.workspace :is(.ck-seg button[aria-pressed=true],.ck-seg button[aria-pressed=true] b,.pl-wh.pl-today span){color:var(--accent-ink)!important}
 
 /* ── phone tab bar ── */
 html.em:root:not(#z) body.workspace .tgnav{background:color-mix(in srgb,var(--em-side) 94%,transparent)!important;border-top:1px solid var(--border)!important;box-shadow:none!important}
