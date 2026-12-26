@@ -5336,8 +5336,11 @@ function fmtD(s){ var d=pISO(s); return d.getDate()+" "+MON[d.getMonth()].slice(
 var dirty=false, touchHook=null;
 function touch(){ dirty=true; var e=$("#dirtyDot"); if(e) e.style.display="inline-flex"; if(touchHook) touchHook(); }
 
+/* A day nobody has touched yet. Every device makes one of these just by being
+   opened, so sync has to be able to tell it from a day with something in it. */
+function blankDay(){ return {big3:[],anchors:[],habits:{},energy:3,sleep:0,mood:null,win:"",dump:"",focus:0,q:"",calTasks:[],gate:{},planned:false,shut:[]}; }
 function day(k){
-  if(!S.days[k]) S.days[k]={big3:[],anchors:[],habits:{},energy:3,sleep:0,mood:null,win:"",dump:"",focus:0,q:"",calTasks:[],gate:{},planned:false,shut:[]};
+  if(!S.days[k]) S.days[k]=blankDay();
   var o=S.days[k];
   if(!o.big3) o.big3=[];
   /* `big3` is the day's to-do list. The name is historical — it is no longer
@@ -5993,11 +5996,46 @@ function fBlockNo(idx){
   return Math.max(1,n);
 }
 
+/* The log of blocks is the record of what was studied; days[k].focus is only a
+   running total of it. A sync could put another device's blank 0 over that
+   total, leaving "0 min" above a full list of blocks, so whenever a state is
+   loaded the total is brought back up to what the log says. It is never
+   lowered: the log keeps 500 blocks, and days older than that have only their
+   total left. */
+function fTidy(st){
+  var F=st && st.focus, sum={}; if(!F || !Array.isArray(F.log)) return st;
+  F.log=fOneEach(F.log);
+  F.log.forEach(function(e){ if(e && e.d && e.m>0) sum[e.d]=(sum[e.d]||0)+e.m; });
+  if(!st.days) st.days={};
+  Object.keys(sum).forEach(function(k){
+    if(!st.days[k]) st.days[k]=blankDay();
+    if(!(st.days[k].focus>=sum[k])) st.days[k].focus=sum[k];
+  });
+  return st;
+}
+/* The log without blocks that were logged twice. A session used to run on every
+   device it had synced to, and each of them logged the same block a moment
+   apart. Two equal blocks of 5+ minutes can't really end within 90 seconds of
+   each other; ones a few ms apart are several blocks caught up in one go after
+   Compass was closed, and stay. */
+function fOneEach(log){
+  var seen={}, twin=[];
+  log.map(function(e,i){ return {e:e, i:i}; })
+    .filter(function(x){ return x.e && x.e.at && x.e.m>=5; })
+    .sort(function(a,b){ return a.e.at-b.e.at; })
+    .forEach(function(x){
+      var e=x.e, k=[e.d,e.m,e.t,e.s].join("|"), gap=e.at-seen[k];
+      if(gap>20 && gap<90000) twin[x.i]=true; else seen[k]=e.at;
+    });
+  return twin.length ? log.filter(function(e,i){ return !twin[i]; }) : log;
+}
+
 /* Write one finished block into the record. */
 function fRecord(mins, label, sub){
   if(!(mins>0) || sub==="__break") return;
-  var F=fCfg(), k=iso(new Date());
-  F.log.push({d:k, m:mins, t:String(label||"").slice(0,90), s:sub||null, at:Date.now()});
+  var F=fCfg(), k=iso(new Date()), at=Date.now(), last=F.log[F.log.length-1];
+  if(last && last.at===at) at++;          /* `at` is how a block is found again */
+  F.log.push({d:k, m:mins, t:String(label||"").slice(0,90), s:sub||null, at:at});
   if(F.log.length>500) F.log=F.log.slice(-500);
   var d=day(k); d.focus=(d.focus||0)+mins;
   if(sub){ var su=S.subjects.filter(function(x){ return x.id===sub; })[0]; if(su) su.mins=(su.mins||0)+mins; }
@@ -9843,8 +9881,10 @@ window.CompassBridge={
   get:function(){ return S; },
   set:function(o){ if(!o||typeof o!=="object") return false;
     Object.keys(o).forEach(function(k){ S[k]=o[k]; });
+    fTidy(S);
     if(ensureSubjects()) setTimeout(touch, 0);
     return true; },
+  blankDay:blankDay, tidyFocus:fTidy, oneEach:fOneEach,
   render:function(){ renderAll(); },
   applyTheme:function(){ applyTheme(); },
   restoreTimer:function(){ fRestore(); },
@@ -10296,7 +10336,9 @@ function mergeList(b, m, t, newer){
   var count=function(a){ var c={}; (a||[]).forEach(function(x){ var k=js(x); c[k]=(c[k]||0)+1; }); return c; };
   var cB=count(b), cM=count(m), cT=count(t), want={};
   Object.keys(cM).concat(Object.keys(cT)).forEach(function(k){
-    want[k] = b ? Math.max(0, (cM[k]||0) + (cT[k]||0) - (cB[k]||0)) : Math.max(cM[k]||0, cT[k]||0);
+    /* An entry both sides have but the base doesn't is one entry that already
+       travelled, not two. */
+    want[k] = cB[k] ? Math.max(0, (cM[k]||0) + (cT[k]||0) - cB[k]) : Math.max(cM[k]||0, cT[k]||0);
   });
   var have={}, res=[];
   m.forEach(function(x){ var k=js(x); if((have[k]||0) < want[k]){ res.push(x); have[k]=(have[k]||0)+1; } });
@@ -10307,8 +10349,52 @@ function mergeList(b, m, t, newer){
 function mergeStates(base, mine, theirs, newer){
   var r = m3(base ? base : ABSENT, mine, theirs, !!base, newer);
   if(!isObj(r)) r = mine;
+  /* A day that is new on both devices has no base, and then the blank record a
+     device makes on opening counted as an edit: opening the phone could put
+     0 focus and 0 sleep over a day full of work on the laptop. An untouched day
+     is the base both of them started from. */
+  if(isObj(r.days) && isObj(mine.days) && isObj(theirs.days)) Object.keys(r.days).forEach(function(k){
+    if((base && base.days && base.days[k]) || !isObj(mine.days[k]) || !isObj(theirs.days[k])) return;
+    r.days[k] = m3(B.blankDay(), mine.days[k], theirs.days[k], true, newer);
+  });
+  countBlocks(r, mine, theirs);
+  B.tidyFocus(r);
   ["timer","tab"].forEach(function(k){ if(k in mine) r[k]=mine[k]; });
   return r;
+}
+/* The day's and each subject's focus minutes are plain numbers, so merging
+   keeps one device's and forgets what the other one added. Start from the
+   number that was kept and settle it against the merged log: add the blocks
+   that device didn't have, take off the ones that were removed. Only the last
+   week, so blocks that simply aged out of the log are not mistaken for removed. */
+function countBlocks(r, mine, theirs){
+  var since=Date.now()-7*86400000;
+  var recent=function(s){
+    return B.oneEach(s && s.focus && Array.isArray(s.focus.log) ? s.focus.log : [])
+      .filter(function(e){ return e && e.at>since; });
+  };
+  var LR=recent(r), LM=recent(mine), LT=recent(theirs);
+  var total=function(L, f, id){ return L.reduce(function(a,e){ return a+(e[f]===id ? e.m||0 : 0); },0); };
+  var settle=function(o, key, m, t, f, id){
+    if(!o || !m || !t) return;
+    var v=+o[key]||0, side = v===(+m[key]||0) ? LM : LT, d=total(LR,f,id)-total(side,f,id);
+    if(d) o[key]=Math.max(0, v+d);
+  };
+  var dates={}; LR.concat(LM, LT).forEach(function(e){ dates[e.d]=1; });
+  Object.keys(dates).forEach(function(k){
+    settle(r.days&&r.days[k], "focus", mine.days&&mine.days[k], theirs.days&&theirs.days[k], "d", k);
+  });
+  var by=function(s,id){ return ((s&&s.subjects)||[]).filter(function(x){ return x && x.id===id; })[0]; };
+  (r.subjects||[]).forEach(function(su){ if(su && su.id) settle(su, "mins", by(mine,su.id), by(theirs,su.id), "s", su.id); });
+}
+/* Another copy of the state, with this device's own timer and open tab. Taking
+   theirs switched off a session running here, or started one that then ran,
+   and logged its blocks, on both devices. */
+function keepOwn(next){
+  var S=B.get(), o={};
+  Object.keys(next).forEach(function(k){ o[k]=next[k]; });
+  ["timer","tab"].forEach(function(k){ if(k in S) o[k]=S[k]; else delete o[k]; });
+  return o;
 }
 
 /* Swap the whole state for another, removing keys the new one doesn't have. */
@@ -10347,8 +10433,10 @@ function adoptRemote(rem, quiet){
   var p = (Date.now() - lastSnapAt > 20*60000 && !sameState(prune(mine), rem.state))
     ? snapshot("Before updating from "+(rem.device||"your other device"), mine) : Promise.resolve(null);
   return p.then(function(){
+    /* A block that finished while the restore point was being written. */
+    if(B.isDirty()) return mergeRemote(rem);
     setRev(rem.rev); setSyncDirty(false); setBase(rem.state);
-    replaceState(rem.state); B.clean();
+    replaceState(keepOwn(rem.state)); B.clean();
     if(!quiet) say("Updated from "+(rem.device||"your other device"),"ok",2600);
     return true;
   });
@@ -10379,7 +10467,7 @@ function restoreSnap(t, noAsk){
     if(!noAsk && !confirm("Put Compass back to how it was on "+when+"?\n\nWhat you have now is saved as a restore point first, so you can come back to it.")) return false;
     var state; try{ state = JSON.parse(rec.json); }catch(e){ return false; }
     return snapshot("Before restoring "+when, B.get(), true).then(function(){
-      replaceState(state); markEdit();
+      replaceState(keepOwn(state)); markEdit();
       setSyncDirty(true);
       if(syncAvailable()) pushSync(true);
       say("Restored to "+when,"ok",3200);
