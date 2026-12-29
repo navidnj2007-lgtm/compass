@@ -6120,7 +6120,7 @@ function fWeekHTML(){
 }
 /* Tapping a week item adds it to (or takes it off) the session's task list.
    With one picked it behaves as before; with several, the session length
-   becomes their estimates added up plus the breaks between blocks. */
+   is their planned times added up, breaks included. */
 function fPickWeek(key){
   var i=key.indexOf(":"), k=key.slice(0,i), id=key.slice(i+1);
   var at=fPicked(k,id);
@@ -6134,16 +6134,9 @@ function fPickWeek(key){
   if(!fPickLinks.length){ fPaint(true); return; }
   T().q=fPickLinks.map(function(p){ return p.title; }).join(" · ");
   var work=fPickLinks.reduce(function(a,p){ return a+(p.mins||0); },0);
-  if(work){
-    var tot=work;
-    if(!F.skip && F.brk>0){
-      /* Add the breaks the blocks will need, then settle on a length whose
-         focus time is close to the work. */
-      var n=Math.max(1, Math.round(work/Math.max(10,F.blk||F_BLOCK)));
-      tot=work+(n-1)*F.brk;
-    }
-    F.plan=Math.max(5, Math.min(480, Math.round(tot/5)*5));
-  }
+  /* The time set in Week is the whole sitting: 13:00-17:00 is a 4h session and
+     fBuild takes the breaks out of it, so Focus ends when the plan says. */
+  if(work) F.plan=Math.max(5, Math.min(480, Math.round(work)));
   var p0=fPickLinks[0];
   if(p0.sub){ var sid=fSubFor(p0.sub); if(sid) fPickSub=sid; }
   touch(); fPaint(true);
